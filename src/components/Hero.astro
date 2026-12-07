@@ -1,34 +1,64 @@
 ---
+// Hero: a dark type tunnel with floating tool tiles (dolly zoom on scroll),
+// then a dive into the eye. Settings live in src/data/hero.js.
 import { hero } from '../data/hero.js';
 const srcsetPic = [hero.photoTiny && `${hero.photoTiny} 675w`, hero.photoSmall && `${hero.photoSmall} 1050w`, `${hero.photo} 1800w`].filter(Boolean).join(', ');
-const sizesPic = '(max-width:760px) 47svh, 60svh';
+const sizesPic = '(max-width:760px) 47svh, 62svh';
 const fibres = Array.from({ length: 72 }, (_, i) => {
   const a = (i / 72) * Math.PI * 2, r1 = 23 + (i % 3), r2 = 46 - (i % 4) * 2;
   return { x1: (Math.cos(a) * r1).toFixed(2), y1: (Math.sin(a) * r1).toFixed(2), x2: (Math.cos(a) * r2).toFixed(2), y2: (Math.sin(a) * r2).toFixed(2) };
 });
+// tool tiles: label, icon, x (vw), y (vh), depth (px), accent
+const icons = {
+  brand: '<circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 4a8 8 0 0 0 0 16z" fill="currentColor"/>',
+  web: '<rect x="3" y="5" width="18" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 9h18" stroke="currentColor" stroke-width="2"/>',
+  print: '<path d="M6 3h9l4 4v14H6z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9 12h7M9 16h5" stroke="currentColor" stroke-width="2"/>',
+  social: '<rect x="4" y="4" width="16" height="16" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3.5" fill="none" stroke="currentColor" stroke-width="2"/>',
+  motion: '<path d="M8 5l11 7-11 7z" fill="currentColor"/>',
+  type: '<path d="M5 6h14M12 6v13" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>',
+};
+const tiles = [
+  { label: 'Brand', icon: 'brand', x: -27, y: -16, z: 120, red: true },
+  { label: 'Web', icon: 'web', x: 25, y: -22, z: 60 },
+  { label: 'Print', icon: 'print', x: -31, y: 16, z: 40 },
+  { label: 'Social', icon: 'social', x: 30, y: 10, z: 140 },
+  { label: 'Motion', icon: 'motion', x: -16, y: -33, z: -60, far: true },
+  { label: 'Type', icon: 'type', x: 18, y: 30, z: -20, far: true },
+];
 ---
 <section class="pin" id="top" aria-label="Introduction" data-hero>
   <div class="stage">
     <div class="scene" data-scene>
       <div class="room" data-room>
+        <div class="ceil"></div>
         <div class="floor"></div>
         <div class="wall l" aria-hidden="true">{hero.walls[0]}</div>
         <div class="wall r" aria-hidden="true">{hero.walls[1]}</div>
       </div>
+      <div class="tiles" aria-hidden="true">
+        {tiles.map((t, i) => (
+          <div class={`tile${t.red ? ' red' : ''}${t.far ? ' far' : ''}`} data-tile data-x={t.x} data-y={t.y} style={`transform:translate3d(${t.x}vw,${t.y}vh,${t.z}px)`}>
+            <div class="fl" style={`animation-delay:${i * -0.8}s`}>
+              <svg viewBox="0 0 24 24" set:html={icons[t.icon]} />
+              <span>{t.label}</span>
+            </div>
+          </div>
+        ))}
+      </div>
     </div>
-    <div class="word" aria-hidden="true" data-word>{hero.word}</div>
-    <div class="sun" data-sun></div>
+    <div class="glow" data-glow></div>
 
     <div class="me" data-me style={`--ex:${hero.eye.x}%;--ey:${hero.eye.y}%;--iris:${hero.eye.iris || 3.2}%`}>
       <link rel="preload" as="image" imagesrcset={srcsetPic} imagesizes={sizesPic} fetchpriority="high" />
-      <img class="pic" src={hero.photoSmall || hero.photo} srcset={srcsetPic} sizes={sizesPic}  alt={hero.photoAlt} data-pic data-big={hero.photo} fetchpriority="high" decoding="async" width="1800" height="2400" />
+      <img class="pic" src={hero.photoSmall || hero.photo} srcset={srcsetPic} sizes={sizesPic} alt={hero.photoAlt} data-pic data-big={hero.photo} fetchpriority="high" decoding="async" width="1800" height="2400" />
       <div class="iris" data-iris aria-hidden="true">
         <svg viewBox="-50 -50 100 100">
           <circle r="50" fill="#3a2116" />
           <g data-fibres stroke="#8a5a3c" stroke-width=".8" opacity=".9">
             {fibres.map((f) => <line {...f} />)}
           </g>
-          <circle r="50" fill="none" stroke="#1a0f0a" stroke-width="5" /><circle r="34" fill="none" stroke="#e1251b" stroke-width="1.2" opacity=".7" />
+          <circle r="50" fill="none" stroke="#1a0f0a" stroke-width="5" />
+          <circle r="34" fill="none" stroke="#e1251b" stroke-width="1.2" opacity=".7" />
           <circle r="22" fill="#111" />
           <circle cx="-9" cy="-11" r="6" fill="#fff" opacity=".85" />
         </svg>
@@ -50,40 +80,49 @@ const fibres = Array.from({ length: 72 }, (_, i) => {
 <style>
   .pin { position: relative; height: 480vh; background: var(--white); }
   .pin.static { height: auto; }
-  .stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; background: var(--white); }
+  .stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; background: radial-gradient(60% 58% at 50% 50%, #4a0d0a 0%, #1c0807 42%, #0b0b0b 78%); color: var(--white); }
   .pin.static .stage { position: relative; }
-  .scene { position: absolute; inset: 0; perspective: var(--persp, 1400px); perspective-origin: 50% 44%; }
+  .scene { position: absolute; inset: 0; perspective: var(--persp, 1400px); perspective-origin: 50% 46%; transform-style: preserve-3d; }
   .room { position: absolute; inset: 0; transform-style: preserve-3d; transform: translateZ(var(--wz, -400px)); }
-  .wall { position: absolute; top: 0; height: 100%; width: 150vh; display: flex; align-items: center; font-weight: 900; font-size: 58vh; line-height: .8; letter-spacing: -.07em; color: var(--g100); white-space: nowrap; }
-  .wall.l { left: 0; transform-origin: left center; transform: rotateY(72deg); padding-left: 2vh; }
-  .wall.r { right: 0; transform-origin: right center; transform: rotateY(-72deg); justify-content: flex-end; padding-right: 2vh; }
-  .floor { position: absolute; left: -50%; right: -50%; bottom: 0; height: 150vh; transform-origin: bottom center; transform: rotateX(84deg); background-image: linear-gradient(var(--g200) 2px, transparent 2px), linear-gradient(90deg, var(--g200) 2px, transparent 2px); background-size: 90px 90px; -webkit-mask-image: linear-gradient(to top, #000 30%, transparent); mask-image: linear-gradient(to top, #000 30%, transparent); }
-  .word { position: absolute; left: 50%; top: clamp(72px, 12vh, 130px); transform: translateX(-50%); font-weight: 900; font-size: clamp(64px, 15.5vw, 250px); line-height: .82; letter-spacing: -.07em; white-space: nowrap; z-index: 2; }
-  .sun { position: absolute; left: 50%; bottom: 6vh; width: min(62vh, 78vw); aspect-ratio: 1; margin-left: calc(min(62vh, 78vw) / -2); border-radius: 50%; background: var(--red); z-index: 1; }
-  .me { position: absolute; left: 50%; bottom: 0; height: min(80svh, 820px); aspect-ratio: 3 / 4; margin-left: calc(min(80svh, 820px) * -.375); z-index: 3; transform-origin: var(--ex) var(--ey); }
-  .pic { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: bottom; }
+  .wall { position: absolute; top: 0; height: 100%; width: 150vh; display: flex; align-items: center; font-weight: 900; font-size: 62vh; line-height: .8; letter-spacing: -.08em; white-space: nowrap; color: transparent; -webkit-background-clip: text; background-clip: text; }
+  .wall.l { left: 0; transform-origin: left center; transform: rotateY(72deg) scaleX(.78); padding-left: 2vh; background-image: linear-gradient(90deg, #5a5a5a, #2a2a2a 55%, #161616); }
+  .wall.r { right: 0; transform-origin: right center; transform: rotateY(-72deg) scaleX(.78); justify-content: flex-end; padding-right: 2vh; background-image: linear-gradient(270deg, #e1251b, #6e100c 55%, #2a0705); }
+  .floor { position: absolute; left: -50%; right: -50%; bottom: 0; height: 150vh; transform-origin: bottom center; transform: rotateX(84deg); background-image: linear-gradient(#2c2c2c 2px, transparent 2px), linear-gradient(90deg, #2c2c2c 2px, transparent 2px); background-size: 90px 90px; -webkit-mask-image: linear-gradient(to top, #000 30%, transparent); mask-image: linear-gradient(to top, #000 30%, transparent); }
+  .ceil { position: absolute; left: -50%; right: -50%; top: 0; height: 150vh; transform-origin: top center; transform: rotateX(-84deg); background-image: linear-gradient(90deg, #262626 2px, transparent 2px); background-size: 140px 100%; opacity: .7; -webkit-mask-image: linear-gradient(to bottom, #000 20%, transparent); mask-image: linear-gradient(to bottom, #000 20%, transparent); }
+
+  .tiles { position: absolute; inset: 0; transform-style: preserve-3d; }
+  .tile { --s: clamp(62px, 9.5vh, 100px); position: absolute; left: 50%; top: 50%; width: var(--s); height: var(--s); margin: calc(var(--s) / -2) 0 0 calc(var(--s) / -2); }
+  .fl { width: 100%; height: 100%; border-radius: 24%; display: grid; place-items: center; align-content: center; gap: 4px; color: #fff; font-size: 12px; font-weight: 700; background: linear-gradient(145deg, #2e2e2e, #121212); box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, .22), inset 0 -5px 0 rgba(0, 0, 0, .35), 0 18px 30px rgba(0, 0, 0, .45); animation: float 5s ease-in-out infinite; }
+  .tile.red .fl { background: linear-gradient(145deg, #f2453b, #a8140e); }
+  .fl svg { width: 42%; height: 42%; }
+  @keyframes float { 50% { transform: translateY(-10px) rotate(-2deg); } }
+
+  .glow { position: absolute; left: 50%; bottom: 8vh; width: min(70vh, 90vw); aspect-ratio: 1; transform: translateX(-50%); border-radius: 50%; background: radial-gradient(circle, rgba(225, 37, 27, .55), rgba(225, 37, 27, 0) 65%); z-index: 1; pointer-events: none; }
+  .me { position: absolute; left: 50%; bottom: 0; height: min(82svh, 860px); aspect-ratio: 3 / 4; margin-left: calc(min(82svh, 860px) * -.375); z-index: 3; transform-origin: var(--ex) var(--ey); }
+  .pic { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: bottom; filter: drop-shadow(0 30px 40px rgba(0, 0, 0, .5)); }
   .iris { position: absolute; left: var(--ex); top: var(--ey); width: var(--iris); aspect-ratio: 1; transform: translate(-50%, -50%); opacity: 0; pointer-events: none; }
   .iris svg { width: 100%; height: 100%; display: block; overflow: visible; }
   .ink { position: absolute; inset: 0; background: var(--black); opacity: 0; z-index: 4; pointer-events: none; clip-path: circle(150% at 50% 50%); }
-  .say { position: absolute; z-index: 5; left: var(--gutter); bottom: clamp(18px, 4vh, 40px); max-width: min(24em, 36vw); }
-  .say h1 { font-size: clamp(34px, 4.2vw, 64px); font-weight: 900; letter-spacing: -.055em; line-height: .9; }
+
+  .say { position: absolute; z-index: 5; left: var(--gutter); bottom: clamp(18px, 4vh, 40px); max-width: min(22em, 32vw); }
+  .say h1 { font-size: clamp(34px, 4.2vw, 64px); font-weight: 900; letter-spacing: -.055em; line-height: .9; text-shadow: 0 6px 30px rgba(0, 0, 0, .5); }
   .say .role { display: block; margin: 10px 0 8px; font-weight: 800; font-size: 13px; color: var(--red); }
-  .say p { font-size: 15px; color: var(--g600); }
-  .hint { position: absolute; z-index: 5; right: var(--gutter); bottom: clamp(18px, 4vh, 40px); font-size: 14px; font-weight: 600; color: var(--g600); display: flex; align-items: center; gap: 8px; }
+  .say p { font-size: 15px; color: #b5b5b5; }
+  .hint { position: absolute; z-index: 5; right: var(--gutter); bottom: clamp(18px, 4vh, 40px); font-size: 14px; font-weight: 600; color: #b5b5b5; display: flex; align-items: center; gap: 8px; }
   .hint i { width: 18px; height: 28px; border: 2px solid currentColor; border-radius: 10px; position: relative; }
   .hint i::after { content: ''; position: absolute; left: 50%; top: 5px; width: 3px; height: 6px; margin-left: -1.5px; border-radius: 2px; background: currentColor; animation: wheel 1.6s infinite; }
   @keyframes wheel { 60% { transform: translateY(8px); opacity: 0; } }
   .deep { position: absolute; inset: 0; z-index: 6; display: grid; place-items: center; text-align: center; color: var(--white); opacity: 0; pointer-events: none; padding: 0 16px; }
   .pin.static .deep, .pin.static .ink, .pin.static .iris { display: none; }
+
   @media (max-width: 760px) {
-    .wall { font-size: 44vh; }
+    .wall { font-size: 46vh; }
+    .tile { --s: 58px; }
+    .fl { font-size: 11px; }
+    .tile.far { display: none; }
     .say { max-width: 70vw; bottom: 22px; }
     .say p { display: none; }
-    .say { mix-blend-mode: difference; color: #fff; }
-    .say .role { color: #fff; }
-    .wall { color: var(--g50); }
-    .me { height: 62svh; margin-left: calc(62svh * -.375); }
-    .sun { bottom: 12vh; }
+    .me { height: 64svh; margin-left: calc(64svh * -.375); }
     .hint { display: none; }
   }
 </style>
@@ -93,6 +132,7 @@ const fibres = Array.from({ length: 72 }, (_, i) => {
   const pin = document.querySelector('[data-hero]');
   if (pin) {
     const q = (s) => pin.querySelector(s);
+    const qa = (s) => pin.querySelectorAll(s);
     const scene = q('[data-scene]');
     if (reduced()) {
       pin.classList.add('static');
@@ -100,34 +140,38 @@ const fibres = Array.from({ length: 72 }, (_, i) => {
       q('[data-room]').style.setProperty('--wz', '0px');
     } else {
       gsap.registerPlugin(ScrollTrigger);
-      // wait for the portrait (max 2.5s) so the intro never plays on an empty frame
       const pic = q('[data-pic]');
+      // Intro waits for the portrait (max 2.5s) so it never plays on an empty frame.
       const intro = gsap.timeline({ defaults: { ease: 'expo.out' }, paused: true });
+      intro.from(q('[data-room]'), { opacity: 0, duration: 1.4 })
+        .from(q('.wall.l'), { x: '-30vw', duration: 1.6 }, 0)
+        .from(q('.wall.r'), { x: '30vw', duration: 1.6 }, 0)
+        .from(q('[data-glow]'), { scale: 0.4, opacity: 0, duration: 1.4 }, 0.1)
+        .from(q('[data-me]'), { yPercent: 20, opacity: 0, duration: 1.3 }, 0.3)
+        .from(qa('[data-tile] .fl'), { scale: 0, opacity: 0, stagger: 0.08, duration: 0.8, ease: 'back.out(1.8)', clearProps: 'transform,opacity' }, 0.6)
+        .from(qa('[data-say] > *, [data-hint]'), { y: 20, opacity: 0, stagger: 0.1, duration: 0.8 }, 0.8);
       const ready = pic.complete ? Promise.resolve() : new Promise((r) => { pic.addEventListener('load', r, { once: true }); pic.addEventListener('error', r, { once: true }); });
       Promise.race([ready.then(() => pic.decode?.().catch(() => {})), new Promise((r) => setTimeout(r, 2500))]).then(() => intro.play());
-      // then fetch the sharp version for the eye zoom, in the background
+      // Then fetch the sharp version for the eye zoom, in the background.
       ready.then(() => {
         const big = new Image();
         big.src = pic.dataset.big;
         big.decode().then(() => { pic.srcset = ''; pic.src = big.src; }).catch(() => {});
       });
-      intro.from(q('[data-word]'), { yPercent: 60, opacity: 0, duration: 1.2 })
-        .from(q('[data-sun]'), { scale: 0, duration: 1.4 }, 0.1)
-        .from(q('.wall.l'), { x: '-30vw', opacity: 0, duration: 1.5 }, 0.1)
-        .from(q('.wall.r'), { x: '30vw', opacity: 0, duration: 1.5 }, 0.1)
-        .from(q('[data-me]'), { yPercent: 18, opacity: 0, duration: 1.3 }, 0.35)
-        .from(pin.querySelectorAll('[data-say] > *, [data-hint]'), { y: 18, opacity: 0, stagger: 0.08, duration: 0.8 }, 0.7);
 
       const tl = gsap.timeline({ scrollTrigger: { trigger: pin, start: 'top top', end: 'bottom bottom', scrub: 1 } });
-      // Act 1: dolly zoom. The room warps, the portrait holds its size.
-      tl.fromTo(scene, { '--persp': '1400px' }, { '--persp': '200px', ease: 'none', duration: 3 }, 0)
-        .fromTo(q('[data-room]'), { '--wz': '-400px' }, { '--wz': '160px', ease: 'none', duration: 3 }, 0)
-        .to(q('[data-word]'), { scale: 1.5, yPercent: -30, opacity: 0, ease: 'power1.in', duration: 3 }, 0)
-        .to(q('[data-sun]'), { scale: 1.25, ease: 'none', duration: 3 }, 0)
-        .to(pin.querySelectorAll('[data-say], [data-hint]'), { opacity: 0, y: -20, duration: 1 }, 0.5)
-        // Act 2: push into the eye, then through the iris.
-        .to(q('[data-me]'), { scale: 9, ease: 'power2.in', duration: 2.2 }, 3)
-        .to(pin.querySelectorAll('[data-room], [data-sun]'), { opacity: 0, duration: 1.2 }, 3.3)
+      // Act 1: dolly zoom. The tunnel warps and the tiles fly past; the portrait holds its size.
+      tl.fromTo(scene, { '--persp': '1400px' }, { '--persp': '260px', ease: 'none', duration: 3 }, 0)
+        .fromTo(q('[data-room]'), { '--wz': '-400px' }, { '--wz': '40px', ease: 'none', duration: 3 }, 0)
+        .to(q('[data-glow]'), { scale: 1.3, ease: 'none', duration: 3 }, 0)
+        .to(qa('[data-say], [data-hint]'), { opacity: 0, y: -20, duration: 1 }, 0.5);
+      qa('[data-tile]').forEach((t) => {
+        const x = +t.dataset.x, y = +t.dataset.y;
+        tl.to(t, { x: `${x * 2.2}vw`, y: `${y * 2.2}vh`, z: 600, rotation: x > 0 ? 25 : -25, opacity: 0, ease: 'power2.in', duration: 2.6 }, 0);
+      });
+      // Act 2: push into the eye, then through the iris.
+      tl.to(q('[data-me]'), { scale: 9, ease: 'power2.in', duration: 2.2 }, 3)
+        .to(qa('[data-room], [data-glow]'), { opacity: 0, duration: 1.2 }, 3.3)
         .to(q('[data-iris]'), { opacity: 1, duration: 0.6 }, 4.4)
         .to(q('[data-me]'), { scale: 180, ease: 'power3.in', duration: 2.4 }, 5.2)
         .to(q('[data-pic]'), { opacity: 0, duration: 0.5 }, 6.9)
@@ -140,12 +184,13 @@ const fibres = Array.from({ length: 72 }, (_, i) => {
         // Act 4: the pupil closes onto a white page, and the work begins.
         .to(q('[data-deep]'), { opacity: 0, duration: 0.6 }, 8.8)
         .to(q('[data-ink]'), { clipPath: 'circle(0% at 50% 50%)', ease: 'power2.inOut', duration: 1.2 }, 9.2)
+        .set(q('.stage'), { background: '#ffffff' }, 9.1)
         .to({}, { duration: 0.4 });
 
       if (window.matchMedia('(pointer: fine)').matches) {
         window.addEventListener('pointermove', (e) => {
           const x = e.clientX / innerWidth - 0.5, y = e.clientY / innerHeight - 0.5;
-          gsap.to(scene, { perspectiveOrigin: `${50 + x * 8}% ${44 + y * 6}%`, duration: 1, ease: 'power3' });
+          gsap.to(scene, { perspectiveOrigin: `${50 + x * 8}% ${46 + y * 6}%`, duration: 1, ease: 'power3' });
         });
       }
     }
