@@ -1,0 +1,93 @@
+// Sanity content, fetched once at build time.
+// The dataset is public, so no token is needed.
+// Set SANITY_SNAPSHOT=1 to build from src/data/snapshot.json (offline previews).
+import snapshot from '../data/snapshot.json';
+
+export const SANITY = {
+  projectId: import.meta.env.SANITY_PROJECT_ID || 'dgq0a4k0',
+  dataset: import.meta.env.SANITY_DATASET || 'production',
+  apiVersion: '2024-01-01',
+};
+
+const PUBLISHED = `!(_id in path("drafts.**"))`;
+
+const PROJECT_FIELDS = `
+  title, "slug": slug.current, category, type, year, role, description, outcome, featured, order,
+  "thumb": thumbnail.asset->url, "thumbAlt": thumbnail.alt,
+  "thumbDim": thumbnail.asset->metadata.dimensions{width, height},
+  "blocks": contentBlocks[]{
+    _type, heading, body, caption, layout, columns, side, videoUrl, alt,
+    "img": image.asset->url,
+    "dim": image.asset->metadata.dimensions{width, height},
+    "images": coalesce(images, slides)[]{
+      "url": asset->url, alt, caption, title,
+      "dim": asset->metadata.dimensions{width, height}
+    }
+  }`;
+
+const QUERY = `{
+  "settings": *[_type == "siteSettings" && ${PUBLISHED}][0]{
+    title, aboutLead, aboutParagraphs, skills, contactHeadline, contactText,
+    email, phoneForWhatsApp, linkedinUrl, instagramUrl
+  },
+  "experience": *[_type == "experience" && ${PUBLISHED}] | order(order asc){
+    title, company, startLabel, endLabel, description, current
+  },
+  "services": *[_type == "service" && active != false && ${PUBLISHED}] | order(order asc){ title, description },
+  "projects": *[_type == "project" && ${PUBLISHED} && publicationApproved != false && featured != false]
+    | order(order asc, _createdAt asc){ ${PROJECT_FIELDS} }
+}`;
+
+let cache;
+
+export async function getContent() {
+  if (cache) return cache;
+  if (import.meta.env.SANITY_SNAPSHOT === '1' || process.env.SANITY_SNAPSHOT === '1') {
+    cache = normalise(snapshot);
+    return cache;
+  }
+  const { projectId, dataset, apiVersion } = SANITY;
+  const url = `https://${projectId}.apicdn.sanity.io/v${apiVersion}/data/query/${dataset}?query=${encodeURIComponent(QUERY)}`;
+  try {
+    const res = await fetch(url);
+    if (!res.ok) throw new Error(`Sanity responded ${res.status}`);
+    const { result } = await res.json();
+    cache = normalise(result);
+  } catch (err) {
+    console.warn(`[sanity] Live fetch failed (${err.message}). Using the snapshot instead.`);
+    cache = normalise(snapshot);
+  }
+  return cache;
+}
+
+function normalise(data) {
+  const projects = (data.projects || []).filter((p) => p.slug);
+  return {
+    settings: data.settings || {},
+    experience: data.experience || [],
+    services: data.services || [],
+    work: projects.filter((p) => p.category !== 'concepts'),
+    experiments: projects.filter((p) => p.category === 'concepts'),
+    projects,
+  };
+}
+
+// Sanity image CDN: resize and serve modern formats.
+export function img(url, w, opts = {}) {
+  if (!url) return '';
+  const p = new URLSearchParams({ w: String(w), auto: 'format', fit: 'max', q: String(opts.q || 80) });
+  if (opts.h) p.set('h', String(opts.h));
+  if (opts.crop) p.set('fit', 'crop');
+  return `${url}?${p}`;
+}
+
+export function srcset(url, widths = [480, 800, 1200, 1800, 2400], opts = {}) {
+  if (!url) return '';
+  return widths.map((w) => `${img(url, w, opts)} ${w}w`).join(', ');
+}
+
+// "Grace Zone — Food Court Branding" -> name "Grace Zone", tag "Food Court Branding"
+export function splitTitle(title = '') {
+  const [name, ...rest] = title.split(/\s+[—–-]\s+/);
+  return { name: name.trim(), tag: rest.join(' — ').trim() };
+}

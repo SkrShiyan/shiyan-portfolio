@@ -1,0 +1,132 @@
+{
+  "_note": "Offline copy of Sanity content (7 Dec 2026), used only when Sanity can't be reached. Live builds read Sanity directly.",
+  "settings": {
+    "aboutLead": "I'm a visual designer specializing in branding, digital content, and visual communication.",
+    "aboutParagraphs": [
+      "I create thoughtful visual identities and design systems that help brands communicate clearly across digital and print platforms. My work spans branding, social media campaigns, marketing materials, presentations, and web experiences.",
+      "I also lead creative projects and collaborate with clients, teammates, and stakeholders to turn ideas into consistent, purposeful design. Alongside my design practice, I have experience with website development and management."
+    ],
+    "contactHeadline": "Have a project in mind?",
+    "contactText": "Let's talk about how thoughtful design can help bring your ideas to life. Get in touch to discuss a project or collaboration.",
+    "email": "skrshiyan@gmail.com",
+    "instagramUrl": "https://www.instagram.com/shiyan.etc/",
+    "linkedinUrl": "https://www.linkedin.com/in/shiyan-sriskantharasa-82ba77278/",
+    "phoneForWhatsApp": "94756069258",
+    "skills": ["Branding & Visual Identity", "Logo Design", "Social Media & Campaign Design", "Visual Communication & Print", "Adobe Photoshop", "Adobe Illustrator", "Website Design & Management", "Creative Direction", "Project Leadership", "Front-End Web Development"]
+  },
+  "experience": [
+    {"title": "Graphic Designer - Lead", "company": "araCreate Group", "startLabel": "APR 2025", "endLabel": "PRESENT", "current": true, "description": "Graphic Designer at araCreate Lanka."},
+    {"title": "Graphic Designer - Lead", "company": "DreamSpace Productions | DreamSpace Academy", "startLabel": "APR 2025", "endLabel": "DEC 2025", "current": false, "description": "Lead Graphic Designer at DreamSpace Productions."},
+    {"title": "Graphic Designer", "company": "AsiaBerlin", "startLabel": "APR 2025", "endLabel": "DEC 2025", "current": false, "description": "Delivered design and website outputs for AsiaBerlin Summit 2025 as part of araCreate's contracted engagement. Scope included brand-aligned visual systems, event communications, and campaign assets."},
+    {"title": "Web Developer - Intern", "company": "DreamSpace Technologies", "startLabel": "JAN 2025", "endLabel": "APR 2025", "current": false, "description": "Web Developer intern at DreamSpace Technologies."},
+    {"title": "Graphic Designer", "company": "freelance", "startLabel": "JAN 2021", "endLabel": "JAN 2025", "current": false, "description": "Freelance graphic design."}
+  ],
+  "services": [
+    {"title": "Branding & Logo Design", "description": "Brand identity systems, logo design, and visual guidelines that help businesses build a clear and memorable presence."},
+    {"title": "Social Media & Campaigns", "description": "Social media creatives and campaign assets designed to communicate consistently, support marketing goals, and engage audiences."},
+    {"title": "Visual Communication & Print", "description": "Marketing materials, presentations, layouts, and print-ready design for clear and cohesive brand communication."},
+    {"title": "Creative Direction & Team Leadership", "description": "Creative planning, design review, and collaboration with teams and stakeholders to deliver consistent, high-quality work."}
+  ],
+  "projects": [
+    {
+      "title": "LittleFlies Rebranding", "slug": "littleflies-rebranding", "category": "branding", "type": "Design & Website", "year": 2026,
+      "role": "Brand analysis, visual identity, social media design, print and learning materials, website redesign",
+      "description": "A brand refresh and multi-format design project for LittleFlies, bringing its identity, learning materials, social content, print collateral, and website into a more consistent visual system.",
+      "outcome": "A coordinated set of brand applications across digital, print, educational materials, and the website.",
+      "thumb": "https://cdn.sanity.io/images/dgq0a4k0/production/592d78dbfdcf4016d7f2c1f3dd5334cfac65d533-1672x941.png",
+      "thumbAlt": "LittleFlies brand identity board showing the bee mascot, yellow, black and white colour palette, and brand applications.",
+      "thumbDim": {"width": 1672, "height": 941},
+      "blocks": [
+        {"_type": "textBlock", "heading": "Project overview", "body": "LittleFlies is an activity-based English learning programme for children, built around curiosity, confidence, and growth. This project focused on refreshing the visual identity and creating a more consistent design system for the brand."},
+        {"_type": "textBlock", "heading": "Brand identity and communication", "body": "The brand refresh included logo refinement, typography and colour palette refinement, and basic brand guidelines. The design direction uses a friendly bee-inspired identity with a clear yellow, black, and white palette."},
+        {"_type": "imageGalleryBlock", "heading": "Print Materials", "caption": "Roll-up banner, certificate, and programme one-pager.", "columns": "2", "images": [
+          {"url": "https://cdn.sanity.io/images/dgq0a4k0/production/d8e3b5b4c43510e69ddce28927e9be159f8dcc36-914x2400.jpg", "alt": "LittleFlies roll-up banner", "caption": "Roll-up Banner", "dim": {"width": 914, "height": 2400}},
+          {"url": "https://cdn.sanity.io/images/dgq0a4k0/production/b5b89f6c29c7fee18a67941d58ba4f1f765ff89b-2000x1414.jpg", "alt": "LittleFlies certificate", "caption": "Certificate", "dim": {"width": 2000, "height": 1414}},
+          {"url": "https://cdn.sanity.io/images/dgq0a4k0/production/239dc5a346383dd2cb11e1f9b792afef4d5a882f-1697x2400.jpg", "alt": "LittleFlies programme one-pager", "caption": "One-pager", "dim": {"width": 1697, "height": 2400}}
+        ]},
+        {"_type": "textBlock", "heading": "Website experience", "body": "The live LittleFlies website presents the brand and its activity-based English learning programme, with an emphasis on movement, storytelling, sound, songs, and play. The core message is “Learn. Speak. Lead.” View the live website: https://www.little-flies.com/"}
+      ]
+    },
+    {
+      "title": "HealSprout — Logo & Brand Identity", "slug": "healsprout", "category": "branding", "type": "Logo Design & Brand Applications", "year": 2026,
+      "role": "Logo design, visual identity, colour direction and brand application mockups",
+      "description": "A nature-inspired identity for HealSprout, built around the idea “Where life finds balance.” The logo pairs an organic sprout symbol with a calm palette of deep teal, olive green and warm gold, explored across selected brand mockups.",
+      "outcome": "A logo-led identity concept with selected visual applications for product packaging, signage, merchandise and an aquarium environment.",
+      "thumb": "https://cdn.sanity.io/images/dgq0a4k0/production/379b25b60a12fa8222608d78453a09463b03dcbd-1448x1086.png",
+      "thumbDim": {"width": 1448, "height": 1086},
+      "blocks": [
+        {"_type": "textBlock", "heading": "Project overview", "body": "HealSprout is a nature-inspired branding concept built around balance, growth and a closer connection to nature. The tagline, “Where life finds balance,” anchors the visual direction."},
+        {"_type": "textBlock", "heading": "Design direction", "body": "Botanical shapes, generous negative space and an earthy palette create a natural, contemporary feel. Deep teal, olive green and warm gold help the identity feel calm and recognisable across different formats."},
+        {"_type": "imageGalleryBlock", "heading": "Brand applications", "caption": "Selected mockups showing how the identity could extend across product, physical and environmental touchpoints.", "columns": "2", "images": [
+          {"url": "https://cdn.sanity.io/images/dgq0a4k0/production/bab345917020eb84412f7bb104caab8454e68875-1254x1254.png", "alt": "HealSprout botanical product packaging mockup", "caption": "Product packaging", "dim": {"width": 1254, "height": 1254}},
+          {"url": "https://cdn.sanity.io/images/dgq0a4k0/production/6f35bdfd4e0279d8930ed4269ac1c27f28ff8e89-1254x1254.png", "alt": "HealSprout outdoor sign mockup in a green setting", "caption": "Outdoor signage", "dim": {"width": 1254, "height": 1254}},
+          {"url": "https://cdn.sanity.io/images/dgq0a4k0/production/327117ce244bf197a2af0a8890ccd47bf3fd1bfd-1024x1536.png", "alt": "HealSprout branded canvas tote bag mockup", "caption": "Branded merchandise", "dim": {"width": 1024, "height": 1536}},
+          {"url": "https://cdn.sanity.io/images/dgq0a4k0/production/3d69ff15fad1bcd011e600abe3d74311354bb657-1536x1024.png", "alt": "HealSprout identity applied to an aquarium environment", "caption": "Aquarium environment concept", "dim": {"width": 1536, "height": 1024}}
+        ]},
+        {"_type": "textBlock", "heading": "Selected deliverables", "body": "Logo design and variations, colour direction, product packaging exploration, signage, merchandise and environmental brand mockups. The applications shown are portfolio mockups."}
+      ]
+    },
+    {
+      "title": "Batikfly — Sri Lankan Airline Concept", "slug": "batikfly-sri-lankan-airline-concept", "category": "concepts", "type": "Speculative Branding & Creative Direction", "year": 2026,
+      "role": "Brand Identity, Art Direction, AI-Assisted Visualisation, Social Content",
+      "description": "What if Sri Lankan batik became a travel experience? Batikfly is a fictional airline concept exploring how a cultural textile tradition could shape a contemporary travel brand, from its identity and aircraft livery to crew uniforms, cabin details and travel touchpoints.",
+      "outcome": "A speculative brand identity and visual world for a fictional airline, developed as a creative experiment and shared through an eight-slide social carousel.",
+      "thumb": "https://cdn.sanity.io/images/dgq0a4k0/production/12c07720b5cde5efda7397f2bb12cf104d038349-1638x2048.jpg",
+      "thumbAlt": "Batikfly fictional airline concept cover: Sri Lankan batik artisan and patterned fabric at sunset",
+      "thumbDim": {"width": 1638, "height": 2048},
+      "blocks": [
+        {"_type": "textBlock", "heading": "The “What If?”", "body": "I started with a simple question: what if Sri Lankan batik became part of the entire travel experience? Batikfly explores how a distinctive cultural craft could influence a fictional airline identity, connecting pattern, place and journey into one visual story."},
+        {"_type": "carouselBlock", "heading": "Batikfly — The Full Concept", "caption": "An eight-slide exploration of a fictional Sri Lankan airline inspired by batik.", "images": [
+          {"url": "https://cdn.sanity.io/images/dgq0a4k0/production/12c07720b5cde5efda7397f2bb12cf104d038349-1638x2048.jpg", "alt": "Batikfly concept cover", "title": "01 — The What If?", "dim": {"width": 1638, "height": 2048}},
+          {"url": "https://cdn.sanity.io/images/dgq0a4k0/production/9568a4d8af49928506584b13ca8589814c30d568-1638x2048.jpg", "alt": "Batikfly logo, hummingbird symbol and colour palette", "title": "02 — The Brand", "dim": {"width": 1638, "height": 2048}},
+          {"url": "https://cdn.sanity.io/images/dgq0a4k0/production/8f350c8572662a418848b807242ab0dcb371d3e6-1638x2048.jpg", "alt": "Batikfly aircraft livery concept", "title": "03 — The Livery", "dim": {"width": 1638, "height": 2048}},
+          {"url": "https://cdn.sanity.io/images/dgq0a4k0/production/c134a2c04c8c5d38a98c64a0de8b2c0bc1cf70ff-1638x2048.jpg", "alt": "Batikfly crew uniforms", "title": "04 — Crew Uniforms", "dim": {"width": 1638, "height": 2048}},
+          {"url": "https://cdn.sanity.io/images/dgq0a4k0/production/aaba14899448f434b508daaf05b3f0d926c57800-1638x2048.jpg", "alt": "Batikfly boarding pass and travel accessories", "title": "05 — Travel Touchpoints", "dim": {"width": 1638, "height": 2048}},
+          {"url": "https://cdn.sanity.io/images/dgq0a4k0/production/cd3801cb4b47e76cf7786cc7ebfd7153746556bb-1638x2048.jpg", "alt": "Batikfly cabin seating", "title": "06 — Cabin Experience", "dim": {"width": 1638, "height": 2048}},
+          {"url": "https://cdn.sanity.io/images/dgq0a4k0/production/3274fd17fcf28972605c40d7bdf4fefd27fc794f-1638x2048.jpg", "alt": "Batikfly onboard meal packaging", "title": "07 — Onboard Service", "dim": {"width": 1638, "height": 2048}},
+          {"url": "https://cdn.sanity.io/images/dgq0a4k0/production/d0d96f3a67719c90f005d411424ec85ac940e178-1638x2048.jpg", "alt": "Closing slide for the Batikfly creative experiment", "title": "08 — The Creator’s What If?", "dim": {"width": 1638, "height": 2048}}
+        ]},
+        {"_type": "textBlock", "heading": "A creative experiment", "body": "Batikfly is a fictional concept created to explore an idea, not an operating airline or commissioned client project. Some application visuals are AI-assisted visualisations."}
+      ]
+    },
+    {
+      "title": "Grace Zone — Food Court Branding", "slug": "grace-zone-food-court", "category": "branding", "type": "Food Court Branding & Visual Identity", "year": 2026,
+      "role": "Brand identity, logo design, visual direction and brand applications",
+      "description": "A food-court identity for Grace Zone, designed to bring multiple food and beverage concepts together under one recognisable destination brand.",
+      "outcome": "A parent brand identity with a visual direction that can sit alongside distinct vendor brands.",
+      "thumb": "https://cdn.sanity.io/images/dgq0a4k0/production/378557c52081331688082ae2042653b1a1636a4a-1672x941.png",
+      "thumbDim": {"width": 1672, "height": 941},
+      "blocks": [
+        {"_type": "textBlock", "heading": "Project overview", "body": "Grace Zone is a food court bringing together different food and beverage concepts under one destination. The identity establishes a recognisable parent brand while allowing each individual shop to communicate its own personality."},
+        {"_type": "singleImageBlock", "heading": "Brand Identity", "layout": "full", "alt": "Grace Zone brand identity board showing the logo, monochrome palette, signage and branded applications", "img": "https://cdn.sanity.io/images/dgq0a4k0/production/1bb10688660830b004b4dcc64e1a6fa550b5d4ed-1545x2048.png", "dim": {"width": 1545, "height": 2048}}
+      ]
+    },
+    {
+      "title": "Chai Spot — Chai Shop Branding", "slug": "chai-spot-branding", "category": "branding", "type": "Brand Identity & Packaging", "year": 2026,
+      "role": "Logo design, visual identity, logo variations and brand applications",
+      "description": "A warm, characterful identity for Chai Spot, the chai shop inside Grace Zone. The visual system pairs a distinctive cup-inspired symbol with bold lettering and a rich chai-toned palette.",
+      "outcome": "A flexible logo system with horizontal and vertical versions, icon artwork and contrasting colour treatments for use across shop branding and promotional materials.",
+      "thumb": "https://cdn.sanity.io/images/dgq0a4k0/production/007db644e33bc1e71531b75afaedcea7b73b0575-1672x941.png",
+      "thumbDim": {"width": 1672, "height": 941},
+      "blocks": []
+    },
+    {
+      "title": "Cane & Crush — Juice Bar Branding", "slug": "Cane-and-crush-branding", "category": "branding", "type": "Brand Identity & Packaging", "year": 2026,
+      "role": "Logo design, illustrated brand identity, logo variations and brand applications",
+      "description": "A lively, tropical identity for Cane & Crush, the juice shop inside Grace Zone. The illustrated sugarcane character and vivid green-and-yellow palette communicate freshness, energy and a playful personality.",
+      "outcome": "A distinctive illustrated brand mark with horizontal, vertical and icon variations, plus applications for cups, signage and promotional use.",
+      "thumb": "https://cdn.sanity.io/images/dgq0a4k0/production/c3942516fbe35a2140ab6e4dff82fefb5038c91f-1672x941.png",
+      "thumbDim": {"width": 1672, "height": 941},
+      "blocks": []
+    },
+    {
+      "title": "AANIVER — Brand Identity Refinement", "slug": "aaniver-brand-identity-refinement", "category": "branding", "type": "Brand Identity & Packaging", "year": 2026,
+      "role": "Brand identity refinement, logo system, colour direction, typography and packaging applications",
+      "description": "AANIVER explores a more refined expression of nature, growth and roots through a botanical identity, considered typography and a distinctive olive-green and purple palette.",
+      "outcome": "A cohesive refined identity system including primary and alternate logo versions, colour guidance and selected packaging and branded collateral mockups.",
+      "thumb": "https://cdn.sanity.io/images/dgq0a4k0/production/72b8c7fcdbf289d32733caae6f7f1f45451f4fb2-1672x941.png",
+      "thumbDim": {"width": 1672, "height": 941},
+      "blocks": []
+    }
+  ]
+}

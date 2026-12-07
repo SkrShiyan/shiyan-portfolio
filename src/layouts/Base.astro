@@ -1,0 +1,84 @@
+---
+import '@fontsource-variable/inter';
+import '../styles/global.css';
+import { getContent } from '../lib/sanity.js';
+
+interface Props { title?: string; description?: string; image?: string; }
+const { settings } = await getContent();
+const {
+  title = 'Shiyan SKR, Visual Designer',
+  description = 'Shiyan SKR is a visual designer from Batticaloa, Sri Lanka, working on brand identities, social content, print and websites.',
+  image,
+} = Astro.props;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const year = new Date().getFullYear();
+---
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{title}</title>
+  <meta name="description" content={description} />
+  <link rel="canonical" href={canonical} />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content={title} />
+  <meta property="og:description" content={description} />
+  <meta property="og:url" content={canonical} />
+  {image && <meta property="og:image" content={image} />}
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="theme-color" content="#111111" />
+</head>
+<body>
+  <a class="skip sr-only" href="#main">Skip to content</a>
+  <header class="nav" data-nav>
+    <a class="logo" href="/" aria-label="Shiyan SKR, home">SHIYAN <b>SKR</b></a>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="/#work">Work</a></li>
+        <li class="hide-sm"><a href="/#experiments">Experiments</a></li>
+        <li><a href="/#about">About</a></li>
+        <li><a href="/#contact">Contact</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main id="main"><slot /></main>
+
+  <footer class="foot">
+    <span>&copy; {year} Shiyan Sriskantharasa. Client work shown with permission.</span>
+    <nav aria-label="Social">
+      {settings.linkedinUrl && <a href={settings.linkedinUrl}>LinkedIn</a>}
+      {settings.instagramUrl && <a href={settings.instagramUrl}>Instagram</a>}
+      {settings.email && <a href={`mailto:${settings.email}`}>Email</a>}
+    </nav>
+  </footer>
+
+  <div class="cursor" aria-hidden="true"><span></span></div>
+
+  <style>
+    .skip:focus { position: fixed; z-index: 100; left: 16px; top: 16px; width: auto; height: auto; clip: auto; background: var(--white); padding: 10px 14px; }
+    .nav { position: fixed; inset: 0 0 auto 0; z-index: 50; display: flex; align-items: center; gap: 20px; padding: 16px var(--gutter); color: #fff; mix-blend-mode: difference; pointer-events: none; }
+    .nav a { pointer-events: auto; }
+    .logo { font-weight: 900; font-size: 17px; letter-spacing: -.04em; text-decoration: none; display: flex; gap: 6px; align-items: center; }
+    .logo b { background: #fff; color: #000; padding: 2px 6px; }
+    .nav ul { display: flex; gap: clamp(14px, 2.2vw, 28px); list-style: none; margin: 0 0 0 auto; padding: 0; }
+    .nav ul a { text-decoration: none; font-weight: 800; font-size: 15px; letter-spacing: -.03em; }
+    .nav ul a:hover { text-decoration: underline; text-underline-offset: 4px; }
+    @media (max-width: 560px) { .hide-sm { display: none; } }
+    .foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; padding: 22px var(--gutter); font-size: 14px; background: var(--black); color: var(--g400); }
+    .foot nav { display: flex; gap: 18px; }
+    .foot a { text-decoration: none; }
+    .foot a:hover { color: var(--white); }
+    .cursor { position: fixed; left: 0; top: 0; z-index: 90; width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%; background: var(--red); pointer-events: none; display: none; align-items: center; justify-content: center; color: #fff; font-size: 13px; font-weight: 700; transition: width .3s var(--ease), height .3s var(--ease), margin .3s var(--ease); }
+    .cursor.lg { width: 76px; height: 76px; margin: -38px 0 0 -38px; }
+    @media (pointer: fine) { .cursor { display: flex; } }
+  </style>
+
+  <script>
+    import { initMotion } from '../scripts/motion.js';
+    initMotion();
+  </script>
+</body>
+</html>

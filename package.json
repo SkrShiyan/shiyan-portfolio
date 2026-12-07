@@ -1,0 +1,18 @@
+{
+  "name": "shiyan-portfolio",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "build:snapshot": "SANITY_SNAPSHOT=1 astro build",
+    "preview": "astro preview"
+  },
+  "dependencies": {
+    "@fontsource-variable/inter": "^5.3.1",
+    "astro": "^5.18.2",
+    "gsap": "3.12.5",
+    "lenis": "1.1.13"
+  }
+}

@@ -1,0 +1,19 @@
+---
+import Base from '../layouts/Base.astro';
+---
+<Base title="Page not found | Shiyan SKR">
+  <section class="band nf">
+    <div class="wrap">
+      <p class="code" aria-hidden="true">404</p>
+      <h1>This page doesn't exist.</h1>
+      <p class="muted">The link may be old. The work is still here.</p>
+      <a class="btn fill" href="/#work">See the work</a>
+    </div>
+  </section>
+</Base>
+<style>
+  .nf { min-height: 80vh; display: grid; align-items: center; padding-top: 140px; }
+  .code { font-size: clamp(120px, 26vw, 360px); font-weight: 900; letter-spacing: -.08em; line-height: .8; color: var(--red); }
+  h1 { font-size: clamp(32px, 4vw, 56px); margin: 24px 0 12px; }
+  .btn { margin-top: 28px; }
+</style>

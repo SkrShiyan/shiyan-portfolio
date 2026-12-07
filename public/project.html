@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<title>Redirecting</title>
+<script>
+  // Old links were /project.html?slug=... ; send them to /work/<slug>/
+  (function () {
+    var map = { 'littleflies': 'littleflies-rebranding', 'grace-zone': 'grace-zone-food-court', 'batikfly-sri-lanka': 'batikfly-sri-lankan-airline-concept' };
+    var s = new URLSearchParams(location.search).get('slug');
+    if (s && map[s]) s = map[s];
+    location.replace(s ? '/work/' + encodeURIComponent(s) + '/' : '/#work');
+  })();
+</script>
+</head>
+<body><a href="/#work">Go to the work</a></body>
+</html>
