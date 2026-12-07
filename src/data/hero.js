@@ -5,6 +5,7 @@
 export const hero = {
   photo: '/images/shiyan-2400.webp',
   photoSmall: '/images/shiyan-1400.webp',
+  photoTiny: '/images/shiyan-900.webp',
   photoAlt: 'Portrait of Shiyan SKR',
   // centre of the iris (right side of the image), in % of the 3:4 photo; iris = its width in %
   eye: { x: 60.36, y: 44.02, iris: 3.3 },

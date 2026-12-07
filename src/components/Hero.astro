@@ -1,5 +1,7 @@
 ---
 import { hero } from '../data/hero.js';
+const srcsetPic = [hero.photoTiny && `${hero.photoTiny} 675w`, hero.photoSmall && `${hero.photoSmall} 1050w`, `${hero.photo} 1800w`].filter(Boolean).join(', ');
+const sizesPic = '(max-width:760px) 47svh, 60svh';
 const fibres = Array.from({ length: 72 }, (_, i) => {
   const a = (i / 72) * Math.PI * 2, r1 = 23 + (i % 3), r2 = 46 - (i % 4) * 2;
   return { x1: (Math.cos(a) * r1).toFixed(2), y1: (Math.sin(a) * r1).toFixed(2), x2: (Math.cos(a) * r2).toFixed(2), y2: (Math.sin(a) * r2).toFixed(2) };
@@ -18,7 +20,8 @@ const fibres = Array.from({ length: 72 }, (_, i) => {
     <div class="sun" data-sun></div>
 
     <div class="me" data-me style={`--ex:${hero.eye.x}%;--ey:${hero.eye.y}%;--iris:${hero.eye.iris || 3.2}%`}>
-      <img class="pic" src={hero.photo} srcset={hero.photoSmall ? `${hero.photoSmall} 1050w, ${hero.photo} 1800w` : undefined} sizes="(max-width:760px) 70vw, 60vh" alt={hero.photoAlt} data-pic fetchpriority="high" width="1800" height="2400" />
+      <link rel="preload" as="image" imagesrcset={srcsetPic} imagesizes={sizesPic} fetchpriority="high" />
+      <img class="pic" src={hero.photoSmall || hero.photo} srcset={srcsetPic} sizes={sizesPic}  alt={hero.photoAlt} data-pic data-big={hero.photo} fetchpriority="high" decoding="async" width="1800" height="2400" />
       <div class="iris" data-iris aria-hidden="true">
         <svg viewBox="-50 -50 100 100">
           <circle r="50" fill="#3a2116" />
@@ -97,7 +100,17 @@ const fibres = Array.from({ length: 72 }, (_, i) => {
       q('[data-room]').style.setProperty('--wz', '0px');
     } else {
       gsap.registerPlugin(ScrollTrigger);
-      const intro = gsap.timeline({ defaults: { ease: 'expo.out' } });
+      // wait for the portrait (max 2.5s) so the intro never plays on an empty frame
+      const pic = q('[data-pic]');
+      const intro = gsap.timeline({ defaults: { ease: 'expo.out' }, paused: true });
+      const ready = pic.complete ? Promise.resolve() : new Promise((r) => { pic.addEventListener('load', r, { once: true }); pic.addEventListener('error', r, { once: true }); });
+      Promise.race([ready.then(() => pic.decode?.().catch(() => {})), new Promise((r) => setTimeout(r, 2500))]).then(() => intro.play());
+      // then fetch the sharp version for the eye zoom, in the background
+      ready.then(() => {
+        const big = new Image();
+        big.src = pic.dataset.big;
+        big.decode().then(() => { pic.srcset = ''; pic.src = big.src; }).catch(() => {});
+      });
       intro.from(q('[data-word]'), { yPercent: 60, opacity: 0, duration: 1.2 })
         .from(q('[data-sun]'), { scale: 0, duration: 1.4 }, 0.1)
         .from(q('.wall.l'), { x: '-30vw', opacity: 0, duration: 1.5 }, 0.1)
