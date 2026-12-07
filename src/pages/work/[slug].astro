@@ -1,167 +1,30 @@
 ---
 import Base from '../../layouts/Base.astro';
-import Carousel from '../../components/Carousel.astro';
-import { getContent, img, srcset, splitTitle } from '../../lib/sanity.js';
-import { richText, videoEmbed } from '../../lib/text.js';
+import CaseStudy from '../../components/CaseStudy.astro';
+import { getContent, img, splitTitle } from '../../lib/sanity.js';
 
 export async function getStaticPaths() {
   const { projects } = await getContent();
-  return projects.map((p, i) => ({
-    params: { slug: p.slug },
-    props: { p, next: projects[(i + 1) % projects.length] },
-  }));
+  return projects.map((p, i) => ({ params: { slug: p.slug }, props: { p, next: projects[(i + 1) % projects.length] } }));
 }
-
 const { p, next } = Astro.props;
 const t = splitTitle(p.title);
-const nt = splitTitle(next.title);
-const blocks = p.blocks || [];
 ---
 <Base title={`${t.name}, ${p.type || 'Project'} | Shiyan SKR`} description={p.description} image={p.thumb ? img(p.thumb, 1200, { h: 630, crop: true }) : undefined}>
-  <article>
-    <header class="ph">
-      <div class="wrap">
-        <a class="back" href="/#work">&larr; All work</a>
-        <h1 class="title" data-rise>{t.name}</h1>
-        <div class="facts">
-          <p class="intro">{p.description}</p>
-          <dl>
-            {p.type && <div><dt>Project</dt><dd>{p.type}</dd></div>}
-            {p.role && <div><dt>Role</dt><dd>{p.role}</dd></div>}
-            {p.year && <div><dt>Year</dt><dd>{p.year}</dd></div>}
-          </dl>
-        </div>
-      </div>
-    </header>
-
-    {p.thumb && (
-      <div class="cover">
-        <img src={img(p.thumb, 1800)} srcset={srcset(p.thumb)} sizes="100vw" alt={p.thumbAlt || `${t.name} cover`} width={p.thumbDim?.width} height={p.thumbDim?.height} fetchpriority="high" data-cover />
-      </div>
-    )}
-
-    <div class="body">
-      {blocks.map((b) => {
-        if (b._type === 'textBlock') return (
-          <section class="txt wrap">
-            {b.heading && <h2>{b.heading}</h2>}
-            <div class="prose" set:html={richText(b.body)} />
-          </section>
-        );
-        if (b._type === 'singleImageBlock' && b.img) return (
-          <figure class={`single wrap ${b.layout === 'narrow' ? 'narrow' : ''}`}>
-            {b.heading && <h2>{b.heading}</h2>}
-            <img src={img(b.img, 1600)} srcset={srcset(b.img)} sizes="(max-width:1240px) 100vw, 1240px" alt={b.alt || ''} loading="lazy" decoding="async" width={b.dim?.width} height={b.dim?.height} />
-            {b.caption && <figcaption>{b.caption}</figcaption>}
-          </figure>
-        );
-        if (b._type === 'imageGalleryBlock' && b.images?.length) return (
-          <section class="gal wrap">
-            {b.heading && <h2>{b.heading}</h2>}
-            <div class={`gg c${b.columns || 2}`}>
-              {b.images.map((im) => (
-                <figure>
-                  <img src={img(im.url, 1000)} srcset={srcset(im.url, [500, 800, 1000, 1400])} sizes="(max-width:700px) 100vw, 50vw" alt={im.alt || ''} loading="lazy" decoding="async" width={im.dim?.width} height={im.dim?.height} />
-                  {im.caption && <figcaption>{im.caption}</figcaption>}
-                </figure>
-              ))}
-            </div>
-            {b.caption && <p class="cap">{b.caption}</p>}
-          </section>
-        );
-        if (b._type === 'carouselBlock' && b.images?.length) return (
-          <section class="carblock">
-            <div class="wrap">
-              {b.heading && <h2>{b.heading}</h2>}
-              <Carousel images={b.images} label={b.heading || 'Slides'} />
-              {b.caption && <div class="cap" set:html={richText(b.caption)} />}
-            </div>
-          </section>
-        );
-        if (b._type === 'imageTextBlock' && b.img) return (
-          <section class={`split wrap ${b.side === 'right' ? 'rev' : ''}`}>
-            <img src={img(b.img, 1200)} srcset={srcset(b.img, [600, 900, 1200, 1600])} sizes="(max-width:800px) 100vw, 50vw" alt={b.caption || b.heading || ''} loading="lazy" decoding="async" width={b.dim?.width} height={b.dim?.height} />
-            <div>
-              {b.heading && <h2>{b.heading}</h2>}
-              {b.body && <div class="prose" set:html={richText(b.body)} />}
-            </div>
-          </section>
-        );
-        if (b._type === 'videoEmbedBlock') {
-          const v = videoEmbed(b.videoUrl);
-          return v && (
-            <section class="vid wrap">
-              {b.heading && <h2>{b.heading}</h2>}
-              {v.kind === 'iframe' && <div class="ratio"><iframe src={v.src} title={b.heading || 'Video'} loading="lazy" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe></div>}
-              {v.kind === 'video' && <video src={v.src} controls playsinline preload="metadata"></video>}
-              {v.kind === 'link' && <a class="btn" href={v.src}>Watch the video</a>}
-              {b.caption && <p class="cap">{b.caption}</p>}
-            </section>
-          );
-        }
-        return null;
-      })}
-
-      {p.outcome && (
-        <section class="txt wrap outcome">
-          <h2>Outcome</h2>
-          <div class="prose" set:html={richText(p.outcome)} />
-        </section>
-      )}
-    </div>
-
-    <a class="next" href={`/work/${next.slug}/`} data-cursor="Next">
-      <span class="nl">Next project</span>
-      <span class="nt">{nt.name}</span>
-    </a>
+  <article class="page">
+    <a class="back" href="/#work">&larr; All work</a>
+    <CaseStudy p={p} />
   </article>
+  <a class="next" href={`/work/${next.slug}/`} data-cursor="Next">
+    <span class="nl">Next project</span>
+    <span class="nt">{splitTitle(next.title).name}</span>
+  </a>
 </Base>
 
 <style>
-  .ph { padding: clamp(110px, 16vh, 170px) var(--gutter) clamp(32px, 5vw, 64px); }
-  .back { font-weight: 700; font-size: 15px; text-decoration: none; }
+  .page { padding: clamp(96px, 14vh, 150px) var(--gutter) clamp(64px, 8vw, 120px); }
+  .back { display: block; max-width: 1000px; margin: 0 auto 18px; font-weight: 700; font-size: 15px; text-decoration: none; }
   .back:hover { color: var(--red); }
-  .title { font-size: clamp(56px, 11vw, 168px); font-weight: 900; letter-spacing: -.06em; line-height: .88; margin: 24px 0 clamp(28px, 4vw, 48px); }
-  .facts { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 24px clamp(32px, 6vw, 96px); }
-  .intro { font-size: clamp(19px, 1.8vw, 24px); line-height: 1.45; font-weight: 500; letter-spacing: -.015em; }
-  dl { margin: 0; display: grid; gap: 0; }
-  dl div { display: grid; grid-template-columns: 6em minmax(0, 1fr); gap: 12px; padding: 12px 0; border-top: 1px solid var(--g200); }
-  dt { font-size: 13px; font-weight: 700; color: var(--g600); }
-  dd { margin: 0; font-size: 15px; }
-  @media (max-width: 760px) { .facts { grid-template-columns: 1fr; } }
-
-  .cover { padding: 0 var(--gutter); overflow: hidden; }
-  .cover img { width: 100%; max-height: 88vh; object-fit: cover; border-radius: var(--radius); }
-
-  .body { padding: clamp(40px, 6vw, 96px) var(--gutter) clamp(48px, 7vw, 110px); display: grid; gap: clamp(48px, 7vw, 110px); }
-  .body h2 { font-size: clamp(26px, 3vw, 40px); font-weight: 900; letter-spacing: -.045em; margin-bottom: 18px; }
-  .txt { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr); gap: 12px clamp(32px, 6vw, 96px); width: 100%; }
-  .prose { font-size: 18px; line-height: 1.65; color: var(--g800); max-width: 38em; }
-  .prose :global(p + p) { margin-top: 14px; }
-  .prose :global(a) { color: var(--red); font-weight: 600; text-underline-offset: 3px; overflow-wrap: anywhere; }
-  @media (max-width: 760px) { .txt { grid-template-columns: 1fr; } }
-
-  .single, .gal, .split, .vid { width: 100%; margin-left: auto; margin-right: auto; }
-  .single { margin-block: 0; }
-  .single img { width: 100%; border-radius: var(--radius); background: var(--g100); }
-  .single.narrow { max-width: 860px; }
-  figcaption, .cap { font-size: 14px; color: var(--g600); margin-top: 10px; }
-  .cap :global(a) { color: var(--red); overflow-wrap: anywhere; }
-  .gg { display: grid; gap: clamp(12px, 1.6vw, 20px); align-items: start; }
-  .gg.c2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .gg.c3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .gg figure { margin: 0; }
-  .gg img { width: 100%; border-radius: 10px; background: var(--g100); }
-  @media (max-width: 640px) { .gg.c2, .gg.c3 { grid-template-columns: 1fr; } }
-  .carblock { margin-inline: calc(var(--gutter) * -1); padding: clamp(40px, 6vw, 80px) var(--gutter); background: var(--g50); }
-  .split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(24px, 5vw, 72px); align-items: center; }
-  .split img { width: 100%; border-radius: var(--radius); }
-  .split.rev img { order: 2; }
-  @media (max-width: 760px) { .split { grid-template-columns: 1fr; } .split.rev img { order: 0; } }
-  .ratio { position: relative; aspect-ratio: 16 / 9; border-radius: var(--radius); overflow: hidden; background: var(--black); }
-  .ratio iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
-  video { width: 100%; border-radius: var(--radius); }
-
   .next { display: block; text-decoration: none; background: var(--black); color: var(--white); padding: clamp(56px, 9vw, 140px) var(--gutter); }
   .nl { display: block; font-size: 15px; font-weight: 700; color: var(--g400); margin-bottom: 12px; }
   .nt { display: block; font-size: clamp(48px, 9vw, 140px); font-weight: 900; letter-spacing: -.06em; line-height: .9; transition: color .4s var(--ease), transform .6s var(--ease); }
@@ -169,14 +32,10 @@ const blocks = p.blocks || [];
 </style>
 
 <script>
-  import { gsap, ScrollTrigger, riseWords, reduced } from '../../scripts/motion.js';
+  import { gsap, riseWords, reduced } from '../../scripts/motion.js';
   riseWords(document.querySelector('[data-rise]'), 0.1);
   if (!reduced()) {
-    gsap.from('.facts > *', { y: 24, opacity: 0, stagger: 0.1, duration: 0.9, ease: 'expo.out', delay: 0.4 });
-    const cover = document.querySelector('[data-cover]');
-    if (cover) {
-      gsap.from(cover, { clipPath: 'inset(12% 8% 0% 8% round 14px)', duration: 1.4, ease: 'expo.inOut', delay: 0.2 });
-      gsap.to(cover, { yPercent: 8, ease: 'none', scrollTrigger: { trigger: cover, start: 'top top', end: 'bottom top', scrub: true } });
-    }
+    gsap.from('.cs .cover', { clipPath: 'inset(10% 6% 0% 6% round 22px)', duration: 1.3, ease: 'expo.inOut', delay: 0.15 });
+    gsap.from('.cs .rows', { y: 24, opacity: 0, duration: 0.9, ease: 'expo.out', delay: 0.5 });
   }
 </script>

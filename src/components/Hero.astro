@@ -17,15 +17,15 @@ const fibres = Array.from({ length: 72 }, (_, i) => {
     <div class="word" aria-hidden="true" data-word>{hero.word}</div>
     <div class="sun" data-sun></div>
 
-    <div class="me" data-me style={`--ex:${hero.eye.x}%;--ey:${hero.eye.y}%`}>
-      <img class="pic" src={hero.photo} alt={hero.photoAlt} data-pic fetchpriority="high" />
+    <div class="me" data-me style={`--ex:${hero.eye.x}%;--ey:${hero.eye.y}%;--iris:${hero.eye.iris || 3.2}%`}>
+      <img class="pic" src={hero.photo} srcset={hero.photoSmall ? `${hero.photoSmall} 1050w, ${hero.photo} 1800w` : undefined} sizes="(max-width:760px) 70vw, 60vh" alt={hero.photoAlt} data-pic fetchpriority="high" width="1800" height="2400" />
       <div class="iris" data-iris aria-hidden="true">
         <svg viewBox="-50 -50 100 100">
-          <circle r="50" fill="#6e0f0b" />
-          <g data-fibres stroke="#e1251b" stroke-width=".8" opacity=".85">
+          <circle r="50" fill="#3a2116" />
+          <g data-fibres stroke="#8a5a3c" stroke-width=".8" opacity=".9">
             {fibres.map((f) => <line {...f} />)}
           </g>
-          <circle r="50" fill="none" stroke="#111" stroke-width="5" />
+          <circle r="50" fill="none" stroke="#1a0f0a" stroke-width="5" /><circle r="34" fill="none" stroke="#e1251b" stroke-width="1.2" opacity=".7" />
           <circle r="22" fill="#111" />
           <circle cx="-9" cy="-11" r="6" fill="#fff" opacity=".85" />
         </svg>
@@ -45,7 +45,7 @@ const fibres = Array.from({ length: 72 }, (_, i) => {
 </section>
 
 <style>
-  .pin { position: relative; height: 440vh; background: var(--black); }
+  .pin { position: relative; height: 480vh; background: var(--white); }
   .pin.static { height: auto; }
   .stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; background: var(--white); }
   .pin.static .stage { position: relative; }
@@ -59,9 +59,9 @@ const fibres = Array.from({ length: 72 }, (_, i) => {
   .sun { position: absolute; left: 50%; bottom: 6vh; width: min(62vh, 78vw); aspect-ratio: 1; margin-left: calc(min(62vh, 78vw) / -2); border-radius: 50%; background: var(--red); z-index: 1; }
   .me { position: absolute; left: 50%; bottom: 0; height: min(80svh, 820px); aspect-ratio: 3 / 4; margin-left: calc(min(80svh, 820px) * -.375); z-index: 3; transform-origin: var(--ex) var(--ey); }
   .pic { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: bottom; }
-  .iris { position: absolute; left: var(--ex); top: var(--ey); width: 3.2%; aspect-ratio: 1; transform: translate(-50%, -50%); opacity: 0; pointer-events: none; }
+  .iris { position: absolute; left: var(--ex); top: var(--ey); width: var(--iris); aspect-ratio: 1; transform: translate(-50%, -50%); opacity: 0; pointer-events: none; }
   .iris svg { width: 100%; height: 100%; display: block; overflow: visible; }
-  .ink { position: absolute; inset: 0; background: var(--black); opacity: 0; z-index: 4; pointer-events: none; }
+  .ink { position: absolute; inset: 0; background: var(--black); opacity: 0; z-index: 4; pointer-events: none; clip-path: circle(150% at 50% 50%); }
   .say { position: absolute; z-index: 5; left: var(--gutter); bottom: clamp(18px, 4vh, 40px); max-width: min(24em, 36vw); }
   .say h1 { font-size: clamp(34px, 4.2vw, 64px); font-weight: 900; letter-spacing: -.055em; line-height: .9; }
   .say .role { display: block; margin: 10px 0 8px; font-weight: 800; font-size: 13px; color: var(--red); }
@@ -76,6 +76,9 @@ const fibres = Array.from({ length: 72 }, (_, i) => {
     .wall { font-size: 44vh; }
     .say { max-width: 70vw; bottom: 22px; }
     .say p { display: none; }
+    .say { mix-blend-mode: difference; color: #fff; }
+    .say .role { color: #fff; }
+    .wall { color: var(--g50); }
     .me { height: 62svh; margin-left: calc(62svh * -.375); }
     .sun { bottom: 12vh; }
     .hint { display: none; }
@@ -117,10 +120,14 @@ const fibres = Array.from({ length: 72 }, (_, i) => {
         .to(q('[data-pic]'), { opacity: 0, duration: 0.5 }, 6.9)
         .to(q('[data-fibres]'), { rotation: 90, transformOrigin: '50% 50%', ease: 'none', duration: 2.4 }, 5.2)
         .to(q('[data-ink]'), { opacity: 1, duration: 0.5 }, 7.1)
+        .set(q('[data-me]'), { autoAlpha: 0 }, 7.7)
         // Act 3: inside.
         .to(q('[data-deep]'), { opacity: 1, duration: 0.8 }, 7.4)
         .from(q('[data-deep] p'), { scale: 1.3, duration: 1, ease: 'power2.out' }, 7.4)
-        .to({}, { duration: 0.8 });
+        // Act 4: the pupil closes onto a white page, and the work begins.
+        .to(q('[data-deep]'), { opacity: 0, duration: 0.6 }, 8.8)
+        .to(q('[data-ink]'), { clipPath: 'circle(0% at 50% 50%)', ease: 'power2.inOut', duration: 1.2 }, 9.2)
+        .to({}, { duration: 0.4 });
 
       if (window.matchMedia('(pointer: fine)').matches) {
         window.addEventListener('pointermove', (e) => {

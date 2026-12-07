@@ -1,0 +1,87 @@
+---
+// One case study, in the site's own layout. Only text and images come from Sanity.
+import Carousel from './Carousel.astro';
+import { img, srcset, splitTitle, caseData } from '../lib/sanity.js';
+import { richText, videoEmbed } from '../lib/text.js';
+interface Props { p: any; overlay?: boolean; }
+const { p, overlay = false } = Astro.props;
+const t = splitTitle(p.title);
+const d = caseData(p);
+const Title = overlay ? 'h2' : 'h1';
+const rows = [
+  { label: 'Overview', html: richText(p.description) },
+  ...d.texts.filter((x) => x.body !== p.description).map((x) => ({ label: x.heading || 'Notes', html: richText(x.body) })),
+  ...(p.outcome ? [{ label: 'Outcome', html: richText(p.outcome) }] : []),
+];
+---
+<div class="cs">
+  <p class="kick">{[p.type || t.tag, p.year].filter(Boolean).join(', ')}</p>
+  <Title class="ttl" data-rise={!overlay ? '' : undefined}>{t.name}</Title>
+
+  {p.thumb && (
+    <div class="cover">
+      <img src={img(p.thumb, 1800)} srcset={srcset(p.thumb)} sizes="(max-width:1000px) 100vw, 1000px" alt={p.thumbAlt || `${t.name} cover`} width={p.thumbDim?.width} height={p.thumbDim?.height} loading={overlay ? 'lazy' : 'eager'} />
+    </div>
+  )}
+
+  <div class="rows">
+    {p.role && <div class="row"><b>Role</b><p>{p.role}</p></div>}
+    {rows.map((r) => <div class="row"><b>{r.label}</b><div class="tx" set:html={r.html} /></div>)}
+  </div>
+
+  {d.images.length > 0 && (
+    <div class="gal">
+      {d.images.map((im) => (
+        <figure>
+          <img src={img(im.url, 1000)} srcset={srcset(im.url, [500, 800, 1000, 1400])} sizes="(max-width:700px) 100vw, 480px" alt={im.alt} loading="lazy" decoding="async" width={im.dim?.width} height={im.dim?.height} />
+          {im.caption && <figcaption>{im.caption}</figcaption>}
+        </figure>
+      ))}
+    </div>
+  )}
+
+  {d.carousels.map((c) => (
+    <div class="carw">
+      <h3>{c.heading}</h3>
+      <Carousel images={c.images} label={c.heading} />
+    </div>
+  ))}
+
+  {d.videos.map((v) => {
+    const e = videoEmbed(v.url);
+    return e && (
+      <div class="carw">
+        {v.heading && <h3>{v.heading}</h3>}
+        {e.kind === 'iframe' && <div class="ratio"><iframe src={e.src} title={v.heading || 'Video'} loading="lazy" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe></div>}
+        {e.kind === 'video' && <video src={e.src} controls playsinline preload="metadata"></video>}
+        {e.kind === 'link' && <a class="btn" href={e.src}>Watch the video</a>}
+      </div>
+    );
+  })}
+
+  {overlay && <a class="btn page" href={`/work/${p.slug}/`}>Open as a page</a>}
+</div>
+
+<style>
+  .cs { max-width: 1000px; margin: 0 auto; }
+  .kick { font-size: 14px; font-weight: 600; color: var(--g600); }
+  .ttl { font-size: clamp(44px, 7vw, 104px); font-weight: 900; letter-spacing: -.055em; line-height: .9; margin: 10px 0 0; }
+  .cover { margin: clamp(22px, 3vw, 36px) 0 clamp(28px, 4vw, 48px); border-radius: 22px; overflow: hidden; background: var(--g100); }
+  .cover img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
+  .row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 10px 32px; padding: 20px 0; border-top: 1px solid var(--g200); }
+  .row b { font-size: 17px; font-weight: 800; letter-spacing: -.02em; }
+  .row p, .tx { color: var(--g600); font-size: 17px; line-height: 1.65; }
+  .tx :global(p + p) { margin-top: 12px; }
+  .tx :global(a) { color: var(--red); font-weight: 600; overflow-wrap: anywhere; }
+  .gal { columns: 2 280px; column-gap: 16px; margin-top: clamp(32px, 5vw, 56px); }
+  .gal figure { break-inside: avoid; margin: 0 0 16px; }
+  .gal img { width: 100%; border-radius: 14px; background: var(--g100); }
+  figcaption { font-size: 14px; color: var(--g600); margin-top: 8px; }
+  .carw { margin-top: clamp(36px, 5vw, 64px); }
+  .carw h3 { font-size: clamp(22px, 2.4vw, 30px); font-weight: 900; letter-spacing: -.04em; margin-bottom: 16px; }
+  .ratio { position: relative; aspect-ratio: 16 / 9; border-radius: 14px; overflow: hidden; background: var(--black); }
+  .ratio iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+  video { width: 100%; border-radius: 14px; }
+  .page { margin-top: 40px; }
+  @media (max-width: 640px) { .row { grid-template-columns: 1fr; } }
+</style>

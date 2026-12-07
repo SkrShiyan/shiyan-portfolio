@@ -2,38 +2,39 @@
 import Base from '../layouts/Base.astro';
 import Hero from '../components/Hero.astro';
 import Carousel from '../components/Carousel.astro';
-import { getContent, img, srcset, splitTitle } from '../lib/sanity.js';
+import CaseStudy from '../components/CaseStudy.astro';
+import { getContent, img, srcset, splitTitle, caseData } from '../lib/sanity.js';
 
 const { settings, experience, services, work, experiments } = await getContent();
-const spans = [4, 2, 2, 4, 3, 3];
+const sizes = ['big', '', '', 'big', 'half', 'half'];
+
+// Story section: the lead project, told in up to four steps
+const lead = work[0];
+const ld = lead ? caseData(lead) : null;
+const leadPics = lead ? [...new Set([lead.thumb, ...ld.stepImages].filter(Boolean))] : [];
+const steps = ld ? (ld.texts.length ? ld.texts : [{ heading: 'Overview', body: lead.description }]).slice(0, 4).map((s, i) => ({ ...s, pic: leadPics[i % leadPics.length] })) : [];
+
 const exp = experiments[0];
-const expSlides = exp?.blocks?.find((b) => b._type === 'carouselBlock')?.images
-  || (exp?.thumb ? [{ url: exp.thumb, alt: exp.thumbAlt, dim: exp.thumbDim }] : []);
-const wa = settings.phoneForWhatsApp ? `https://wa.me/${settings.phoneForWhatsApp.replace(/\D/g, '')}` : null;
-const waText = settings.phoneForWhatsApp ? '+' + settings.phoneForWhatsApp.replace(/\D/g, '').replace(/^(\d{2})(\d{2})(\d{3})(\d+)$/, '$1 $2 $3 $4') : '';
+const expSlides = exp ? (caseData(exp).carousels[0]?.images || [{ url: exp.thumb, alt: exp.thumbAlt, dim: exp.thumbDim }]) : [];
+const digits = (settings.phoneForWhatsApp || '').replace(/\D/g, '');
+const wa = digits ? `https://wa.me/${digits}` : null;
+const waText = digits ? '+' + digits.replace(/^(\d{2})(\d{2})(\d{3})(\d+)$/, '$1 $2 $3 $4') : '';
+const all = [...work, ...experiments];
 ---
 <Base>
   <Hero />
 
-  <section class="band dark" id="work" aria-labelledby="work-h">
+  <section class="band" id="work" aria-labelledby="work-h">
     <div class="wrap">
-      <div class="head">
-        <h2 class="h2" id="work-h">Selected work</h2>
-        <p class="muted">Brand identities and the systems around them: logos, packaging, print, social and websites. Open a project for the full story.</p>
-      </div>
+      <div class="head"><h2 class="h2" id="work-h">Selected work</h2><p class="muted">Brand identities and the systems around them. Open any project for the full story.</p></div>
       <div class="grid">
         {work.map((p, i) => {
           const t = splitTitle(p.title);
           return (
-            <a class={`card s${spans[i % spans.length]}`} href={`/work/${p.slug}/`} data-cursor="View">
-              <div class="thumb">
-                <img src={img(p.thumb, 1200)} srcset={srcset(p.thumb, [600, 900, 1200, 1800])} sizes="(max-width:700px) 100vw, 60vw" alt={p.thumbAlt || `${t.name} project cover`} loading={i < 2 ? 'eager' : 'lazy'} decoding="async" width={p.thumbDim?.width} height={p.thumbDim?.height} />
-              </div>
-              <div class="meta">
-                <h3>{t.name}</h3>
-                <span>{p.year}</span>
-              </div>
-              <p class="muted">{p.type || t.tag}</p>
+            <a class={`card ${sizes[i % sizes.length]}`} href={`/work/${p.slug}/`} data-case={p.slug} data-cursor="View">
+              <div class="art"><img src={img(p.thumb, 1200)} srcset={srcset(p.thumb, [600, 900, 1200, 1800])} sizes="(max-width:600px) 100vw, 60vw" alt={p.thumbAlt || `${t.name} cover`} loading={i < 2 ? 'eager' : 'lazy'} decoding="async" /></div>
+              <div class="meta"><h3>{t.name}</h3><span>{p.type || t.tag}</span></div>
+              <p>{p.description}</p>
             </a>
           );
         })}
@@ -41,19 +42,36 @@ const waText = settings.phoneForWhatsApp ? '+' + settings.phoneForWhatsApp.repla
     </div>
   </section>
 
+  {lead && steps.length > 1 && (
+    <section class="band unfold" aria-labelledby="uf-h">
+      <div class="wrap">
+        <div class="head"><h2 class="h2" id="uf-h">How {splitTitle(lead.title).name} came together</h2><p class="muted">The project in {steps.length} steps. Scroll through; the picture changes with each one.</p></div>
+        <div class="uf">
+          <div class="stage" data-stage>
+            {steps.map((s, i) => <img class={`pic${i === 0 ? ' on' : ''}`} data-p={i} src={img(s.pic, 1200)} srcset={srcset(s.pic, [600, 900, 1200, 1600])} sizes="(max-width:820px) 90vw, 45vw" alt="" decoding="async" />)}
+          </div>
+          <div class="steps">
+            {steps.map((s, i) => (
+              <div class={`step${i === 0 ? ' on' : ''}`} data-s={i}>
+                <b>Step {i + 1} of {steps.length}</b>
+                <h3>{s.heading || splitTitle(lead.title).name}</h3>
+                <p>{s.body.replace(/View the live website:\s*https?:\/\/\S+/gi, '').replace(/https?:\/\/\S+/g, '').trim()}</p>
+              </div>
+            ))}
+            <a class="btn" href={`/work/${lead.slug}/`} data-case={lead.slug}>See the full project</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  )}
+
   {exp && (
     <section class="band" id="experiments" aria-labelledby="exp-h">
       <div class="wrap">
-        <div class="head">
-          <h2 class="h2" id="exp-h">Experiments</h2>
-          <p class="muted">Self-initiated ideas, mostly carousels for Instagram. No client and no brief, just a question worth exploring.</p>
-        </div>
-        <div class="exp-top">
-          <h3>{splitTitle(exp.title).name}</h3>
-          <p class="muted">{exp.description}</p>
-          <a class="btn" href={`/work/${exp.slug}/`}>Read the concept</a>
-        </div>
+        <div class="head"><h2 class="h2" id="exp-h">Experiments</h2><p class="muted">Things I make for myself, mostly carousels for Instagram. No client, no brief, just an idea I wanted to try. Drag or use the arrows.</p></div>
+        <h3 class="exh">{splitTitle(exp.title).name}, {exp.year}</h3>
         <Carousel images={expSlides} label={`${splitTitle(exp.title).name} slides`} />
+        <a class="btn" style="margin-top:20px" href={`/work/${exp.slug}/`} data-case={exp.slug}>Read the concept</a>
       </div>
     </section>
   )}
@@ -62,88 +80,166 @@ const waText = settings.phoneForWhatsApp ? '+' + settings.phoneForWhatsApp.repla
     <div class="wrap ab">
       <div>
         <h2 class="h2" id="about-h">About</h2>
-        <p class="lead">{settings.aboutLead}</p>
-        {settings.aboutParagraphs?.map((p) => <p class="muted para">{p}</p>)}
-        {settings.skills?.length > 0 && (
-          <ul class="chips" aria-label="Skills">{settings.skills.map((s) => <li>{s}</li>)}</ul>
-        )}
+        <p class="big">{settings.aboutLead}</p>
+        {settings.aboutParagraphs?.map((p) => <p class="para">{p}</p>)}
       </div>
       <div>
-        <h3 class="sub">Experience</h3>
-        <ol class="xp">
-          {experience.map((e) => (
-            <li>
-              <span class="when">{e.startLabel} – {e.endLabel}</span>
-              <div><strong>{e.title.trim()}</strong><span class="muted">{e.company}</span></div>
-            </li>
-          ))}
-        </ol>
-        <h3 class="sub">What I can help with</h3>
-        <ul class="sv">
-          {services.map((s) => <li><strong>{s.title}</strong><span class="muted">{s.description}</span></li>)}
-        </ul>
+        <h3>Where I've worked</h3>
+        <table class="xp"><tbody>
+          {experience.map((e) => <tr><td>{e.startLabel} – {e.endLabel}</td><td><strong>{e.title.trim()}</strong><span>{e.company}</span></td></tr>)}
+        </tbody></table>
+        <h3>What I can help with</h3>
+        <ul class="sv">{services.map((s) => <li><b>{s.title}</b><span>{s.description}</span></li>)}</ul>
       </div>
     </div>
   </section>
 
   <section class="band cta" id="contact" aria-labelledby="contact-h">
     <div class="wrap">
-      <h2 class="h2 big" id="contact-h">{settings.contactHeadline || "Have a project in mind?"}</h2>
-      <p class="ctext">{settings.contactText}</p>
+      <h2 id="contact-h">{settings.contactHeadline || 'Have a project in mind?'}</h2>
+      <p>{settings.contactText}</p>
       <div class="acts">
         {settings.email && <a class="btn fill" href={`mailto:${settings.email}`}>Email me</a>}
         {wa && <a class="btn" href={wa}>WhatsApp</a>}
-        {settings.linkedinUrl && <a class="btn" href={settings.linkedinUrl}>LinkedIn</a>}
       </div>
-      <p class="plain">{settings.email}{waText && `, ${waText}`}</p>
+      <small>{settings.email}{waText && `, ${waText}`}</small>
     </div>
   </section>
+
+  <div class="ov" id="ov" role="dialog" aria-modal="true" aria-label="Project" hidden data-lenis-prevent>
+    <div class="in"><button class="btn fill close" type="button" id="ov-close">Close</button><div id="ov-c"></div></div>
+  </div>
+  {all.map((p) => <template id={`case-${p.slug}`}><CaseStudy p={p} overlay /></template>)}
 </Base>
 
 <style>
-  .head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 16px 48px; margin-bottom: clamp(28px, 4vw, 56px); }
-  .head p { max-width: 30em; }
-  .grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: clamp(16px, 2.2vw, 28px); }
-  .card { text-decoration: none; display: flex; flex-direction: column; gap: 10px; }
-  .s4 { grid-column: span 4; } .s3 { grid-column: span 3; } .s2 { grid-column: span 2; }
-  .thumb { overflow: hidden; border-radius: var(--radius); background: var(--g800); aspect-ratio: 16 / 10; }
-  .s2 .thumb { aspect-ratio: 4 / 5; }
-  .s4 .thumb, .s3 .thumb { aspect-ratio: 16 / 10; }
-  .thumb img { width: 100%; height: 100%; object-fit: cover; transition: transform 1s var(--ease); }
-  .card:hover .thumb img { transform: scale(1.05); }
-  .meta { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-top: 6px; }
-  .meta h3 { font-size: clamp(22px, 2.2vw, 30px); font-weight: 900; letter-spacing: -.045em; }
-  .meta span { font-size: 14px; color: var(--g400); font-variant-numeric: tabular-nums; }
-  .card p { font-size: 15px; }
-  @media (max-width: 900px) { .s4, .s3, .s2 { grid-column: span 3; } .s2 .thumb { aspect-ratio: 16 / 10; } }
-  @media (max-width: 640px) { .s4, .s3, .s2 { grid-column: span 6; } }
+  .head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 16px 40px; margin-bottom: clamp(24px, 3vw, 44px); }
+  .head p { max-width: 34em; }
+  .grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: clamp(14px, 2vw, 24px); }
+  .card { grid-column: span 2; display: flex; flex-direction: column; gap: 14px; text-decoration: none; }
+  .card.big { grid-column: span 4; }
+  .card.half { grid-column: span 3; }
+  .art { position: relative; aspect-ratio: 4 / 3; border-radius: 22px; overflow: hidden; background: var(--g100); }
+  .card.big .art { aspect-ratio: auto; flex: 1; min-height: 320px; }
+  .art img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform .7s cubic-bezier(.2, .7, .2, 1); }
+  .card:hover .art img { transform: scale(1.05); }
+  .meta { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; }
+  .meta h3 { font-size: clamp(20px, 2vw, 26px); font-weight: 900; letter-spacing: -.04em; }
+  .meta span { color: var(--g600); font-size: 14px; text-align: right; }
+  .card p { color: var(--g600); font-size: 15px; max-width: 36em; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  @media (max-width: 900px) { .card, .card.big, .card.half { grid-column: span 3; } }
+  @media (max-width: 600px) { .card, .card.big, .card.half { grid-column: span 6; } .card.big .art { aspect-ratio: 4 / 3; min-height: 0; } }
 
-  .exp-top { display: grid; grid-template-columns: minmax(0, .6fr) minmax(0, 1.2fr) auto; gap: 16px 40px; align-items: start; margin-bottom: 28px; }
-  .exp-top h3 { font-size: clamp(26px, 3vw, 40px); font-weight: 900; letter-spacing: -.05em; }
-  @media (max-width: 820px) { .exp-top { grid-template-columns: 1fr; } .exp-top .btn { justify-self: start; } }
+  .unfold { background: var(--g50); }
+  .uf { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(24px, 5vw, 80px); }
+  .stage { position: sticky; top: 96px; align-self: start; aspect-ratio: 1 / 1; border-radius: 28px; background: var(--white); overflow: hidden; }
+  .pic { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transform: scale(1.04); transition: opacity .7s, transform 1.2s var(--ease); }
+  .pic.on { opacity: 1; transform: none; }
+  .steps { display: flex; flex-direction: column; gap: clamp(48px, 22vh, 220px); padding: clamp(20px, 12vh, 140px) 0; align-items: flex-start; }
+  .step { opacity: .35; transition: opacity .4s; }
+  .step.on { opacity: 1; }
+  .step b { display: block; font-size: 14px; font-weight: 800; color: var(--red); margin-bottom: 8px; }
+  .step h3 { font-size: clamp(24px, 2.6vw, 34px); font-weight: 900; letter-spacing: -.04em; margin-bottom: 12px; }
+  .step p { color: var(--g600); max-width: 32em; font-size: 17px; }
+  @media (max-width: 820px) { .uf { grid-template-columns: 1fr; } .stage { top: 72px; max-width: 420px; width: 100%; margin: 0 auto; z-index: 2; } .steps { gap: 50vh; padding: 20vh 0 20vh; } .step { background: var(--white); padding: 20px; border-radius: 18px; } }
+  @media (prefers-reduced-motion: reduce) { .step { opacity: 1; } }
 
-  .about { background: var(--g50); }
-  .ab { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(32px, 6vw, 96px); }
-  .lead { font-size: clamp(22px, 2.3vw, 30px); line-height: 1.3; font-weight: 600; letter-spacing: -.02em; margin: 28px 0 20px; }
+  .exh { font-size: 22px; font-weight: 900; letter-spacing: -.035em; margin-bottom: 14px; }
+
+  .about { border-top: 1px solid var(--g200); }
+  .ab { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: clamp(24px, 5vw, 80px); }
+  .big { font-size: clamp(20px, 2vw, 24px); line-height: 1.45; margin: 24px 0 18px; }
+  .para { color: var(--g600); }
   .para + .para { margin-top: 14px; }
-  .chips { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; padding: 0; margin: 28px 0 0; }
-  .chips li { font-size: 14px; font-weight: 600; padding: 6px 12px; border-radius: 999px; background: var(--white); border: 1px solid var(--g200); }
-  .sub { font-size: 20px; font-weight: 800; letter-spacing: -.03em; margin: 0 0 14px; }
-  .sub:not(:first-child) { margin-top: 44px; }
-  .xp, .sv { list-style: none; padding: 0; margin: 0; }
-  .xp li { display: grid; grid-template-columns: 10em minmax(0, 1fr); gap: 4px 16px; padding: 14px 0; border-top: 1px solid var(--g200); }
-  .when { font-size: 13px; font-weight: 700; color: var(--g600); white-space: nowrap; padding-top: 2px; }
-  .xp strong, .sv strong { display: block; }
-  .xp .muted, .sv .muted { font-size: 15px; }
-  .sv { display: grid; grid-template-columns: repeat(auto-fit, minmax(14em, 1fr)); gap: 10px; }
-  .sv li { padding: 18px; border-radius: var(--radius); background: var(--white); }
+  .ab h3 { font-size: 24px; font-weight: 900; letter-spacing: -.035em; margin-bottom: 14px; }
+  .xp { width: 100%; border-collapse: collapse; margin-bottom: 36px; }
+  .xp td { padding: 14px 0; border-top: 1px solid var(--g200); vertical-align: top; }
+  .xp td:first-child { width: 10em; color: var(--g600); font-size: 14px; white-space: nowrap; padding-right: 12px; }
+  .xp strong { display: block; }
+  .xp span { color: var(--g600); font-size: 15px; }
+  .sv { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(15em, 1fr)); gap: 12px; }
+  .sv li { padding: 18px; border-radius: 16px; background: var(--g50); }
+  .sv b { display: block; font-size: 17px; font-weight: 800; letter-spacing: -.02em; margin-bottom: 4px; }
+  .sv span { font-size: 15px; color: var(--g600); }
   @media (max-width: 820px) { .ab { grid-template-columns: 1fr; } }
-  @media (max-width: 460px) { .xp li { grid-template-columns: 1fr; } }
+  @media (max-width: 480px) { .xp td:first-child { width: auto; white-space: normal; } .xp tr { display: grid; border-top: 1px solid var(--g200); } .xp td { border: 0; padding: 4px 0; } .xp tr td:first-child { padding-top: 14px; } }
 
   .cta { background: var(--red); color: var(--white); }
-  .big { font-size: clamp(48px, 9vw, 140px); max-width: 10em; }
-  .ctext { font-size: clamp(17px, 1.6vw, 20px); max-width: 34em; margin: 24px 0 32px; }
-  .acts { display: flex; flex-wrap: wrap; gap: 12px; }
+  .cta h2 { font-size: clamp(40px, 7vw, 96px); font-weight: 900; letter-spacing: -.055em; max-width: 12em; }
+  .cta p { margin: 20px 0 30px; font-size: 18px; max-width: 34em; }
   .cta .btn.fill { background: var(--white); color: var(--black); border-color: var(--white); }
-  .plain { margin-top: 20px; font-size: 15px; opacity: .9; }
+  .acts { display: flex; flex-wrap: wrap; gap: 12px; }
+  .cta small { display: block; margin-top: 18px; font-size: 15px; opacity: .9; }
+
+  .ov { position: fixed; inset: 0; z-index: 70; background: var(--white); overflow-y: auto; overscroll-behavior: contain; }
+  .ov[hidden] { display: none; }
+  .ov .in { padding: clamp(20px, 4vw, 48px) var(--gutter) 96px; }
+  .close { position: sticky; top: 12px; float: right; z-index: 2; }
 </style>
+
+<script>
+  import { gsap, reduced } from '../scripts/motion.js';
+  import { initCarousels } from '../scripts/carousel.js';
+
+  // story steps swap the picture
+  const stage = document.querySelector('[data-stage]');
+  if (stage) {
+    const pics = [...stage.querySelectorAll('.pic')];
+    const steps = [...document.querySelectorAll('.step')];
+    const set = (n) => { pics.forEach((p) => p.classList.toggle('on', p.dataset.p === n)); steps.forEach((s) => s.classList.toggle('on', s.dataset.s === n)); };
+    const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) set(e.target.dataset.s); }), { rootMargin: '-45% 0px -45% 0px' });
+    steps.forEach((s) => io.observe(s));
+  }
+
+  // project overlay that grows out of the card
+  const ov = document.getElementById('ov');
+  const box = document.getElementById('ov-c');
+  const closeBtn = document.getElementById('ov-close');
+  let last = null, closing = false;
+  const rectClip = (el) => {
+    const r = el.getBoundingClientRect();
+    return `inset(${Math.max(0, r.top)}px ${Math.max(0, innerWidth - r.right)}px ${Math.max(0, innerHeight - r.bottom)}px ${Math.max(0, r.left)}px round 22px)`;
+  };
+  function open(slug, from) {
+    const tpl = document.getElementById(`case-${slug}`);
+    if (!tpl) return false;
+    last = from;
+    box.replaceChildren(tpl.content.cloneNode(true));
+    initCarousels(box);
+    ov.hidden = false; ov.scrollTop = 0;
+    document.documentElement.style.overflow = 'hidden';
+    window.__lenis?.stop();
+    history.pushState({ case: slug }, '', `#${slug}`);
+    if (!reduced()) {
+      const art = from.querySelector('.art') || from;
+      gsap.fromTo(ov, { clipPath: rectClip(art) }, { clipPath: 'inset(0px 0px 0px 0px round 0px)', duration: 0.8, ease: 'expo.inOut' });
+      gsap.from(box.querySelectorAll('.cs > *'), { y: 30, opacity: 0, stagger: 0.05, delay: 0.35, duration: 0.6, ease: 'power3.out', clearProps: 'all' });
+    }
+    closeBtn.focus();
+    return true;
+  }
+  function close(fromHistory = false) {
+    if (ov.hidden || closing) return;
+    closing = true;
+    const done = () => {
+      ov.hidden = true; box.replaceChildren(); ov.style.clipPath = ''; closing = false;
+      document.documentElement.style.overflow = '';
+      window.__lenis?.start();
+      last?.focus({ preventScroll: true });
+    };
+    if (!fromHistory && history.state?.case) history.back();
+    if (!reduced() && last) {
+      const art = last.querySelector('.art') || last;
+      gsap.to(ov, { clipPath: rectClip(art), duration: 0.6, ease: 'expo.inOut', onComplete: done });
+    } else done();
+  }
+  document.querySelectorAll('[data-case]').forEach((a) => {
+    a.addEventListener('click', (e) => {
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+      if (open(a.dataset.case, a)) e.preventDefault();
+    });
+  });
+  closeBtn.addEventListener('click', () => close());
+  addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
+  addEventListener('popstate', () => close(true));
+</script>

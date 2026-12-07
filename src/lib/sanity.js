@@ -72,6 +72,29 @@ function normalise(data) {
   };
 }
 
+// Core content only: the site uses its own layout, not the order of Sanity's blocks.
+export function caseData(p) {
+  const blocks = p.blocks || [];
+  const texts = blocks.filter((b) => b._type === 'textBlock' && b.body).map((b) => ({ heading: b.heading || '', body: b.body }));
+  blocks.filter((b) => b._type === 'imageTextBlock' && b.body).forEach((b) => texts.push({ heading: b.heading || '', body: b.body }));
+  const images = [];
+  const seen = new Set([p.thumb]);
+  const add = (url, alt, caption, dim) => { if (url && !seen.has(url)) { seen.add(url); images.push({ url, alt: alt || '', caption: caption || '', dim }); } };
+  for (const b of blocks) {
+    if (b._type === 'singleImageBlock' || b._type === 'imageTextBlock') add(b.img, b.alt || b.heading, b.caption || b.heading, b.dim);
+    if (b._type === 'imageGalleryBlock') (b.images || []).forEach((im) => add(im.url, im.alt, im.caption, im.dim));
+  }
+  const carousels = blocks
+    .filter((b) => b._type === 'carouselBlock' && b.images?.length)
+    .map((b) => ({ heading: b.heading || 'Slides', images: b.images }));
+  const videos = blocks.filter((b) => b._type === 'videoEmbedBlock' && b.videoUrl).map((b) => ({ heading: b.heading, url: b.videoUrl, caption: b.caption }));
+  // one picture per story step: first image of each visual block, else the cover
+  const stepImages = blocks
+    .map((b) => b.img || b.images?.[0]?.url)
+    .filter(Boolean);
+  return { texts, images, carousels, videos, stepImages };
+}
+
 // Sanity image CDN: resize and serve modern formats.
 export function img(url, w, opts = {}) {
   if (!url) return '';
