@@ -174,7 +174,9 @@ const tiles = [
         .to(qa('[data-room], [data-glow]'), { opacity: 0, duration: 1.2 }, 3.3)
         .to(q('[data-iris]'), { opacity: 1, duration: 0.6 }, 4.4)
         .to(q('[data-me]'), { scale: 180, ease: 'power3.in', duration: 2.4 }, 5.2)
-        .to(q('[data-pic]'), { opacity: 0, duration: 0.5 }, 6.9)
+        // fade the photo out while it is still at a sane scale; the drawn iris carries on alone
+        .to(q('[data-pic]'), { opacity: 0, duration: 0.6 }, 5.3)
+        .set(q('[data-pic]'), { visibility: 'hidden' }, 5.95)
         .to(q('[data-fibres]'), { rotation: 90, transformOrigin: '50% 50%', ease: 'none', duration: 2.4 }, 5.2)
         .to(q('[data-ink]'), { opacity: 1, duration: 0.5 }, 7.1)
         .set(q('[data-me]'), { autoAlpha: 0 }, 7.7)
@@ -186,6 +188,49 @@ const tiles = [
         .to(q('[data-ink]'), { clipPath: 'circle(0% at 50% 50%)', ease: 'power2.inOut', duration: 1.2 }, 9.2)
         .set(q('.stage'), { background: '#ffffff' }, 9.1)
         .to({}, { duration: 0.4 });
+
+      // Once the visitor has scrolled a little into the tunnel, play the rest of the dive
+      // on its own and land on the next section. Scrolling back up returns to the start.
+      const AUTO_AT = 0.16;
+      let auto = false;
+      const glide = (to, dur) => {
+        const lenis = window.__lenis;
+        if (!lenis) return;
+        auto = true;
+        lenis.stop();
+        const o = { y: window.scrollY };
+        gsap.to(o, {
+          y: to, duration: dur, ease: 'sine.inOut',
+          onUpdate: () => lenis.scrollTo(o.y, { immediate: true, force: true }),
+          onComplete: () => { lenis.start(); setTimeout(() => { auto = false; }, 250); },
+        });
+      };
+      ScrollTrigger.create({
+        trigger: pin, start: 'top top', end: 'bottom bottom',
+        onUpdate: (self) => {
+          const lenis = window.__lenis;
+          if (auto || !lenis) return;
+          const p = self.progress;
+          if (self.direction === 1 && p > AUTO_AT && p < 0.9) {
+            glide(pin.offsetTop + pin.offsetHeight, 6.5);
+          } else if (self.direction === -1 && p < 0.97 && p > 0.02) {
+            glide(0, 3.2);
+          }
+        },
+      });
+
+      // Scrolling up from the top of the work section rewinds the whole dive.
+      const work = document.querySelector('#work');
+      if (work) {
+        ScrollTrigger.create({
+          trigger: work, start: 'top 30%',
+          onLeaveBack: () => {
+            const lenis = window.__lenis;
+            if (auto || !lenis) return;
+            glide(0, 3.6);
+          },
+        });
+      }
 
       if (window.matchMedia('(pointer: fine)').matches) {
         window.addEventListener('pointermove', (e) => {
