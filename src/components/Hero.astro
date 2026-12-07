@@ -2,28 +2,27 @@
 // Hero: a dark type tunnel with floating tool tiles (dolly zoom on scroll),
 // then a dive into the eye. Settings live in src/data/hero.js.
 import { hero } from '../data/hero.js';
-const srcsetPic = [hero.photoTiny && `${hero.photoTiny} 675w`, hero.photoSmall && `${hero.photoSmall} 1050w`, `${hero.photo} 1800w`].filter(Boolean).join(', ');
-const sizesPic = '(max-width:760px) 47svh, 62svh';
+const wOf = (h) => Math.round(h * (hero.ratio || 0.75));
+const srcsetPic = [hero.photoTiny && `${hero.photoTiny} ${wOf(900)}w`, hero.photoSmall && `${hero.photoSmall} ${wOf(1400)}w`, `${hero.photo} ${wOf(2400)}w`].filter(Boolean).join(', ');
+const sizesPic = '(max-width:760px) 58svh, 74svh';
 const fibres = Array.from({ length: 72 }, (_, i) => {
   const a = (i / 72) * Math.PI * 2, r1 = 23 + (i % 3), r2 = 46 - (i % 4) * 2;
   return { x1: (Math.cos(a) * r1).toFixed(2), y1: (Math.sin(a) * r1).toFixed(2), x2: (Math.cos(a) * r2).toFixed(2), y2: (Math.sin(a) * r2).toFixed(2) };
 });
-// tool tiles: label, icon, x (vw), y (vh), depth (px), accent
-const icons = {
-  brand: '<circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 4a8 8 0 0 0 0 16z" fill="currentColor"/>',
-  web: '<rect x="3" y="5" width="18" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 9h18" stroke="currentColor" stroke-width="2"/>',
-  print: '<path d="M6 3h9l4 4v14H6z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9 12h7M9 16h5" stroke="currentColor" stroke-width="2"/>',
-  social: '<rect x="4" y="4" width="16" height="16" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3.5" fill="none" stroke="currentColor" stroke-width="2"/>',
-  motion: '<path d="M8 5l11 7-11 7z" fill="currentColor"/>',
-  type: '<path d="M5 6h14M12 6v13" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>',
-};
+// Tool tiles: official logos (see src/assets/tools/SOURCES.md). x in vw, y in vh, z depth in px.
+import photoshop from '../assets/tools/photoshop.svg';
+import illustrator from '../assets/tools/illustrator.svg';
+import canva from '../assets/tools/canva.svg';
+import vscode from '../assets/tools/vscode.svg';
+import n8n from '../assets/tools/n8n.svg';
+import html from '../assets/tools/html.svg';
 const tiles = [
-  { label: 'Brand', icon: 'brand', x: -27, y: -16, z: 120, red: true },
-  { label: 'Web', icon: 'web', x: 25, y: -22, z: 60 },
-  { label: 'Print', icon: 'print', x: -31, y: 16, z: 40 },
-  { label: 'Social', icon: 'social', x: 30, y: 10, z: 140 },
-  { label: 'Motion', icon: 'motion', x: -16, y: -33, z: -60, far: true },
-  { label: 'Type', icon: 'type', x: 18, y: 30, z: -20, far: true },
+  { name: 'Photoshop', src: photoshop.src, x: -29, y: -19, z: 120, fit: 'full' },
+  { name: 'Illustrator', src: illustrator.src, x: 27, y: -23, z: 70, fit: 'full' },
+  { name: 'Canva', src: canva.src, x: -34, y: 9, z: 40, fit: 'wide' },
+  { name: 'VS Code', src: vscode.src, x: 33, y: 5, z: 140 },
+  { name: 'n8n', src: n8n.src, x: -18, y: -35, z: -40, fit: 'wide', far: true },
+  { name: 'HTML5', src: html.src, x: 18, y: -36, z: -20, far: true },
 ];
 ---
 <section class="pin" id="top" aria-label="Introduction" data-hero>
@@ -35,12 +34,14 @@ const tiles = [
         <div class="wall l" aria-hidden="true">{hero.walls[0]}</div>
         <div class="wall r" aria-hidden="true">{hero.walls[1]}</div>
       </div>
-      <div class="tiles" aria-hidden="true">
+      <div class="tiles" aria-label="Tools I use">
         {tiles.map((t, i) => (
-          <div class={`tile${t.red ? ' red' : ''}${t.far ? ' far' : ''}`} data-tile data-x={t.x} data-y={t.y} style={`transform:translate3d(${t.x}vw,${t.y}vh,${t.z}px)`}>
-            <div class="fl" style={`animation-delay:${i * -0.8}s`}>
-              <svg viewBox="0 0 24 24" set:html={icons[t.icon]} />
-              <span>{t.label}</span>
+          <div class={`tile${t.far ? ' far' : ''}`} data-tile data-x={t.x} data-y={t.y} style={`transform:translate3d(${t.x}vw,${t.y}vh,${t.z}px)`}>
+            <div class="fl" style={`animation-delay:${i * -0.9}s`}>
+              <div class="cube" data-cube>
+                {Array.from({ length: 9 }, (_, k) => <span class="side" style={`transform:translateZ(${-(k + 1) * 2}px)`} aria-hidden="true"></span>)}
+                <span class="face"><img class={`logo ${t.fit || ''}`} src={t.src} alt={t.name} width="64" height="64" draggable="false" /></span>
+              </div>
             </div>
           </div>
         ))}
@@ -48,9 +49,9 @@ const tiles = [
     </div>
     <div class="glow" data-glow></div>
 
-    <div class="me" data-me style={`--ex:${hero.eye.x}%;--ey:${hero.eye.y}%;--iris:${hero.eye.iris || 3.2}%`}>
+    <div class="me" data-me data-iris-size={hero.eye.iris || 3.2} style={`--ar:${hero.ratio || 0.75};--ex:${hero.eye.x}%;--ey:${hero.eye.y}%;--iris:${hero.eye.iris || 3.2}%`}>
       <link rel="preload" as="image" imagesrcset={srcsetPic} imagesizes={sizesPic} fetchpriority="high" />
-      <img class="pic" src={hero.photoSmall || hero.photo} srcset={srcsetPic} sizes={sizesPic} alt={hero.photoAlt} data-pic data-big={hero.photo} fetchpriority="high" decoding="async" width="1800" height="2400" />
+      <img class="pic" src={hero.photoSmall || hero.photo} srcset={srcsetPic} sizes={sizesPic} alt={hero.photoAlt} data-pic data-big={hero.photo} fetchpriority="high" decoding="async" width={Math.round(2400 * (hero.ratio || 0.75))} height="2400" />
       <div class="iris" data-iris aria-hidden="true">
         <svg viewBox="-50 -50 100 100">
           <circle r="50" fill="#3a2116" />
@@ -91,14 +92,21 @@ const tiles = [
   .ceil { position: absolute; left: -50%; right: -50%; top: 0; height: 150vh; transform-origin: top center; transform: rotateX(-84deg); background-image: linear-gradient(90deg, #262626 2px, transparent 2px); background-size: 140px 100%; opacity: .7; -webkit-mask-image: linear-gradient(to bottom, #000 20%, transparent); mask-image: linear-gradient(to bottom, #000 20%, transparent); }
 
   .tiles { position: absolute; inset: 0; transform-style: preserve-3d; }
-  .tile { --s: clamp(62px, 9.5vh, 100px); position: absolute; left: 50%; top: 50%; width: var(--s); height: var(--s); margin: calc(var(--s) / -2) 0 0 calc(var(--s) / -2); }
-  .fl { width: 100%; height: 100%; border-radius: 24%; display: grid; place-items: center; align-content: center; gap: 4px; color: #fff; font-size: 12px; font-weight: 700; background: linear-gradient(145deg, #2e2e2e, #121212); box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, .22), inset 0 -5px 0 rgba(0, 0, 0, .35), 0 18px 30px rgba(0, 0, 0, .45); animation: float 5s ease-in-out infinite; }
-  .tile.red .fl { background: linear-gradient(145deg, #f2453b, #a8140e); }
-  .fl svg { width: 42%; height: 42%; }
-  @keyframes float { 50% { transform: translateY(-10px) rotate(-2deg); } }
+  .tile { --s: clamp(64px, 10vh, 108px); position: absolute; left: 50%; top: 50%; width: var(--s); height: var(--s); margin: calc(var(--s) / -2) 0 0 calc(var(--s) / -2); transform-style: preserve-3d; }
+  .fl { width: 100%; height: 100%; transform-style: preserve-3d; animation: bob 6s ease-in-out infinite; }
+  @keyframes bob { 0%, 100% { transform: translateY(0) rotateX(8deg) rotateY(-14deg); } 50% { transform: translateY(-12px) rotateX(-6deg) rotateY(14deg); } }
+  .cube { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform .6s var(--ease); }
+  .side, .face { position: absolute; inset: 0; border-radius: 24%; }
+  .side { background: linear-gradient(145deg, #2a2a2a, #0c0c0c); }
+  .side:last-of-type { box-shadow: 0 22px 36px rgba(0, 0, 0, .55); }
+  .face { display: grid; place-items: center; background: linear-gradient(145deg, #3a3a3a 0%, #1a1a1a 55%, #121212 100%); box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, .28), inset 0 -2px 0 rgba(0, 0, 0, .4); transform: translateZ(0); overflow: hidden; }
+  .face::after { content: ''; position: absolute; inset: 0; background: linear-gradient(160deg, rgba(255, 255, 255, .18), rgba(255, 255, 255, 0) 45%); pointer-events: none; }
+  .logo { width: 58%; height: 58%; object-fit: contain; filter: drop-shadow(0 4px 6px rgba(0, 0, 0, .45)); user-select: none; }
+  .logo.full { width: 66%; height: 66%; }
+  .logo.wide { width: 74%; height: 50%; }
 
   .glow { position: absolute; left: 50%; bottom: 8vh; width: min(70vh, 90vw); aspect-ratio: 1; transform: translateX(-50%); border-radius: 50%; background: radial-gradient(circle, rgba(225, 37, 27, .55), rgba(225, 37, 27, 0) 65%); z-index: 1; pointer-events: none; }
-  .me { position: absolute; left: 50%; bottom: 0; height: min(82svh, 860px); aspect-ratio: 3 / 4; margin-left: calc(min(82svh, 860px) * -.375); z-index: 3; transform-origin: var(--ex) var(--ey); }
+  .me { position: absolute; left: 50%; bottom: 0; height: min(84svh, 880px); aspect-ratio: var(--ar); margin-left: calc(min(84svh, 880px) * var(--ar) / -2); z-index: 3; transform-origin: var(--ex) var(--ey); }
   .pic { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: bottom; filter: drop-shadow(0 30px 40px rgba(0, 0, 0, .5)); }
   .iris { position: absolute; left: var(--ex); top: var(--ey); width: var(--iris); aspect-ratio: 1; transform: translate(-50%, -50%); opacity: 0; pointer-events: none; }
   .iris svg { width: 100%; height: 100%; display: block; overflow: visible; }
@@ -122,7 +130,7 @@ const tiles = [
     .tile.far { display: none; }
     .say { max-width: 70vw; bottom: 22px; }
     .say p { display: none; }
-    .me { height: 64svh; margin-left: calc(64svh * -.375); }
+    .me { height: 66svh; margin-left: calc(66svh * var(--ar) / -2); }
     .hint { display: none; }
   }
 </style>
@@ -148,7 +156,7 @@ const tiles = [
         .from(q('.wall.r'), { x: '30vw', duration: 1.6 }, 0)
         .from(q('[data-glow]'), { scale: 0.4, opacity: 0, duration: 1.4 }, 0.1)
         .from(q('[data-me]'), { yPercent: 20, opacity: 0, duration: 1.3 }, 0.3)
-        .from(qa('[data-tile] .fl'), { scale: 0, opacity: 0, stagger: 0.08, duration: 0.8, ease: 'back.out(1.8)', clearProps: 'transform,opacity' }, 0.6)
+        .from(qa('[data-cube]'), { scale: 0, opacity: 0, rotateY: -180, stagger: 0.08, duration: 1, ease: 'back.out(1.6)', clearProps: 'transform,opacity' }, 0.6)
         .from(qa('[data-say] > *, [data-hint]'), { y: 20, opacity: 0, stagger: 0.1, duration: 0.8 }, 0.8);
       const ready = pic.complete ? Promise.resolve() : new Promise((r) => { pic.addEventListener('load', r, { once: true }); pic.addEventListener('error', r, { once: true }); });
       Promise.race([ready.then(() => pic.decode?.().catch(() => {})), new Promise((r) => setTimeout(r, 2500))]).then(() => intro.play());
@@ -159,6 +167,7 @@ const tiles = [
         big.decode().then(() => { pic.srcset = ''; pic.src = big.src; }).catch(() => {});
       });
 
+      const k = 3.26 / (+q('[data-me]').dataset.irisSize || 3.26); // smaller iris in the photo needs a deeper zoom
       const tl = gsap.timeline({ scrollTrigger: { trigger: pin, start: 'top top', end: 'bottom bottom', scrub: 1 } });
       // Act 1: dolly zoom. The tunnel warps and the tiles fly past; the portrait holds its size.
       tl.fromTo(scene, { '--persp': '1400px' }, { '--persp': '260px', ease: 'none', duration: 3 }, 0)
@@ -170,16 +179,15 @@ const tiles = [
         tl.to(t, { x: `${x * 2.2}vw`, y: `${y * 2.2}vh`, z: 600, rotation: x > 0 ? 25 : -25, opacity: 0, ease: 'power2.in', duration: 2.6 }, 0);
       });
       // Act 2: push into the eye, then through the iris.
-      tl.to(q('[data-me]'), { scale: 9, ease: 'power2.in', duration: 2.2 }, 3)
+      tl.to(q('[data-me]'), { scale: 9 * k, ease: 'power2.in', duration: 2.2 }, 3)
         .to(qa('[data-room], [data-glow]'), { opacity: 0, duration: 1.2 }, 3.3)
-        .to(q('[data-iris]'), { opacity: 1, duration: 0.6 }, 4.4)
-        .to(q('[data-me]'), { scale: 180, ease: 'power3.in', duration: 2.4 }, 5.2)
+        .to(q('[data-iris]'), { opacity: 1, duration: 0.5 }, 4.2)
+        .to(q('[data-me]'), { scale: 60 * k, ease: 'power2.in', duration: 1.7 }, 5.2)
         // fade the photo out while it is still at a sane scale; the drawn iris carries on alone
-        .to(q('[data-pic]'), { opacity: 0, duration: 0.6 }, 5.3)
-        .set(q('[data-pic]'), { visibility: 'hidden' }, 5.95)
-        .to(q('[data-fibres]'), { rotation: 90, transformOrigin: '50% 50%', ease: 'none', duration: 2.4 }, 5.2)
-        .to(q('[data-ink]'), { opacity: 1, duration: 0.5 }, 7.1)
-        .set(q('[data-me]'), { autoAlpha: 0 }, 7.7)
+        .to(q('[data-pic]'), { opacity: 0, duration: 0.5 }, 4.75)
+        .set(q('[data-pic]'), { visibility: 'hidden' }, 5.3)
+        .to(q('[data-ink]'), { opacity: 1, duration: 0.6 }, 6.3)
+        .set(q('[data-me]'), { autoAlpha: 0 }, 6.95)
         // Act 3: inside.
         .to(q('[data-deep]'), { opacity: 1, duration: 0.8 }, 7.4)
         .from(q('[data-deep] p'), { scale: 1.3, duration: 1, ease: 'power2.out' }, 7.4)
@@ -232,10 +240,12 @@ const tiles = [
         });
       }
 
+      const cubes = [...qa('[data-cube]')];
       if (window.matchMedia('(pointer: fine)').matches) {
         window.addEventListener('pointermove', (e) => {
           const x = e.clientX / innerWidth - 0.5, y = e.clientY / innerHeight - 0.5;
           gsap.to(scene, { perspectiveOrigin: `${50 + x * 8}% ${46 + y * 6}%`, duration: 1, ease: 'power3' });
+          cubes.forEach((c) => { c.style.setProperty('--ry', `${x * 36}deg`); c.style.setProperty('--rx', `${-y * 28}deg`); });
         });
       }
     }

@@ -1,15 +1,14 @@
-// Hero settings. When the real photo is ready:
-// 1. Put the transparent PNG in /public/images/ (e.g. me.png, about 2500px tall)
-// 2. Change `photo` below
-// 3. Set `eye` to where the eye sits in the image, in % from the left and from the top
+// Hero settings. To change the photo:
+// 1. Put a transparent PNG/WebP in /public/images/ (about 2400px tall) plus smaller copies
+// 2. Update the paths, `ratio` (width / height) and `eye` below
+//    eye.x / eye.y = centre of the iris in % of the image, eye.iris = iris width in % of the image width
 export const hero = {
-  photo: '/images/shiyan-2400.webp',
-  photoSmall: '/images/shiyan-1400.webp',
-  photoTiny: '/images/shiyan-900.webp',
+  photo: '/images/shiyan2-2400.webp',
+  photoSmall: '/images/shiyan2-1400.webp',
+  photoTiny: '/images/shiyan2-900.webp',
   photoAlt: 'Portrait of Shiyan SKR',
-  // centre of the iris (right side of the image), in % of the 3:4 photo; iris = its width in %
-  eye: { x: 60.36, y: 44.02, iris: 3.3 },
-  word: 'PORTFOLIO',
+  ratio: 0.8655,
+  eye: { x: 57.4, y: 31.7, iris: 1.92 },
   walls: ['VISUAL', 'DESIGNER'],
   name: 'Shiyan SKR',
   role: 'Visual designer',
