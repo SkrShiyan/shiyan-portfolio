@@ -1,9 +1,12 @@
 # Notes for Claude
 
+**Start every session by reading `HANDOFF.md`, then `docs/site-plan.md`.** End every session by updating `HANDOFF.md` and pushing.
+
 - Owner: Shiyan SKR (public name), Shiyan Sriskantharasa (legal). Visual designer, Batticaloa, Sri Lanka.
 - Stack: Astro 5 static, Sanity (dgq0a4k0 / production, public dataset), GSAP 3.12.5 + Lenis, Cloudflare Pages.
-- Brand is temporary: black, white, greys, red (#e1251b), Inter. Tokens live in src/styles/global.css. Final brand system comes later.
-- Hero = dolly zoom into a dive through the eye (src/components/Hero.astro). Eye point and photo in src/data/hero.js.
+- Version 1 (live now): temporary red brand, eye-dive hero in src/components/Hero.astro. Version 2 (planned in docs/site-plan.md) replaces it: black/white + burgundy #6D001A, Montserrat + Inter, one-screen hero, native scrolling, no scroll-jacking.
+- Tokens live in src/styles/global.css. Photo and eye point in src/data/hero.js. Official tool logos in src/assets/tools (sources in SOURCES.md).
+- For design work, plan in chat and wait for Shiyan's approval before building.
 - Phase 2: company (araCreate) projects, only after company approval. Never publish projects with publicationApproved = false.
 - Keep every page readable without JavaScript and under prefers-reduced-motion.
 - Copy voice: plain, specific, no hype.
