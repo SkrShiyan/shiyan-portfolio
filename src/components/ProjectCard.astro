@@ -1,6 +1,6 @@
 ---
 // One project card: cover with the bubble corner, number, name, year, one line, tags.
-// span = width in a 12-column grid (12 = featured). The cover carries a view-transition name
+// span = width in a 12-column grid (12 = featured, 6 = half). The cover carries a view-transition name
 // so it grows into the case-study cover.
 import { img, srcset, splitTitle, tagsOf, vtName } from '../lib/sanity.js';
 interface Props { p: any; n: number; span?: number; eager?: boolean; }
@@ -30,14 +30,11 @@ const tags = tagsOf(p);
   .card { --x: 50%; --y: 50%; display: flex; flex-direction: column; text-decoration: none; grid-column: span 6; }
   .card[hidden] { display: none; }
   .card[data-span='12'] { grid-column: span 12; }
-  .card[data-span='7'] { grid-column: span 7; }
-  .card[data-span='5'] { grid-column: span 5; }
 
   /* cover: three soft corners, one sharp, like the chat bubble */
   .art { position: relative; aspect-ratio: 16 / 10; border-radius: 22px 22px 4px 22px; overflow: hidden; background: var(--g100); isolation: isolate;
     box-shadow: 0 1px 0 rgba(0, 0, 0, .04); transition: box-shadow .5s var(--ease), translate .5s var(--ease), border-radius .5s var(--ease); }
   .card[data-span='12'] .art { aspect-ratio: 21 / 9; }
-  .card[data-span='5'] .art { aspect-ratio: 8 / 7; }
   .art img { width: 100%; height: 100%; object-fit: cover; transition: scale .9s var(--ease); }
   .card:hover .art, .card:focus-visible .art { translate: 0 -6px; border-radius: 22px 22px 22px 4px; box-shadow: 0 30px 60px -28px rgba(0, 0, 0, .45); }
   .card:hover .art img, .card:focus-visible .art img { scale: 1.05; }
@@ -58,8 +55,6 @@ const tags = tagsOf(p);
   .yr { font-size: 14px; color: #8a8a8a; font-variant-numeric: tabular-nums; }
   .tags { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; }
   .tags li { font-size: 12px; font-weight: 500; padding: 4px 10px; border-radius: 8px 8px 8px 2px; background: var(--g50); border: 1px solid var(--g100); color: var(--g600); white-space: nowrap; }
-  .card[data-span='5'] .meta { grid-template-columns: auto minmax(0, 1fr); }
-  .card[data-span='5'] .side { grid-column: 2; flex-direction: row-reverse; justify-content: space-between; align-items: center; width: 100%; }
 
   /* reveal: the cover wipes up, the picture settles */
   :global(.js) .card[data-reveal] { opacity: 1; transform: none; filter: none; }
@@ -74,8 +69,8 @@ const tags = tagsOf(p);
   @media (max-width: 800px) {
     .card, .card[data-span] { grid-column: span 12; }
     .card[data-span] .art { aspect-ratio: 16 / 10; }
-    .meta, .card[data-span='5'] .meta { grid-template-columns: auto minmax(0, 1fr); }
-    .side, .card[data-span='5'] .side { grid-column: 2; flex-direction: row-reverse; justify-content: space-between; align-items: center; }
+    .meta { grid-template-columns: auto minmax(0, 1fr); }
+    .side { grid-column: 2; flex-direction: row-reverse; justify-content: space-between; align-items: center; }
   }
   @media (hover: none) { .view { display: none; } }
   @media (prefers-reduced-motion: reduce) {

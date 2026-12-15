@@ -1,0 +1,49 @@
+---
+// A running bar of the brands I've designed for. Client projects only (no concepts).
+// Logos: drop a file named after the project slug into src/assets/clients/
+// (e.g. healsprout.svg or healsprout.png, white or one-colour on transparent).
+// Until a logo is there, the brand name shows as a clean wordmark.
+import { splitTitle } from '../lib/sanity.js';
+interface Props { projects: any[]; }
+const { projects } = Astro.props;
+const files = import.meta.glob<{ default: ImageMetadata }>('../assets/clients/*.{svg,png,webp}', { eager: true });
+const logoFor = (slug: string) => {
+  const hit = Object.entries(files).find(([path]) => path.split('/').pop()!.replace(/\.\w+$/, '').toLowerCase() === slug.toLowerCase());
+  return hit ? hit[1].default : null;
+};
+const brands = projects.map((p) => ({ name: splitTitle(p.title).name.replace(/\s+(re)?brand(ing)?$/i, ''), logo: logoFor(p.slug) }));
+const row = [...brands, ...brands];
+---
+{brands.length > 0 && (
+  <section class="clients" aria-label="Brands I've designed for">
+    <p class="cl-label">Brands I've designed for</p>
+    <div class="track-wrap">
+      <ul class="track">
+        {row.map((b, i) => (
+          <li aria-hidden={i >= brands.length ? 'true' : undefined}>
+            {b.logo ? <img src={b.logo.src} alt={b.name} width={b.logo.width} height={b.logo.height} loading="lazy" /> : <span class="wm">{b.name}</span>}
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+)}
+
+<style>
+  .clients { padding: clamp(28px, 4vw, 44px) 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); background: #080808; overflow: hidden; }
+  .cl-label { padding: 0 var(--gutter); margin-bottom: 20px; font-size: 13px; font-weight: 600; color: #7a7a7a; text-align: center; }
+  .track-wrap { -webkit-mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent); mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent); }
+  .track { list-style: none; margin: 0; padding: 0; display: flex; width: max-content; animation: run 38s linear infinite; }
+  .track-wrap:hover .track { animation-play-state: paused; }
+  .track li { display: flex; align-items: center; height: 56px; padding: 0 clamp(28px, 4vw, 56px); position: relative; }
+  .track li::after { content: ''; position: absolute; right: 0; top: 50%; width: 6px; height: 6px; margin-top: -3px; border-radius: 2px 2px 2px 0; background: var(--burgundy); }
+  .track img { height: 40px; width: auto; max-width: 160px; object-fit: contain; opacity: .7; filter: grayscale(1); transition: opacity .25s, filter .25s; }
+  .track li:hover img { opacity: 1; filter: none; }
+  .wm { font-family: var(--font-head); font-weight: 800; font-size: clamp(22px, 2.4vw, 32px); letter-spacing: -.03em; color: #5c5c5c; white-space: nowrap; transition: color .25s; }
+  .track li:hover .wm { color: var(--white); }
+  @keyframes run { to { transform: translateX(-50%); } }
+  @media (prefers-reduced-motion: reduce) {
+    .track { animation: none; width: auto; flex-wrap: wrap; justify-content: center; }
+    .track li[aria-hidden] { display: none; }
+  }
+</style>

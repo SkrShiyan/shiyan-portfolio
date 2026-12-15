@@ -1,6 +1,7 @@
 ---
 import Base from '../../layouts/Base.astro';
 import ProjectCard from '../../components/ProjectCard.astro';
+import ClientBar from '../../components/ClientBar.astro';
 import { getContent, tagsOf } from '../../lib/sanity.js';
 import photoshop from '../../assets/tools/photoshop.svg';
 import illustrator from '../../assets/tools/illustrator.svg';
@@ -11,8 +12,8 @@ import html from '../../assets/tools/html.svg';
 
 const { settings, work, experiments } = await getContent();
 const projects = [...work, ...experiments];
-// Editorial rhythm: one wide card, then pairs of 7 + 5 and 5 + 7 columns. A lone last card goes wide.
-const spanAt = (i: number, total: number) => { if (i === 0) return 12; const k = i - 1; if (k === total - 2 && k % 2 === 0) return 12; return [7, 5, 5, 7][k % 4]; };
+// The first project is wide; the rest share equal halves.
+const spanAt = (i: number) => (i === 0 ? 12 : 6);
 const filters = ['All', ...['Branding', 'Web', 'Concept'].filter((f) => projects.some((p) => tagsOf(p).includes(f)))];
 
 // Copy from docs/content.md (edit there first).
@@ -79,6 +80,8 @@ const waText = digits ? '+' + digits.replace(/^(\d{2})(\d{2})(\d{3})(\d+)$/, '$1
     </div>
   </section>
 
+  <ClientBar projects={work} />
+
   <section class="band paper" id="work" aria-labelledby="work-h">
     <div class="wrap">
       <div class="head" data-reveal>
@@ -91,7 +94,7 @@ const waText = digits ? '+' + digits.replace(/^(\d{2})(\d{2})(\d{3})(\d+)$/, '$1
         </div>
       </div>
       <div class="grid" data-grid>
-        {projects.map((p, i) => <ProjectCard p={p} n={i + 1} span={spanAt(i, projects.length)} eager={i < 2} />)}
+        {projects.map((p, i) => <ProjectCard p={p} n={i + 1} span={spanAt(i)} eager={i < 2} />)}
       </div>
     </div>
   </section>
@@ -265,10 +268,7 @@ const waText = digits ? '+' + digits.replace(/^(\d{2})(\d{2})(\d{3})(\d+)$/, '$1
       const run = () => {
         cards.forEach((c) => { c.hidden = key !== 'All' && !c.dataset.tags.split(',').includes(key); });
         const shown = cards.filter((c) => !c.hidden);
-        shown.forEach((c, i) => {
-          const k = i - 1;
-          c.dataset.span = String(i === 0 ? 12 : (k === shown.length - 2 && k % 2 === 0) ? 12 : [7, 5, 5, 7][k % 4]);
-        });
+        shown.forEach((c, i) => { c.dataset.span = i === 0 ? '12' : '6'; });
       };
       if (push && document.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches) document.startViewTransition(run).ready.catch(() => {}); else run();
       if (push) {
