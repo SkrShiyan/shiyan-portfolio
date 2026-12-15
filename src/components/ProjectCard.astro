@@ -37,4 +37,10 @@ const tags = tagsOf(p);
   .tags { list-style: none; margin: 14px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
   .tags li { font-size: 13px; font-weight: 500; padding: 4px 10px; border-radius: 8px 8px 8px 2px; border: 1px solid var(--line); color: var(--g400); }
   @media (hover: none) { .view { display: none; } }
+  /* on a white section */
+  :global(.paper) .art { background: var(--g100); }
+  :global(.paper) .one { color: var(--g600); }
+  :global(.paper) .yr { color: #8a8a8a; }
+  :global(.paper) .tags li { border-color: var(--g200); color: var(--g600); }
+  :global(.paper) .view { background: var(--black); color: var(--white); }
 </style>

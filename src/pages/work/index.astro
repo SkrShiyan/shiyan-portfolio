@@ -77,7 +77,7 @@ const waText = digits ? '+' + digits.replace(/^(\d{2})(\d{2})(\d{3})(\d+)$/, '$1
     </div>
   </section>
 
-  <section class="band" id="work" aria-labelledby="work-h">
+  <section class="band paper" id="work" aria-labelledby="work-h">
     <div class="wrap">
       <div class="head" data-reveal>
         <div>
@@ -162,6 +162,9 @@ const waText = digits ? '+' + digits.replace(/^(\d{2})(\d{2})(\d{3})(\d+)$/, '$1
   .chip { height: 40px; padding: 0 18px; border-radius: 12px 12px 12px 2px; border: 1px solid var(--line); background: transparent; font-size: 15px; font-weight: 500; color: var(--g400); cursor: pointer; transition: background .15s, color .15s, border-color .15s; }
   .chip:hover { color: var(--white); border-color: #555; }
   .chip[aria-pressed='true'] { background: var(--white); color: var(--black); border-color: var(--white); }
+  .paper .chip { border-color: var(--g200); color: var(--g600); }
+  .paper .chip:hover { color: var(--black); border-color: #999; }
+  .paper .chip[aria-pressed='true'] { background: var(--black); color: var(--white); border-color: var(--black); }
   .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(32px, 4vw, 56px) clamp(16px, 2vw, 28px); }
   @media (max-width: 700px) { .grid { grid-template-columns: 1fr; } }
 
