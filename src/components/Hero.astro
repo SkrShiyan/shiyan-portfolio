@@ -336,63 +336,42 @@ const specks = Array.from({ length: 18 }, (_, i) => ({ a: (i * 137.5) % 360, t: 
     const wait = (a: Animation) => a.finished.catch(() => {});
     const now = () => performance.now();
 
-    // Dissolve: a same-page view transition crossfades the mid-zoom hero into the work.
-    const vt = 'startViewTransition' in document;
-    const dissolve = async (update: () => void) => {
-      const root = document.documentElement;
-      root.classList.add('dissolve');
-      const t = (document as any).startViewTransition(update);
-      await t.finished.catch(() => {});
-      root.classList.remove('dissolve');
-    };
-
+    // Push in fast, cut to black, the work appears. Back up is the same in reverse.
     async function dive() {
       if (busy) return;
       busy = true;
       document.documentElement.style.scrollBehavior = 'auto';
       if (scrollY > 0) scrollTo(0, 0);
-      if (vt) {
-        const zoom = hero!.animate([{ '--dive': 0 }, { '--dive': .55 }] as any, { duration: 700, easing: 'cubic-bezier(.5, 0, .5, 1)', fill: 'forwards' });
-        await wait(zoom);
-        await dissolve(() => { scrollTo(0, workTop()); zoom.cancel(); hero!.style.setProperty('--dive', '1'); });
-      } else {
-        const zoom = hero!.animate([{ '--dive': 0 }, { '--dive': 1 }] as any, { duration: 1150, easing: ease, fill: 'forwards' });
-        const fade = veil!.animate([{ opacity: 0 }, { opacity: 0, offset: 0.55 }, { opacity: 1 }], { duration: 1150, easing: 'ease-in', fill: 'forwards' });
-        await Promise.all([wait(zoom), wait(fade)]);
-        scrollTo(0, workTop());
-        zoom.cancel();
-        hero!.style.setProperty('--dive', '1');
-        const open = veil!.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 450, easing: 'ease-out', fill: 'forwards' });
-        fade.cancel();
-        await wait(open);
-        open.cancel();
-      }
+      const zoom = hero!.animate([{ '--dive': 0 }, { '--dive': 1 }] as any, { duration: 620, easing: 'cubic-bezier(.55, 0, .9, .4)', fill: 'forwards' });
+      const shut = veil!.animate([{ opacity: 0 }, { opacity: 0, offset: .6 }, { opacity: 1 }], { duration: 620, easing: 'linear', fill: 'forwards' });
+      await Promise.all([wait(zoom), wait(shut)]);
+      scrollTo(0, workTop());
+      zoom.cancel();
+      hero!.style.setProperty('--dive', '1');
+      const open = veil!.animate([{ opacity: 1 }, { opacity: 1, offset: .15 }, { opacity: 0 }], { duration: 420, easing: 'ease-out', fill: 'forwards' });
+      const rise = work!.animate([{ transform: 'scale(1.04)', opacity: .6 }, { transform: 'none', opacity: 1 }], { duration: 520, easing: 'cubic-bezier(.2, .7, .2, 1)' });
+      shut.cancel();
+      await Promise.all([wait(open), wait(rise)]);
+      open.cancel();
       document.documentElement.style.scrollBehavior = '';
-      busy = false; quietUntil = now() + 700;
+      busy = false; quietUntil = now() + 450;
     }
 
     async function back() {
       if (busy) return;
       busy = true;
       document.documentElement.style.scrollBehavior = 'auto';
-      if (vt) {
-        await dissolve(() => { scrollTo(0, 0); hero!.style.setProperty('--dive', '.55'); });
-        const zoom = hero!.animate([{ '--dive': .55 }, { '--dive': 0 }] as any, { duration: 800, easing: 'cubic-bezier(.2, .7, .2, 1)', fill: 'forwards' });
-        await wait(zoom);
-        zoom.cancel();
-      } else {
-        const shut = veil!.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 250, easing: 'ease-in', fill: 'forwards' });
-        await wait(shut);
-        scrollTo(0, 0);
-        const zoom = hero!.animate([{ '--dive': 1 }, { '--dive': 0 }] as any, { duration: 1100, easing: 'cubic-bezier(.2, .7, .2, 1)', fill: 'forwards' });
-        const open = veil!.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 600, easing: 'ease-out', fill: 'forwards' });
-        shut.cancel();
-        await Promise.all([wait(zoom), wait(open)]);
-        zoom.cancel(); open.cancel();
-      }
+      const shut = veil!.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 220, easing: 'ease-in', fill: 'forwards' });
+      await wait(shut);
+      scrollTo(0, 0);
+      const zoom = hero!.animate([{ '--dive': 1 }, { '--dive': 0 }] as any, { duration: 700, easing: 'cubic-bezier(.1, .6, .3, 1)', fill: 'forwards' });
+      const open = veil!.animate([{ opacity: 1 }, { opacity: 1, offset: .1 }, { opacity: 0 }], { duration: 450, easing: 'ease-out', fill: 'forwards' });
+      shut.cancel();
+      await Promise.all([wait(zoom), wait(open)]);
+      zoom.cancel(); open.cancel();
       hero!.style.setProperty('--dive', '0');
       document.documentElement.style.scrollBehavior = '';
-      busy = false; quietUntil = now() + 700;
+      busy = false; quietUntil = now() + 450;
     }
 
     // If someone scrolls back up another way (scrollbar, link), bring the scene back.

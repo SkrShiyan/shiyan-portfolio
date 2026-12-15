@@ -33,12 +33,6 @@
 /* Smooth page changes between pages (native, no JavaScript). */
 @view-transition { navigation: auto; }
 ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .55s; animation-timing-function: ease; }
-/* hero <-> work dissolve: slow crossfade with a soft blur, no per-card morphs */
-.dissolve * { view-transition-name: none !important; }
-.dissolve::view-transition-old(root) { animation: dz-out .9s cubic-bezier(.4, 0, .2, 1) both; }
-.dissolve::view-transition-new(root) { animation: dz-in .9s cubic-bezier(.4, 0, .2, 1) both; }
-@keyframes dz-out { to { opacity: 0; filter: blur(14px); scale: 1.06; } }
-@keyframes dz-in { from { opacity: 0; filter: blur(10px); scale: .98; } }
 ::view-transition-group(*) { animation-duration: .5s; animation-timing-function: var(--ease); }
 
 *, *::before, *::after { box-sizing: border-box; min-width: 0; }
