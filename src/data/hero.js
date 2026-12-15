@@ -13,5 +13,4 @@ export const hero = {
   name: 'Shiyan SKR',
   role: 'Brand & Visual Designer',
   line: 'Brand identities with a story behind them.',
-  location: 'Based in Batticaloa, Sri Lanka. Working with clients anywhere.',
 };
