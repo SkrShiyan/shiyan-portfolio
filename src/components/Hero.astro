@@ -171,8 +171,8 @@ const specks = Array.from({ length: 18 }, (_, i) => ({ a: (i * 137.5) % 360, t: 
   /* 2. type walls: tall, condensed, lit from above, warped by the camera */
   .walls { position: absolute; inset: 0; z-index: 1; transform-origin: 50% 44%; scale: calc(var(--zoom) + var(--dive) * 1.6); opacity: calc(1 - var(--dive) * 1.1); }
   .wall { position: absolute; top: 44%; height: auto; overflow: visible; font-family: var(--font-head); font-weight: 800; animation: fade .9s ease .1s both; }
-  .wl { left: -2vw; width: 46vw; translate: 0 -50%; transform-origin: left center; transform: perspective(calc(var(--persp) / (1 + var(--dive) * 3))) rotateY(40deg); }
-  .wr { right: -2vw; width: 64vw; translate: 0 -50%; transform-origin: right center; transform: perspective(calc(var(--persp) / (1 + var(--dive) * 3))) rotateY(-40deg); }
+  .wl { left: 9vw; width: 36vw; translate: 0 -50%; transform-origin: left center; transform: perspective(calc(var(--persp) / (1 + var(--dive) * 3))) rotateY(40deg); }
+  .wr { right: 6vw; width: 50vw; translate: 0 -50%; transform-origin: right center; transform: perspective(calc(var(--persp) / (1 + var(--dive) * 3))) rotateY(-40deg); }
   .shine { mix-blend-mode: overlay; }
   .tag { position: absolute; padding: 8px 14px; font-size: 15px; font-weight: 600; color: var(--white); white-space: nowrap;
     background: rgba(20, 20, 20, .72); border: 1px solid rgba(255, 255, 255, .14); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
