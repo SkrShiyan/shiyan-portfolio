@@ -6,13 +6,9 @@ Copy that lives in the code (not in Sanity). Project content lives in Sanity (`d
 
 - Name: Shiyan SKR
 - Descriptor: Brand & Visual Designer
-- Hero line: **not chosen yet.** Options:
-  - A. Brand identities with a story behind them.
-  - B. Brand and visual design from Sri Lanka, made to work anywhere.
-  - C. Clear, considered brands for businesses ready to be taken seriously.
-  - Rule: must not start with "I turn".
+- Hero line (chosen, option A): **Brand identities with a story behind them.** Rule: must not start with "I turn".
 - Buttons: See the work · Start a project
-- Location line: Based in Batticaloa, Sri Lanka. Working with clients anywhere.
+- No location line (removed 15 Dec 2026).
 
 ## Services (public)
 
@@ -28,14 +24,12 @@ Copy that lives in the code (not in Sanity). Project content lives in Sanity (`d
 
 1. **Talk:** a short chat about the business, the goal and the deadline.
 2. **Direction:** one clear design direction to agree on before details.
-3. **Design:** the full set of pieces, with two rounds of changes.
+3. **Design:** the full set of pieces, with rounds of changes along the way.
 4. **Hand-over:** final files, a simple guide, and help after launch.
 
-(Confirm the number of change rounds with Shiyan before publishing.)
+## About (live)
 
-## About (draft)
-
-I'm Shiyan, a brand and visual designer from Batticaloa, Sri Lanka. I taught myself design, made it my focus in 2019 and started freelancing in 2020. Today I'm Lead Graphic Designer at araCreate Lanka, and I run HATTTRIK Studio, a custom jersey design studio.
+I'm a brand and visual designer. I taught myself design, made it my focus in 2019 and started freelancing in 2020. Today I'm Lead Graphic Designer at araCreate Lanka, and I run HATTTRIK Studio, a custom jersey design studio.
 
 I like projects where the logo, the social posts, the printed pieces and the website all need to feel like one brand, and I can build the website too.
 

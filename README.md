@@ -1,6 +1,6 @@
 # Shiyan SKR portfolio
 
-Astro static site. Content comes from Sanity (project `dgq0a4k0`, dataset `production`) at build time. Motion uses GSAP and Lenis.
+Astro static site. Content comes from Sanity (project `dgq0a4k0`, dataset `production`) at build time. Motion is plain CSS, the Web Animations API and view transitions.
 
 ## Run locally
 ```
@@ -22,12 +22,14 @@ Sanity → manage → API → Webhooks → add a webhook with that URL (trigger 
 Publishing in Sanity then rebuilds the site in about a minute.
 
 ## Where things live
-- `src/data/hero.js`: hero text, photo path and the eye position for the dive
+- `src/data/hero.js`: hero text and photo
 - `src/styles/global.css`: brand colours and font (one place to rebrand)
 - `src/lib/sanity.js`: GROQ query and image helpers
-- `src/pages/index.astro`: home (work, experiments, about, contact)
+- `src/pages/index.astro`: hero page (`/`)
+- `src/pages/work/index.astro`: about, client bar, projects, services, process, contact (`/work/`)
+- `src/components/ClientBar.astro`: client running bar; logos go in `src/assets/clients/<slug>.svg|png`
 - `src/pages/work/[slug].astro`: case study pages, built from Sanity content blocks
 - `public/project.html`: sends old `/project.html?slug=` links to `/work/<slug>/`
 
-## Swapping in the real photo
-Put a transparent PNG (about 2500px tall, chest-up, one eye sharp) in `public/images/`, set `photo` in `src/data/hero.js`, and set `eye.x` / `eye.y` to the eye position in % of the image width and height.
+## Swapping the portrait
+Export a transparent cut-out as WebP at 900, 1400 and about 1900px wide into `public/images/`, then update `photos` and `ratio` in `src/data/hero.js`.

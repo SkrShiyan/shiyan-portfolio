@@ -4,9 +4,9 @@
 
 Shiyan works from two Claude accounts and several devices; this repo is the only shared memory between them. Anything decided in chat must be written here.
 
-- Owner: Shiyan SKR (public name), Shiyan Sriskantharasa (legal). Visual designer, Batticaloa, Sri Lanka.
-- Stack: Astro 5 static, Sanity (dgq0a4k0 / production, public dataset), GSAP 3.12.5 + Lenis, Cloudflare Pages.
-- Version 1 (live now): temporary red brand, eye-dive hero in src/components/Hero.astro. Version 2 (planned in docs/site-plan.md) replaces it: black/white + burgundy #6D001A, Montserrat + Inter, one-screen hero, native scrolling, no scroll-jacking.
+- Owner: Shiyan SKR (public name), Shiyan Sriskantharasa (legal). Brand & visual designer (no location on the site).
+- Stack: Astro 5 static, Sanity (dgq0a4k0 / production, public dataset), CSS + Web Animations + view transitions (no GSAP/Lenis), Cloudflare Pages.
+- Version 2 is live: black/white + burgundy #6D001A, Montserrat + Inter. `/` = cinematic hero only (src/components/Hero.astro); `/work/` = about, client bar, projects, services, process, contact; zoom + dissolve between them. See HANDOFF.md for the current state.
 - Tokens live in src/styles/global.css. Photo and eye point in src/data/hero.js. Official tool logos in src/assets/tools (sources in SOURCES.md).
 - For design work, plan in chat and wait for Shiyan's approval before building.
 - Phase 2: company (araCreate) projects, only after company approval. Never publish projects with publicationApproved = false.

@@ -6,10 +6,11 @@ Source: Shiyan's brand decisions, 10 to 11 Dec 2026. Monogram and wordmark are s
 
 - Public name: **Shiyan SKR**. Legal name **Shiyan Sriskantharasa** only in the footer copyright, CV, contracts and invoices.
 - Descriptor: **Brand & Visual Designer**. "Storyteller" is fine in copy; never "Visual storyteller".
-- Location: Batticaloa, Sri Lanka. Idea behind it: local-first, not local-only; international-quality work.
+- Location: not shown on the website (Shiyan's decision, 15 Dec 2026).
 - Internal only, never shown: "Creativity x Technology x Business".
 - Not a public service: packaging, offset printing, prepress.
 - Text logo until the monogram is final: **SHIYAN SKR.** with the full stop in burgundy.
+- Signature shape: the chat bubble, three round corners and one sharp corner (sharp bottom-right = his voice, bottom-left = the client). Use it loosely on buttons, tags, cards. Tokens `--bubble` / `--bubble-them` in `global.css`.
 
 ## Colour
 
@@ -39,5 +40,5 @@ Source: Shiyan's brand decisions, 10 to 11 Dec 2026. Monogram and wordmark are s
 ## Imagery
 
 - No single fixed imagery style (he works across styles). Real project images from Sanity.
-- Portrait: transparent cut-out, black hoodie, eye point in `src/data/hero.js`.
+- Portrait: transparent cut-out, arms crossed, black hoodie (`public/images/shiyan3-*.webp`, data in `src/data/hero.js`). No glow box or filters behind it.
 - Tool logos: official files only (`src/assets/tools`, sources in `SOURCES.md`). Never redraw a brand's logo.
