@@ -189,9 +189,13 @@ const specks = Array.from({ length: 18 }, (_, i) => ({ a: (i * 137.5) % 360, t: 
   /* 2. type walls: tall, condensed, lit from above, warped by the camera */
   .walls { position: absolute; inset: 0; z-index: 1; transform-origin: 50% 44%; scale: calc(var(--zoom) + var(--dive) * 1.6); opacity: calc(1 - var(--dive) * 1.1); }
   .wall { position: absolute; top: 44%; height: auto; overflow: visible; font-family: var(--font-head); font-weight: 800; animation: fade .9s ease .1s both; }
-  .wl { left: 13vw; width: 33vw; translate: 0 -50%; transform-origin: left center; transform: perspective(calc(var(--persp) / (1 + var(--dive) * 3))) rotateY(26deg); }
-  .wr { right: 9vw; width: 46vw; translate: 0 -50%; transform-origin: right center; transform: perspective(calc(var(--persp) / (1 + var(--dive) * 3))) rotateY(-26deg); }
+  .wl { left: 13vw; width: 33vw; translate: 0 -50%; transform-origin: left center; transform: perspective(var(--persp)) rotateY(26deg); }
+  .wr { right: 9vw; width: 46vw; translate: 0 -50%; transform-origin: right center; transform: perspective(var(--persp)) rotateY(-26deg); }
   .shine { mix-blend-mode: overlay; }
+  /* while the camera moves: promote the moving layers and drop costly effects, so frames stay smooth */
+  .going .bg, .going .walls, .going .me, .going .fx, .going .tag, .going .say { will-change: transform, opacity, scale, translate; }
+  .going .tag, .going .ghost { backdrop-filter: none; -webkit-backdrop-filter: none; }
+  .going .shine, .going .specks, .going.hero::after { display: none; }
   .tag { position: absolute; padding: 8px 14px; font-size: 15px; font-weight: 600; color: var(--white); white-space: nowrap;
     background: rgba(20, 20, 20, .72); border: 1px solid rgba(255, 255, 255, .14); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
     animation: fade .6s ease calc(.9s + var(--i) * .08s) both;
@@ -214,7 +218,7 @@ const specks = Array.from({ length: 18 }, (_, i) => ({ a: (i * 137.5) % 360, t: 
     scale: calc(1 + var(--dive) * (1.2 + var(--d) * 2.2));
     transform: translate(calc(var(--ox) * var(--dive) * (1.4 + var(--d)) * 1.5vw), calc(var(--oy) * var(--dive) * (1.4 + var(--d)) * 1.5vh));
     opacity: calc(1 - var(--dive) * (1 + var(--d)));
-    filter: blur(calc(var(--b) + var(--dive) * 8px)); }
+    filter: blur(var(--b)); }
   .tile { height: var(--s); }
   .fx > .px { inset: 0; position: relative; }
   .fl { width: 100%; height: 100%; animation: float 7s ease-in-out infinite; }
@@ -331,63 +335,74 @@ const specks = Array.from({ length: 18 }, (_, i) => ({ a: (i * 137.5) % 360, t: 
     let busy = false, quietUntil = 0;
     const workTop = () => work.getBoundingClientRect().top + scrollY;
     const inHero = () => scrollY < workTop() - 4;
-    const atWorkTop = () => Math.abs(scrollY - workTop()) <= 6;
     const ease = 'cubic-bezier(.6, 0, .25, 1)';
     const wait = (a: Animation) => a.finished.catch(() => {});
     const now = () => performance.now();
 
     // Push in fast, cut to black, the work appears. Back up is the same in reverse.
+    const frame = () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+    const going = async (on: boolean) => { hero!.classList.toggle('going', on); if (on) await frame(); };
+
     async function dive() {
       if (busy) return;
       busy = true;
       document.documentElement.style.scrollBehavior = 'auto';
       if (scrollY > 0) scrollTo(0, 0);
-      const zoom = hero!.animate([{ '--dive': 0 }, { '--dive': 1 }] as any, { duration: 620, easing: 'cubic-bezier(.55, 0, .9, .4)', fill: 'forwards' });
-      const shut = veil!.animate([{ opacity: 0 }, { opacity: 0, offset: .6 }, { opacity: 1 }], { duration: 620, easing: 'linear', fill: 'forwards' });
+      await going(true);
+      const zoom = hero!.animate([{ '--dive': 0 }, { '--dive': 1 }] as any, { duration: 760, easing: 'cubic-bezier(.45, 0, .75, .3)', fill: 'forwards' });
+      const shut = veil!.animate([{ opacity: 0 }, { opacity: 0, offset: .5 }, { opacity: 1 }], { duration: 760, easing: 'cubic-bezier(.4, 0, .6, 1)', fill: 'forwards' });
       await Promise.all([wait(zoom), wait(shut)]);
       scrollTo(0, workTop());
       zoom.cancel();
       hero!.style.setProperty('--dive', '1');
-      const open = veil!.animate([{ opacity: 1 }, { opacity: 1, offset: .15 }, { opacity: 0 }], { duration: 420, easing: 'ease-out', fill: 'forwards' });
-      const rise = work!.animate([{ transform: 'scale(1.04)', opacity: .6 }, { transform: 'none', opacity: 1 }], { duration: 520, easing: 'cubic-bezier(.2, .7, .2, 1)' });
+      await going(false);
+      const open = veil!.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 520, easing: 'cubic-bezier(.3, 0, .2, 1)', fill: 'forwards' });
+      const rise = work!.animate([{ transform: 'scale(1.03)' }, { transform: 'none' }], { duration: 700, easing: 'cubic-bezier(.2, .7, .2, 1)' });
       shut.cancel();
       await Promise.all([wait(open), wait(rise)]);
       open.cancel();
       document.documentElement.style.scrollBehavior = '';
-      busy = false; quietUntil = now() + 450;
+      busy = false; quietUntil = now() + 600;
     }
 
     async function back() {
       if (busy) return;
       busy = true;
       document.documentElement.style.scrollBehavior = 'auto';
-      const shut = veil!.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 220, easing: 'ease-in', fill: 'forwards' });
+      const shut = veil!.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300, easing: 'cubic-bezier(.4, 0, .6, 1)', fill: 'forwards' });
+      const sink = work!.animate([{ transform: 'none' }, { transform: 'scale(1.03)' }], { duration: 300, easing: 'ease-in', fill: 'forwards' });
       await wait(shut);
+      sink.cancel();
       scrollTo(0, 0);
-      const zoom = hero!.animate([{ '--dive': 1 }, { '--dive': 0 }] as any, { duration: 700, easing: 'cubic-bezier(.1, .6, .3, 1)', fill: 'forwards' });
-      const open = veil!.animate([{ opacity: 1 }, { opacity: 1, offset: .1 }, { opacity: 0 }], { duration: 450, easing: 'ease-out', fill: 'forwards' });
+      hero!.style.setProperty('--dive', '1');
+      await going(true);
+      const zoom = hero!.animate([{ '--dive': 1 }, { '--dive': 0 }] as any, { duration: 900, easing: 'cubic-bezier(.15, .6, .25, 1)', fill: 'forwards' });
+      const open = veil!.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 560, easing: 'cubic-bezier(.3, 0, .2, 1)', fill: 'forwards' });
       shut.cancel();
       await Promise.all([wait(zoom), wait(open)]);
       zoom.cancel(); open.cancel();
       hero!.style.setProperty('--dive', '0');
+      await going(false);
       document.documentElement.style.scrollBehavior = '';
-      busy = false; quietUntil = now() + 450;
+      busy = false; quietUntil = now() + 600;
     }
 
-    // If someone scrolls back up another way (scrollbar, link), bring the scene back.
+    // Near the top of the work, scrolling up never slides into the hero: it plays the reverse.
+    const nearWorkTop = () => !inHero() && scrollY - workTop() < innerHeight * 0.25;
+    const wantDown = () => inHero();
+    const wantUp = () => inHero() ? scrollY > 0 : nearWorkTop();
+
+    // If someone lands in the hero another way (scrollbar, link), bring the scene back.
     addEventListener('scroll', () => {
       if (busy || !inHero() || hero!.style.getPropertyValue('--dive') !== '1') return;
+      if (scrollY > 0) { back(); return; }
       hero!.style.setProperty('--dive', '0');
-      hero!.animate([{ '--dive': 1 }, { '--dive': 0 }] as any, { duration: 700, easing: 'ease-out' });
     }, { passive: true });
 
-    const wantDown = () => inHero();
-    const wantUp = () => atWorkTop() || (scrollY > 0 && inHero());
-
     addEventListener('wheel', (e) => {
-      if (busy || now() < quietUntil) { if (busy || inHero()) e.preventDefault(); return; }
+      if (busy || now() < quietUntil) { if (busy || inHero() || (e.deltaY < 0 && nearWorkTop())) e.preventDefault(); return; }
       if (e.deltaY > 2 && wantDown()) { e.preventDefault(); dive(); }
-      else if (e.deltaY < -2 && wantUp()) { e.preventDefault(); back(); }
+      else if (e.deltaY < 0 && scrollY > 0 && (inHero() || scrollY + e.deltaY < workTop() + 4)) { e.preventDefault(); back(); }
     }, { passive: false });
 
     let ty0 = 0;
@@ -396,14 +411,14 @@ const specks = Array.from({ length: 18 }, (_, i) => ({ a: (i * 137.5) % 360, t: 
       const dy = ty0 - e.touches[0].clientY;
       if (busy) { e.preventDefault(); return; }
       if (dy > 12 && wantDown()) { e.preventDefault(); dive(); }
-      else if (dy < -12 && atWorkTop()) { e.preventDefault(); back(); }
+      else if (dy < -12 && scrollY > 0 && (inHero() || scrollY + dy < workTop() + 4)) { e.preventDefault(); back(); }
     }, { passive: false });
 
     addEventListener('keydown', (e) => {
       const t = e.target as HTMLElement;
       if (t && (t.isContentEditable || /INPUT|TEXTAREA|SELECT/.test(t.tagName))) return;
       if (['ArrowDown', 'PageDown', ' '].includes(e.key) && wantDown()) { e.preventDefault(); dive(); }
-      else if (['ArrowUp', 'PageUp'].includes(e.key) && atWorkTop()) { e.preventDefault(); back(); }
+      else if (['ArrowUp', 'PageUp'].includes(e.key) && wantUp()) { e.preventDefault(); back(); }
     });
 
     hero.querySelectorAll('[data-dive]').forEach((a) => a.addEventListener('click', (e) => {
