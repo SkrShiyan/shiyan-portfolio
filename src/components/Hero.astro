@@ -1,109 +1,234 @@
 ---
-// Hero (version 2): one screen, never pinned. Text left, portrait right on a burgundy glow,
-// official tool logos floating gently around it (CSS only). Settings: src/data/hero.js.
+// Cinematic hero: one screen, never pinned, native scrolling.
+// Layers (back to front): light + streaks, two type walls in perspective, portrait, tool tiles, text.
+// Motion: CSS intro on load, gentle ambient loops, mouse depth (desktop), layers drift apart as you scroll
+// (CSS scroll-driven, where supported). Everything is still under prefers-reduced-motion.
+// Settings: src/data/hero.js. Logos: official files only (src/assets/tools/SOURCES.md).
 import { hero } from '../data/hero.js';
 import photoshop from '../assets/tools/photoshop.svg';
 import illustrator from '../assets/tools/illustrator.svg';
 import canva from '../assets/tools/canva.svg';
 import vscode from '../assets/tools/vscode.svg';
 import html from '../assets/tools/html.svg';
+import n8n from '../assets/tools/n8n.svg';
 
-const wOf = (h: number) => Math.round(h * (hero.ratio || 0.75));
-const srcsetPic = [`${hero.photoTiny} ${wOf(900)}w`, `${hero.photoSmall} ${wOf(1400)}w`, `${hero.photo} ${wOf(2400)}w`].join(', ');
-const sizesPic = '(max-width:820px) 80vw, 46vw';
-// x / y: position in % of the portrait box. fit: logo sizing inside the tile.
+const srcset = hero.photos.map((p) => `${p.src} ${p.w}w`).join(', ');
+const sizes = '(max-width:820px) 70vw, 32vw';
+// x / y in % of the hero, s = size in px (desktop), d = depth (bigger moves more), far = soft focus, ph = also on phones
 const tiles = [
-  { name: 'Photoshop', src: photoshop.src, x: 6, y: 30, fit: 'full', d: 0 },
-  { name: 'Illustrator', src: illustrator.src, x: 88, y: 22, fit: 'full', d: -1.6 },
-  { name: 'Canva', src: canva.src, x: 0, y: 62, fit: 'wide', d: -3.1 },
-  { name: 'VS Code', src: vscode.src, x: 94, y: 56, d: -2.2 },
-  { name: 'HTML5', src: html.src, x: 78, y: 4, d: -4 },
+  { name: 'Photoshop', src: photoshop.src, x: 22, y: 24, s: 92, d: 1, fit: 'full', ph: true },
+  { name: 'Illustrator', src: illustrator.src, x: 77, y: 20, s: 104, d: 1.2, fit: 'full', ph: true },
+  { name: 'VS Code', src: vscode.src, x: 85, y: 62, s: 80, d: 0.8, ph: true },
+  { name: 'Canva', src: canva.src, x: 12, y: 50, s: 70, d: 0.5, fit: 'wide', far: true },
+  { name: 'HTML5', src: html.src, x: 62, y: 9, s: 58, d: 0.35, far: true },
+  { name: 'n8n', src: n8n.src, x: 34, y: 8, s: 54, d: 0.3, fit: 'wide', far: true },
 ];
+// light specks flying outward, like a camera pushing in
+const specks = Array.from({ length: 18 }, (_, i) => ({ a: (i * 137.5) % 360, t: 3 + (i % 5) * 0.7, dl: -(i * 0.43) % 4 }));
 ---
-<section class="hero" id="top" aria-labelledby="hero-name">
-  <div class="glow" aria-hidden="true"></div>
-  <div class="hero-in">
-    <div class="say">
-      <p class="role"><span class="pip" aria-hidden="true"></span><b>{hero.name}</b> · {hero.role}</p>
-      <h1 id="hero-name" class="line"><span class="sr-only">{hero.name}, {hero.role}. </span>{hero.line}</h1>
-      <p class="intro">I design brand identities, social media, print and websites, and I build the websites too.</p>
-      <div class="acts">
-        <a class="btn main" href="#work">See the work <span class="arr" aria-hidden="true">&rarr;</span></a>
-        <a class="btn" href="#contact">Start a project</a>
-      </div>
-      <p class="loc">{hero.location}</p>
-    </div>
+<section class="hero" id="top" aria-labelledby="hero-line" data-hero>
+  <div class="bg" aria-hidden="true">
+    <div class="beam b1"></div>
+    <div class="beam b2"></div>
+    <div class="streaks"></div>
+    <div class="specks">{specks.map((p) => <i style={`--a:${p.a}deg;--t:${p.t}s;animation-delay:${p.dl}s`}></i>)}</div>
+  </div>
 
+  <div class="walls" aria-hidden="true">
+    <div class="lay lay-l"><div class="px" style="--d:.25">
+      <svg class="wall wl" viewBox="0 0 1000 460" preserveAspectRatio="xMinYMid meet">
+        <defs>
+          <linearGradient id="wg-l" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#f2f2f2" /><stop offset=".55" stop-color="#9a9a9a" /><stop offset="1" stop-color="#4a0012" /></linearGradient>
+          <linearGradient id="sh-l" x1="0" x2="1" gradientUnits="objectBoundingBox"><stop offset=".4" stop-color="#fff" stop-opacity="0" /><stop offset=".5" stop-color="#fff" stop-opacity=".9" /><stop offset=".6" stop-color="#fff" stop-opacity="0" />
+            <animateTransform attributeName="gradientTransform" type="translate" values="-1 0;1 0;1 0" keyTimes="0;.35;1" dur="7s" repeatCount="indefinite" /></linearGradient>
+        </defs>
+        <text x="0" y="400" textLength="1000" lengthAdjust="spacingAndGlyphs" fill="url(#wg-l)">{hero.walls[0]}</text>
+        <text class="shine" x="0" y="400" textLength="1000" lengthAdjust="spacingAndGlyphs" fill="url(#sh-l)">{hero.walls[0]}</text>
+      </svg>
+    </div></div>
+    <div class="lay lay-r"><div class="px" style="--d:.25">
+      <svg class="wall wr" viewBox="0 0 1600 460" preserveAspectRatio="xMaxYMid meet">
+        <defs>
+          <linearGradient id="wg-r" x1="1" x2="0" y1="0" y2="0"><stop offset="0" stop-color="#f2f2f2" /><stop offset=".55" stop-color="#9a9a9a" /><stop offset="1" stop-color="#4a0012" /></linearGradient>
+          <linearGradient id="sh-r" x1="0" x2="1" gradientUnits="objectBoundingBox"><stop offset=".4" stop-color="#fff" stop-opacity="0" /><stop offset=".5" stop-color="#fff" stop-opacity=".9" /><stop offset=".6" stop-color="#fff" stop-opacity="0" />
+            <animateTransform attributeName="gradientTransform" type="translate" values="1 0;1 0;-1 0;-1 0" keyTimes="0;.4;.75;1" dur="7s" repeatCount="indefinite" /></linearGradient>
+        </defs>
+        <text x="0" y="400" textLength="1600" lengthAdjust="spacingAndGlyphs" fill="url(#wg-r)">{hero.walls[1]}</text>
+        <text class="shine" x="0" y="400" textLength="1600" lengthAdjust="spacingAndGlyphs" fill="url(#sh-r)">{hero.walls[1]}</text>
+      </svg>
+    </div></div>
+  </div>
+
+  <div class="lay lay-me"><div class="px" style="--d:.55">
     <div class="me">
-      <img class="pic" src={hero.photoSmall} srcset={srcsetPic} sizes={sizesPic} alt={hero.photoAlt} width={wOf(2400)} height="2400" fetchpriority="high" decoding="async" />
-      <ul class="tiles" aria-label="Tools I use">
-        {tiles.map((t) => (
-          <li class="tile" style={`left:${t.x}%;top:${t.y}%;animation-delay:${t.d}s`}>
-            <img class={`logo ${t.fit || ''}`} src={t.src} alt={t.name} width="48" height="48" draggable="false" />
-          </li>
-        ))}
-      </ul>
+      <img src={hero.photos[1].src} srcset={srcset} sizes={sizes} alt={hero.photoAlt} width={hero.photos[2].w} height={Math.round(hero.photos[2].w / hero.ratio)} fetchpriority="high" decoding="async" />
+    </div>
+  </div></div>
+
+  <ul class="lay lay-tiles tiles" aria-label="Tools I use">
+    {tiles.map((t, i) => (
+      <li class={`tile${t.far ? ' far' : ''}${t.ph ? ' ph' : ''}`} style={`left:${t.x}%;top:${t.y}%;--s:${t.s}px;--i:${i}`}>
+        <div class="px" style={`--d:${t.d}`}>
+          <div class="fl" style={`animation-delay:${i * -1.3}s`}>
+            <div class="cube"><img class={`logo ${t.fit || ''}`} src={t.src} alt={t.name} width="48" height="48" draggable="false" /></div>
+          </div>
+        </div>
+      </li>
+    ))}
+  </ul>
+
+  <div class="shade" aria-hidden="true"></div>
+
+  <div class="say">
+    <p class="role"><span class="pip" aria-hidden="true"></span><b>{hero.name}</b> · {hero.role}</p>
+    <h1 id="hero-line" class="line"><span class="sr-only">{hero.name}, {hero.role}. </span>{hero.line}</h1>
+    <div class="acts">
+      <a class="btn main" href="#work">See the work <span class="arr" aria-hidden="true">&rarr;</span></a>
+      <a class="btn ghost" href="#contact">Start a project</a>
     </div>
   </div>
+  <p class="loc">{hero.location}</p>
   <a class="cue" href="#work" aria-label="Scroll to the work"><span></span></a>
 </section>
 
 <style>
-  .hero { position: relative; overflow: hidden; min-height: 100svh; display: flex; align-items: stretch; padding: var(--nav-h) var(--gutter) 0; isolation: isolate; }
-  .glow { position: absolute; inset: 0; z-index: -1; pointer-events: none;
-    background:
-      radial-gradient(40% 55% at 72% 62%, rgba(109, 0, 26, .75) 0%, rgba(109, 0, 26, .25) 45%, transparent 75%),
-      radial-gradient(70% 50% at 50% 115%, rgba(109, 0, 26, .35), transparent 70%);
-  }
-  /* soft film grain for depth */
-  .hero::after { content: ''; position: absolute; inset: 0; z-index: 2; pointer-events: none; opacity: .07; mix-blend-mode: overlay;
+  .hero { --mx: 0; --my: 0; position: relative; height: 100svh; min-height: 640px; max-height: 1100px; overflow: hidden; isolation: isolate; background: #050505; }
+  .lay { position: absolute; inset: 0; pointer-events: none; }
+  .px { position: absolute; inset: 0; translate: calc(var(--mx) * var(--d) * -46px) calc(var(--my) * var(--d) * -28px); }
+
+  /* 1. light */
+  .bg { position: absolute; inset: 0; z-index: 0; animation: fade 1.2s ease both;
+    background: radial-gradient(45% 60% at 52% 48%, rgba(109, 0, 26, .55), transparent 70%), radial-gradient(90% 60% at 50% 110%, rgba(109, 0, 26, .4), transparent 70%); }
+  .beam { position: absolute; top: -30%; height: 150%; transform-origin: top center; mix-blend-mode: screen; filter: blur(30px); }
+  .b1 { right: 18%; width: 22vw; transform: rotate(24deg); background: linear-gradient(to bottom, rgba(255, 230, 235, .22), rgba(143, 15, 46, .25) 40%, transparent 85%); animation: beam 9s ease-in-out infinite alternate; }
+  .b2 { right: 36%; width: 9vw; transform: rotate(20deg); background: linear-gradient(to bottom, rgba(255, 255, 255, .14), transparent 70%); animation: beam 7s ease-in-out -3s infinite alternate; }
+  @keyframes beam { from { opacity: .55; } to { opacity: 1; } }
+  .streaks { position: absolute; left: 50%; top: 42%; width: 220vmax; height: 220vmax; margin: -110vmax 0 0 -110vmax; opacity: .5;
+    background: repeating-conic-gradient(from 0deg, rgba(255, 255, 255, .09) 0deg .25deg, transparent .25deg 4.5deg, rgba(143, 15, 46, .18) 4.5deg 4.8deg, transparent 4.8deg 9deg);
+    -webkit-mask-image: radial-gradient(circle, transparent 6%, #000 16%, rgba(0, 0, 0, .5) 30%, transparent 45%); mask-image: radial-gradient(circle, transparent 6%, #000 16%, rgba(0, 0, 0, .5) 30%, transparent 45%);
+    animation: spin 160s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .specks i { position: absolute; left: 50%; top: 42%; width: 70px; height: 1.5px; border-radius: 2px; background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .7));
+    transform-origin: left center; rotate: var(--a); animation: speck var(--t) linear infinite; opacity: 0; }
+  @keyframes speck { 0% { transform: translateX(60px) scaleX(.2); opacity: 0; } 20% { opacity: .8; } 100% { transform: translateX(70vmax) scaleX(1.6); opacity: 0; } }
+  .hero::after { content: ''; position: absolute; inset: 0; z-index: 6; pointer-events: none; opacity: .08; mix-blend-mode: overlay;
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
-  .hero-in { width: 100%; max-width: var(--max); margin: 0 auto; display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); align-items: end; gap: 24px; }
-  .say { align-self: center; padding: 48px 0 72px; position: relative; z-index: 3; }
-  .role { display: inline-flex; align-items: center; gap: 10px; font-size: 15px; font-weight: 500; color: var(--g400); margin-bottom: 24px; }
+
+  /* 2. type walls */
+  .walls { position: absolute; inset: 0; z-index: 1; perspective: 900px; perspective-origin: 50% 44%; }
+  .lay-l, .lay-r, .walls .px { transform-style: preserve-3d; }
+  .wall { position: absolute; top: 44%; height: auto; overflow: visible; font-family: var(--font-head); font-weight: 800; font-size: 440px; }
+  .wl { left: -2vw; width: 50vw; translate: 0 -50%; transform-origin: left center; transform: perspective(1100px) rotateY(40deg); animation: wl 1.2s var(--ease) .15s both; }
+  .wr { right: -2vw; width: 66vw; translate: 0 -50%; transform-origin: right center; transform: perspective(1100px) rotateY(-40deg); animation: wr 1.2s var(--ease) .15s both; }
+  .shine { mix-blend-mode: overlay; }
+  @keyframes wl { from { opacity: 0; transform: perspective(1100px) rotateY(75deg) translateX(-20vw); } }
+  @keyframes wr { from { opacity: 0; transform: perspective(1100px) rotateY(-75deg) translateX(20vw); } }
+
+  /* 3. portrait */
+  .lay-me { z-index: 3; }
+  .me { position: absolute; left: 50%; bottom: 0; height: 94%; aspect-ratio: .5365; translate: -50% 0; animation: me 1s var(--ease) .25s both; }
+  .me::before { content: ''; position: absolute; inset: 10% -30% 0; z-index: -1; background: radial-gradient(50% 45% at 50% 40%, rgba(143, 15, 46, .55), transparent 70%); filter: blur(20px); }
+  .me img { width: 100%; height: 100%; object-fit: contain; object-position: bottom;
+    filter: drop-shadow(0 0 1px rgba(255, 180, 190, .55)) drop-shadow(0 0 24px rgba(143, 15, 46, .55));
+    -webkit-mask-image: linear-gradient(to bottom, #000 72%, transparent 98%); mask-image: linear-gradient(to bottom, #000 72%, transparent 98%); }
+  @keyframes me { from { opacity: 0; transform: translateY(40px) scale(.97); filter: blur(10px); } }
+
+  /* 4. tool tiles */
+  .tiles { list-style: none; margin: 0; padding: 0; z-index: 4; }
+  .tile { position: absolute; width: var(--s); height: var(--s); margin: calc(var(--s) / -2) 0 0 calc(var(--s) / -2); }
+  .tile .px { inset: 0; }
+  .fl { width: 100%; height: 100%; animation: float 7s ease-in-out infinite; }
+  .cube { width: 100%; height: 100%; display: grid; place-items: center; border-radius: 24%; position: relative;
+    background: linear-gradient(150deg, #353535 0%, #1a1a1a 45%, #0c0c0c 100%);
+    border: 1px solid rgba(255, 255, 255, .12);
+    box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, .3), inset -2px 0 0 rgba(143, 15, 46, .5),
+      0 4px 0 -1px #101010, 0 7px 0 -1px #080808, 0 10px 0 -2px #050505, 0 28px 44px rgba(0, 0, 0, .65);
+    transform: rotateX(calc(var(--my) * -18deg)) rotateY(calc(var(--mx) * 22deg));
+    animation: pop .8s cubic-bezier(.34, 1.56, .64, 1) calc(.55s + var(--i) * .08s) both; }
+  .cube::after { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; background: linear-gradient(160deg, rgba(255, 255, 255, .22), rgba(255, 255, 255, 0) 42%); }
+  .logo { width: 56%; height: 56%; object-fit: contain; user-select: none; filter: drop-shadow(0 3px 5px rgba(0, 0, 0, .5)); }
+  .logo.full { width: 64%; height: 64%; }
+  .logo.wide { width: 74%; height: 50%; }
+  .tile.far { filter: blur(1.6px) brightness(.8); }
+  @keyframes float { 0%, 100% { transform: translateY(0) rotate(-4deg); } 50% { transform: translateY(-14px) rotate(4deg); } }
+  @keyframes pop { from { opacity: 0; scale: .2; rotate: -40deg; } }
+
+  /* 5. text */
+  .shade { position: absolute; inset: auto 0 0 0; height: 55%; z-index: 5; pointer-events: none; background: linear-gradient(to top, rgba(5, 5, 5, .92), rgba(5, 5, 5, .5) 45%, transparent); }
+  .say { position: absolute; z-index: 7; left: var(--gutter); bottom: clamp(32px, 7vh, 72px); max-width: min(34vw, 540px); }
+  .role { display: inline-flex; align-items: center; gap: 10px; font-size: 15px; font-weight: 500; color: #b8b8b8; margin-bottom: 16px; }
   .role b { color: var(--white); font-weight: 600; }
-  .pip { width: 8px; height: 8px; border-radius: 50%; background: var(--burgundy); box-shadow: 0 0 0 4px rgba(109, 0, 26, .35); }
-  .line { font-size: clamp(44px, 6.4vw, 92px); line-height: 1; letter-spacing: -.035em; max-width: 11em; }
-  .intro { margin-top: 24px; font-size: clamp(17px, 1.4vw, 19px); color: var(--g400); max-width: 30em; }
-  .acts { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 36px; }
-  .loc { margin-top: 28px; font-size: 14px; color: #8a8a8a; }
+  .pip { width: 8px; height: 8px; border-radius: 50%; background: var(--burgundy-hi); box-shadow: 0 0 0 4px rgba(143, 15, 46, .35); animation: pulse 2.4s ease-in-out infinite; }
+  @keyframes pulse { 50% { box-shadow: 0 0 0 8px rgba(143, 15, 46, 0); } }
+  .line { font-size: clamp(32px, 3.4vw, 54px); line-height: 1.04; letter-spacing: -.03em; text-shadow: 0 6px 30px rgba(0, 0, 0, .6); }
+  .acts { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
+  .ghost { background: rgba(10, 10, 10, .35); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+  .loc { position: absolute; z-index: 7; right: var(--gutter); bottom: clamp(32px, 7vh, 72px); max-width: 16em; text-align: right; font-size: 14px; color: #9a9a9a; }
+  .say > * { animation: rise .7s var(--ease) both; }
+  .say > :nth-child(2) { animation-delay: .08s; }
+  .say > :nth-child(3) { animation-delay: .16s; }
+  .loc { animation: rise .7s var(--ease) .24s both; }
+  @keyframes rise { from { opacity: 0; transform: translateY(18px); } }
+  @keyframes fade { from { opacity: 0; } }
 
-  .me { position: relative; align-self: end; height: min(calc(100svh - var(--nav-h) - 16px), 860px); aspect-ratio: .8655; justify-self: center; max-width: 100%; }
-  .pic { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: bottom center;
-    filter: drop-shadow(0 0 40px rgba(109, 0, 26, .45));
-    -webkit-mask-image: linear-gradient(to bottom, #000 78%, transparent 100%); mask-image: linear-gradient(to bottom, #000 78%, transparent 100%); }
-  .tiles { list-style: none; margin: 0; padding: 0; position: absolute; inset: 0; }
-  .tile { --s: clamp(56px, 5.4vw, 76px); position: absolute; width: var(--s); height: var(--s); margin: calc(var(--s) / -2) 0 0 calc(var(--s) / -2); display: grid; place-items: center; border-radius: 22%;
-    background: linear-gradient(150deg, rgba(48, 48, 48, .9), rgba(16, 16, 16, .92)); border: 1px solid rgba(255, 255, 255, .1);
-    box-shadow: 0 18px 40px rgba(0, 0, 0, .55), inset 0 1px 0 rgba(255, 255, 255, .15); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
-    animation: float 7s ease-in-out infinite; }
-  .logo { width: 56%; height: 56%; object-fit: contain; user-select: none; }
-  .logo.full { width: 62%; height: 62%; }
-  .logo.wide { width: 72%; height: 48%; }
-  @keyframes float { 0%, 100% { transform: translateY(0) rotate(-3deg); } 50% { transform: translateY(-10px) rotate(3deg); } }
-
-  .cue { position: absolute; left: 50%; bottom: 22px; z-index: 3; width: 24px; height: 38px; margin-left: -12px; border: 1.5px solid rgba(255, 255, 255, .35); border-radius: 12px; }
+  .cue { position: absolute; z-index: 7; left: 50%; bottom: 20px; width: 24px; height: 38px; margin-left: -12px; border: 1.5px solid rgba(255, 255, 255, .35); border-radius: 12px; }
   .cue span { position: absolute; left: 50%; top: 7px; width: 3px; height: 7px; margin-left: -1.5px; border-radius: 2px; background: var(--white); animation: cue 1.8s ease-in-out infinite; }
   @keyframes cue { 0% { opacity: 0; transform: translateY(0); } 30% { opacity: 1; } 80%, 100% { opacity: 0; transform: translateY(10px); } }
 
-  /* load motion, under 1 second, nothing waits for scrolling */
-  .say > * { animation: rise .7s var(--ease) both; }
-  .say > :nth-child(2) { animation-delay: .06s; }
-  .say > :nth-child(3) { animation-delay: .14s; }
-  .say > :nth-child(4) { animation-delay: .2s; }
-  .say > :nth-child(5) { animation-delay: .26s; }
-  .me { animation: up .9s var(--ease) .1s both; }
-  .glow { animation: fade 1s ease both; }
-  @keyframes rise { from { opacity: 0; transform: translateY(18px); } }
-  @keyframes up { from { opacity: 0; transform: translateY(30px); } }
-  @keyframes fade { from { opacity: 0; } }
+  /* leaving the hero: layers drift apart and fade, driven by the page's own scroll */
+  @supports (animation-timeline: scroll()) {
+    .lay-l, .lay-r, .lay-me, .lay-tiles { animation-timeline: scroll(root); animation-range: 0 100svh; animation-fill-mode: both; animation-timing-function: linear; }
+    .lay-l { animation-name: outL; }
+    .lay-r { animation-name: outR; }
+    .lay-me { animation-name: outMe; }
+    .lay-tiles { animation-name: outT; }
+    .bg { animation: fade 1.2s ease both, outBg linear both; animation-timeline: auto, scroll(root); animation-range: normal, 0 100svh; }
+    @keyframes outL { to { transform: translateX(-12vw); opacity: 0; } }
+    @keyframes outR { to { transform: translateX(12vw); opacity: 0; } }
+    @keyframes outMe { to { transform: translateY(12vh) scale(1.04); opacity: .2; } }
+    @keyframes outT { to { transform: scale(1.35); opacity: 0; } }
+    @keyframes outBg { to { opacity: .3; } }
+  }
 
+  @media (max-width: 1000px) {
+    .say { max-width: 46vw; }
+    .loc { display: none; }
+  }
   @media (max-width: 820px) {
-    .hero { min-height: 0; padding-top: calc(var(--nav-h) + 8px); }
-    .hero-in { grid-template-columns: 1fr; gap: 0; }
-    .say { padding: 40px 0 8px; }
-    .me { height: auto; width: min(100%, 440px); }
-    .tiles, .cue { display: none; }
-    .glow { background: radial-gradient(80% 45% at 50% 85%, rgba(109, 0, 26, .7), transparent 75%); }
+    .hero { height: auto; min-height: 0; max-height: none; display: flex; flex-direction: column; padding-top: var(--nav-h); }
+    .walls { perspective: none; }
+    .wall { top: calc(var(--nav-h) + 10px); }
+    .wl { left: 50%; width: 62vw; transform: none; translate: -50% 0; animation-name: fade; }
+    .wr { right: auto; left: 50%; top: calc(var(--nav-h) + 10px + 28vw); width: 94vw; transform: none; translate: -50% 0; animation-name: fade; }
+    .lay-me { position: relative; height: 72svh; min-height: 480px; }
+    .me { height: 72%; }
+    .lay-tiles { height: 72svh; min-height: 480px; top: var(--nav-h); }
+    .tile:not(.ph) { display: none; }
+    .tile { --s: 60px !important; }
+    .shade { height: 40%; }
+    .say { position: relative; left: auto; bottom: auto; max-width: none; padding: 0 var(--gutter) 48px; margin-top: -40px; }
+    .cue { display: none; }
   }
 </style>
+
+<script>
+  // Mouse depth on desktop: layers move by their --d. Pauses the SVG shine when motion is off.
+  const hero = document.querySelector<HTMLElement>('[data-hero]');
+  if (hero) {
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+    if (reduce.matches) hero.querySelectorAll('svg').forEach((s) => (s as SVGSVGElement).pauseAnimations());
+    if (!reduce.matches && matchMedia('(pointer: fine) and (min-width: 821px)').matches) {
+      let tx = 0, ty = 0, x = 0, y = 0, raf = 0;
+      const tick = () => {
+        x += (tx - x) * 0.08; y += (ty - y) * 0.08;
+        hero.style.setProperty('--mx', x.toFixed(4)); hero.style.setProperty('--my', y.toFixed(4));
+        raf = Math.abs(tx - x) + Math.abs(ty - y) > 0.001 ? requestAnimationFrame(tick) : 0;
+      };
+      addEventListener('pointermove', (e) => {
+        if (scrollY > innerHeight) return;
+        tx = e.clientX / innerWidth - 0.5; ty = e.clientY / innerHeight - 0.5;
+        if (!raf) raf = requestAnimationFrame(tick);
+      }, { passive: true });
+    }
+  }
+</script>
