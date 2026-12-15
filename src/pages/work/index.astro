@@ -11,6 +11,8 @@ import html from '../../assets/tools/html.svg';
 
 const { settings, work, experiments } = await getContent();
 const projects = [...work, ...experiments];
+// Editorial rhythm: one wide card, then pairs of 7 + 5 and 5 + 7 columns. A lone last card goes wide.
+const spanAt = (i: number, total: number) => { if (i === 0) return 12; const k = i - 1; if (k === total - 2 && k % 2 === 0) return 12; return [7, 5, 5, 7][k % 4]; };
 const filters = ['All', ...['Branding', 'Web', 'Concept'].filter((f) => projects.some((p) => tagsOf(p).includes(f)))];
 
 // Copy from docs/content.md (edit there first).
@@ -51,19 +53,19 @@ const waText = digits ? '+' + digits.replace(/^(\d{2})(\d{2})(\d{3})(\d+)$/, '$1
         <p class="big">I'm a brand and visual designer. I taught myself design, made it my focus in 2019 and started freelancing in 2020. Today I'm Lead Graphic Designer at araCreate Lanka, and I run HATTTRIK Studio, a custom jersey design studio.</p>
         <p class="muted">I like projects where the logo, the social posts, the printed pieces and the website all need to feel like one brand, and I can build the website too.</p>
         <dl class="stats">
-          <div><dt>2019</dt><dd>Design became my focus</dd></div>
-          <div><dt>2020</dt><dd>Started freelancing</dd></div>
-          <div><dt>{projects.length}</dt><dd>Projects on this site</dd></div>
+          <div><dt data-count="2019" data-from="2009">2019</dt><dd>Design became my focus</dd></div>
+          <div><dt data-count="2020" data-from="2010">2020</dt><dd>Started freelancing</dd></div>
+          <div><dt data-count={projects.length} data-from="0">{projects.length}</dt><dd>Projects on this site</dd></div>
         </dl>
         <ul class="tools" aria-label="Tools I use">
-          {tools.map((t) => <li><img src={t.src} alt={t.name} width="28" height="28" loading="lazy" /><span>{t.name}</span></li>)}
+          {tools.map((t, i) => <li style={`--i:${i}`}><img src={t.src} alt={t.name} width="28" height="28" loading="lazy" /><span>{t.name}</span></li>)}
         </ul>
       </div>
       <div class="xpw" data-reveal>
         <h3 class="xh">Where I've worked</h3>
         <ol class="xp">
-          {experience.map((e) => (
-            <li class={e.when.includes('now') ? 'now' : ''}>
+          {experience.map((e, i) => (
+            <li class={e.when.includes('now') ? 'now' : ''} style={`--i:${i}`}>
               <span class="node" aria-hidden="true"></span>
               <div class="xc">
                 <p class="xw">{e.when}{e.when.includes('now') && <span class="live">Now</span>}</p>
@@ -89,7 +91,7 @@ const waText = digits ? '+' + digits.replace(/^(\d{2})(\d{2})(\d{3})(\d+)$/, '$1
         </div>
       </div>
       <div class="grid" data-grid>
-        {projects.map((p, i) => <ProjectCard p={p} eager={i < 2} />)}
+        {projects.map((p, i) => <ProjectCard p={p} n={i + 1} span={spanAt(i, projects.length)} eager={i < 2} />)}
       </div>
     </div>
   </section>
@@ -165,8 +167,7 @@ const waText = digits ? '+' + digits.replace(/^(\d{2})(\d{2})(\d{3})(\d+)$/, '$1
   .paper .chip { border-color: var(--g200); color: var(--g600); }
   .paper .chip:hover { color: var(--black); border-color: #999; }
   .paper .chip[aria-pressed='true'] { background: var(--black); color: var(--white); border-color: var(--black); }
-  .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(32px, 4vw, 56px) clamp(16px, 2vw, 28px); }
-  @media (max-width: 700px) { .grid { grid-template-columns: 1fr; } }
+  .grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: clamp(48px, 5vw, 72px) clamp(16px, 2vw, 28px); }
 
   .services { background: linear-gradient(180deg, var(--ink), #0f0f0f); border-top: 1px solid var(--line); }
   .sv { list-style: none; margin: 0; padding: 0; }
@@ -215,6 +216,22 @@ const waText = digits ? '+' + digits.replace(/^(\d{2})(\d{2})(\d{3})(\d+)$/, '$1
   .xc strong { display: block; margin-top: 6px; font-family: var(--font-head); font-weight: 700; font-size: clamp(18px, 1.6vw, 21px); letter-spacing: -.015em; line-height: 1.2; }
   .xo { display: block; margin-top: 4px; font-size: 15px; color: #c4c4c4; }
   @media (max-width: 860px) { .ab { grid-template-columns: 1fr; } }
+
+  /* About, gently in motion: stats count up, tools and roles arrive one by one, the rail draws down, current roles pulse */
+  .stats div { transition: translate .7s var(--ease), opacity .7s ease; }
+  .stats div:nth-child(2) { transition-delay: .1s; } .stats div:nth-child(3) { transition-delay: .2s; }
+  .tools li { transition: translate .6s var(--ease) calc(.35s + var(--i) * .06s), opacity .6s ease calc(.35s + var(--i) * .06s), border-color .2s; }
+  .tools li:hover { border-color: #444; }
+  .xp::before { transform-origin: top; transition: scale 1.4s var(--ease) .2s; }
+  .xp li { transition: translate .7s var(--ease) calc(.3s + var(--i) * .15s), opacity .7s ease calc(.3s + var(--i) * .15s); }
+  .node { transition: scale .5s cubic-bezier(.34, 1.56, .64, 1) calc(.4s + var(--i) * .15s); }
+  .now .node::after { content: ''; position: absolute; inset: -6px; border-radius: 50%; border: 1px solid var(--burgundy-hi); animation: ring 2.6s ease-out infinite; }
+  @keyframes ring { from { scale: .6; opacity: .9; } to { scale: 1.9; opacity: 0; } }
+  :global(.js) [data-reveal]:not(.in) .stats div, :global(.js) [data-reveal]:not(.in) .tools li { opacity: 0; translate: 0 14px; }
+  :global(.js) .xpw:not(.in) .xp::before { scale: 1 0; }
+  :global(.js) .xpw:not(.in) .xp li { opacity: 0; translate: -14px 0; }
+  :global(.js) .xpw:not(.in) .node { scale: 0; }
+  @media (prefers-reduced-motion: reduce) { .now .node::after { animation: none; display: none; } }
   @media (max-width: 480px) { .stats { grid-template-columns: 1fr 1fr; } .stats div:last-child { grid-column: 1 / -1; } }
 
   .cta { position: relative; overflow: hidden; isolation: isolate; }
@@ -245,8 +262,15 @@ const waText = digits ? '+' + digits.replace(/^(\d{2})(\d{2})(\d{3})(\d+)$/, '$1
       const chip = chips.find((c) => c.dataset.f.toLowerCase() === f.toLowerCase()) || chips[0];
       chips.forEach((c) => c.setAttribute('aria-pressed', String(c === chip)));
       const key = chip.dataset.f;
-      const run = () => cards.forEach((c) => { c.hidden = key !== 'All' && !c.dataset.tags.split(',').includes(key); });
-      if (document.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches) document.startViewTransition(run); else run();
+      const run = () => {
+        cards.forEach((c) => { c.hidden = key !== 'All' && !c.dataset.tags.split(',').includes(key); });
+        const shown = cards.filter((c) => !c.hidden);
+        shown.forEach((c, i) => {
+          const k = i - 1;
+          c.dataset.span = String(i === 0 ? 12 : (k === shown.length - 2 && k % 2 === 0) ? 12 : [7, 5, 5, 7][k % 4]);
+        });
+      };
+      if (push && document.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches) document.startViewTransition(run).ready.catch(() => {}); else run();
       if (push) {
         const url = new URL(location.href);
         if (key === 'All') url.searchParams.delete('f'); else url.searchParams.set('f', key.toLowerCase());
@@ -270,5 +294,32 @@ const waText = digits ? '+' + digits.replace(/^(\d{2})(\d{2})(\d{3})(\d+)$/, '$1
     addEventListener('touchmove', (e) => { if (top0 && e.touches[0].clientY - y0 > 40) { e.preventDefault(); home(); } }, { passive: false });
     addEventListener('keydown', (e) => { if (['ArrowUp', 'PageUp', 'Home'].includes(e.key) && atTop()) { e.preventDefault(); home(); } });
     addEventListener('pageshow', (e) => { if ((e as PageTransitionEvent).persisted) gone = false; });
+  }
+
+  // Stats count up once, when About comes into view.
+  const counts = document.querySelectorAll<HTMLElement>('[data-count]');
+  if (counts.length && 'IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const run = (el: HTMLElement) => {
+      const to = +el.dataset.count!, from = +el.dataset.from!, t0 = performance.now(), d = 1400;
+      const tick = (t: number) => {
+        const k = Math.min(1, (t - t0) / d), e = 1 - Math.pow(1 - k, 4);
+        el.textContent = String(Math.round(from + (to - from) * e));
+        if (k < 1) requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    };
+    const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { run(e.target as HTMLElement); io.unobserve(e.target); } }), { threshold: .6 });
+    counts.forEach((c) => io.observe(c));
+  }
+
+  // The "View" bubble follows the pointer over a cover.
+  if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
+    document.querySelectorAll<HTMLElement>('.card').forEach((c) => {
+      const art = c.querySelector<HTMLElement>('.art');
+      art?.addEventListener('pointermove', (e) => {
+        const r = art.getBoundingClientRect();
+        c.style.setProperty('--x', `${e.clientX - r.left}px`); c.style.setProperty('--y', `${e.clientY - r.top}px`);
+      });
+    });
   }
 </script>
