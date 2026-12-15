@@ -26,7 +26,7 @@ const tags = tagsOf(p);
   .art { position: relative; aspect-ratio: 16 / 10; border-radius: var(--radius); overflow: hidden; background: var(--surface); }
   .art img { width: 100%; height: 100%; object-fit: cover; transition: transform .6s var(--ease), filter .6s var(--ease); }
   .art::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to top, rgba(0, 0, 0, .55), transparent 45%); opacity: 0; transition: opacity .3s; }
-  .view { position: absolute; left: 20px; bottom: 18px; z-index: 1; display: inline-flex; gap: 8px; align-items: center; padding: 10px 16px; border-radius: 999px; background: var(--white); color: var(--black); font-size: 14px; font-weight: 600; opacity: 0; transform: translateY(8px); transition: opacity .25s, transform .3s var(--ease); }
+  .view { position: absolute; left: 20px; bottom: 18px; z-index: 1; display: inline-flex; gap: 8px; align-items: center; padding: 10px 16px; border-radius: var(--bubble); background: var(--white); color: var(--black); font-size: 14px; font-weight: 600; opacity: 0; transform: translateY(8px); transition: opacity .25s, transform .3s var(--ease); }
   .card:hover .art img, .card:focus-visible .art img { transform: scale(1.03); }
   .card:hover .art::after, .card:focus-visible .art::after { opacity: 1; }
   .card:hover .view, .card:focus-visible .view { opacity: 1; transform: none; }
@@ -35,6 +35,6 @@ const tags = tagsOf(p);
   .yr { font-size: 14px; color: #7a7a7a; font-variant-numeric: tabular-nums; }
   .one { margin-top: 6px; color: var(--g400); font-size: 16px; }
   .tags { list-style: none; margin: 14px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
-  .tags li { font-size: 13px; font-weight: 500; padding: 4px 12px; border-radius: 999px; border: 1px solid var(--line); color: var(--g400); }
+  .tags li { font-size: 13px; font-weight: 500; padding: 4px 10px; border-radius: 8px 8px 8px 2px; border: 1px solid var(--line); color: var(--g400); }
   @media (hover: none) { .view { display: none; } }
 </style>
