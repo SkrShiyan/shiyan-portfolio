@@ -1,6 +1,8 @@
 # Notes for Claude
 
-**Start every session by reading `HANDOFF.md`, then `docs/site-plan.md`.** End every session by updating `HANDOFF.md` and pushing.
+**Start every session by reading `HANDOFF.md`, then `docs/site-plan.md`, `docs/brand.md`, `docs/content.md`, and the newest entries of `docs/session-log.md` and `docs/decisions.md`.** End every session by updating `HANDOFF.md`, `docs/session-log.md` (and `docs/decisions.md` if anything was decided), then pushing to `main`.
+
+Shiyan works from two Claude accounts and several devices; this repo is the only shared memory between them. Anything decided in chat must be written here.
 
 - Owner: Shiyan SKR (public name), Shiyan Sriskantharasa (legal). Visual designer, Batticaloa, Sri Lanka.
 - Stack: Astro 5 static, Sanity (dgq0a4k0 / production, public dataset), GSAP 3.12.5 + Lenis, Cloudflare Pages.

@@ -7,13 +7,16 @@ This file is for whichever Claude account or device picks up the portfolio next.
 - **Code:** this repo, github.com/SkrShiyan/shiyan-portfolio (branch `main`). Every push deploys automatically.
 - **Live site:** https://shiyan-skr.pages.dev (Cloudflare Pages project `shiyan-skr`, account skrshiyan@gmail.com).
 - **Content:** Sanity project `dgq0a4k0`, dataset `production` (public read).
-- **Plan:** `docs/site-plan.md` (version 2, the current plan).
+- **Plan:** `docs/site-plan.md` (version 2, approved direction).
+- **Brand rules:** `docs/brand.md`. **Website copy and project list:** `docs/content.md`.
+- **Decisions:** `docs/decisions.md`. **What happened each session:** `docs/session-log.md`.
+- **Prompts to start a new chat:** `docs/start-prompt.md`.
 - **Notes for Claude:** `CLAUDE.md`.
 
-## Status (13 Dec 2026)
+## Status (15 Dec 2026)
 
 - Version 1 is live: eye-dive hero, concept-1 body, official tool logos, Sanity content.
-- Version 2 is **planned, not built**. Waiting for Shiyan to approve `docs/site-plan.md` and answer section 13 ("What Shiyan needs to give").
+- Version 2 plan is **approved as the direction**, not built yet. Still need from Shiyan: hero line (A/B/C or his own), numbers (design since 2019, freelance since 2020?), client names/logos permission, real quotes. Full list: `docs/site-plan.md` section 13.
 - Shiyan works from two Claude accounts and several devices. Work from one account at a time: pull first, push when done, update this file.
 
 ## How Shiyan likes to work
@@ -41,4 +44,4 @@ This file is for whichever Claude account or device picks up the portfolio next.
 
 ## Next step
 
-Get Shiyan's approval on the plan (or his changes), then start build session 1 from `docs/site-plan.md` section 14.
+Build session 1 (foundation) from `docs/site-plan.md` section 14: brand tokens, layout shell, nav, footer, remove Lenis and the pinned hero, new one-screen hero. Show Shiyan the hero plan in chat before building it.

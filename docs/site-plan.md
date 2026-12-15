@@ -1,6 +1,6 @@
 # Shiyan SKR portfolio: version 2 plan
 
-Status: **plan, waiting for Shiyan's approval** (13 Dec 2026). Nothing in this file is built yet.
+Status: **approved as the direction on 15 Dec 2026.** Still open: hero line, numbers, client strip (see section 13). Not built yet.
 Version 1 (eye-dive hero, live at shiyan-skr.pages.dev) is replaced by this plan.
 
 ## 1. The goal in one line
