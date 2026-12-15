@@ -1,17 +1,24 @@
 ---
 import '@fontsource-variable/inter';
+import '@fontsource-variable/montserrat';
 import '../styles/global.css';
 import { getContent } from '../lib/sanity.js';
 
 interface Props { title?: string; description?: string; image?: string; }
 const { settings } = await getContent();
 const {
-  title = 'Shiyan SKR, Visual Designer',
-  description = 'Shiyan SKR is a visual designer from Batticaloa, Sri Lanka, working on brand identities, social content, print and websites.',
+  title = 'Shiyan SKR, Brand & Visual Designer',
+  description = 'Shiyan SKR is a brand and visual designer from Batticaloa, Sri Lanka, working with clients anywhere on brand identities, social media, print and websites.',
   image,
 } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const year = new Date().getFullYear();
+const links = [
+  { href: '/#work', label: 'Work' },
+  { href: '/#services', label: 'Services' },
+  { href: '/#about', label: 'About' },
+];
+const digits = (settings.phoneForWhatsApp || '').replace(/\D/g, '');
 ---
 <!doctype html>
 <html lang="en">
@@ -28,52 +35,83 @@ const year = new Date().getFullYear();
   <meta property="og:url" content={canonical} />
   {image && <meta property="og:image" content={image} />}
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="theme-color" content="#111111" />
+  <meta name="theme-color" content="#0a0a0a" />
+  <script is:inline>document.documentElement.classList.add('js')</script>
 </head>
 <body>
   <a class="skip sr-only" href="#main">Skip to content</a>
   <header class="nav" data-nav>
-    <a class="logo" href="/" aria-label="Shiyan SKR, home">SHIYAN <b>SKR</b></a>
-    <nav aria-label="Main">
-      <ul>
-        <li><a href="/#work">Work</a></li>
-        <li class="hide-sm"><a href="/#experiments">Experiments</a></li>
-        <li><a href="/#about">About</a></li>
-        <li><a href="/#contact">Contact</a></li>
-      </ul>
-    </nav>
+    <div class="nav-in">
+      <a class="logo" href="/" aria-label="Shiyan SKR, home">SHIYAN SKR<span class="dot">.</span></a>
+      <nav aria-label="Main" class="links">
+        {links.map((l) => <a href={l.href}>{l.label}</a>)}
+      </nav>
+      <a class="btn main sm" href="/#contact">Start a project</a>
+      <button class="menu-btn" type="button" data-menu-btn aria-expanded="false" aria-controls="menu">Menu</button>
+    </div>
   </header>
+  <div class="menu" id="menu" hidden>
+    <nav aria-label="Main, phone">
+      {links.map((l) => <a href={l.href}>{l.label}</a>)}
+      <a href="/#contact">Start a project</a>
+    </nav>
+    <p class="muted">{settings.email}</p>
+  </div>
 
   <main id="main"><slot /></main>
 
   <footer class="foot">
-    <span>&copy; {year} Shiyan Sriskantharasa. Client work shown with permission. Tool logos belong to their owners; HTML5 logo by <a href="https://www.w3.org/html/logo/">W3C</a>, CC BY 3.0.</span>
-    <nav aria-label="Social">
-      {settings.linkedinUrl && <a href={settings.linkedinUrl}>LinkedIn</a>}
-      {settings.instagramUrl && <a href={settings.instagramUrl}>Instagram</a>}
-      {settings.email && <a href={`mailto:${settings.email}`}>Email</a>}
-    </nav>
+    <div class="wrap foot-in">
+      <div class="f-top">
+        <a class="logo" href="/">SHIYAN SKR<span class="dot">.</span></a>
+        <nav aria-label="Footer" class="f-links">
+          {links.map((l) => <a href={l.href}>{l.label}</a>)}
+          <a href="/#contact">Contact</a>
+        </nav>
+        <nav aria-label="Social" class="f-links">
+          {settings.instagramUrl && <a href={settings.instagramUrl}>Instagram</a>}
+          {settings.linkedinUrl && <a href={settings.linkedinUrl}>LinkedIn</a>}
+          {digits && <a href={`https://wa.me/${digits}`}>WhatsApp</a>}
+          {settings.email && <a href={`mailto:${settings.email}`}>Email</a>}
+        </nav>
+      </div>
+      <p class="f-small">&copy; {year} Shiyan Sriskantharasa. Client work shown with permission. Tool logos belong to their owners; HTML5 logo by <a href="https://www.w3.org/html/logo/">W3C</a>, CC BY 3.0.</p>
+    </div>
   </footer>
 
-  <div class="cursor" aria-hidden="true"><span></span></div>
-
   <style>
-    .skip:focus { position: fixed; z-index: 100; left: 16px; top: 16px; width: auto; height: auto; clip: auto; background: var(--white); padding: 10px 14px; }
-    .nav { position: fixed; inset: 0 0 auto 0; z-index: 50; display: flex; align-items: center; gap: 20px; padding: 16px var(--gutter); color: #fff; mix-blend-mode: difference; pointer-events: none; }
-    .nav a { pointer-events: auto; }
-    .logo { font-weight: 900; font-size: 17px; letter-spacing: -.04em; text-decoration: none; display: flex; gap: 6px; align-items: center; }
-    .logo b { background: #fff; color: #000; padding: 2px 6px; }
-    .nav ul { display: flex; gap: clamp(14px, 2.2vw, 28px); list-style: none; margin: 0 0 0 auto; padding: 0; }
-    .nav ul a { text-decoration: none; font-weight: 800; font-size: 15px; letter-spacing: -.03em; }
-    .nav ul a:hover { text-decoration: underline; text-underline-offset: 4px; }
-    @media (max-width: 560px) { .hide-sm { display: none; } }
-    .foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; padding: 22px var(--gutter); font-size: 14px; background: var(--black); color: var(--g400); }
-    .foot nav { display: flex; gap: 18px; }
-    .foot a { text-decoration: none; }
-    .foot a:hover { color: var(--white); }
-    .cursor { position: fixed; left: 0; top: 0; z-index: 90; width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%; background: var(--red); pointer-events: none; display: none; align-items: center; justify-content: center; color: #fff; font-size: 13px; font-weight: 700; transition: width .3s var(--ease), height .3s var(--ease), margin .3s var(--ease); }
-    .cursor.lg { width: 76px; height: 76px; margin: -38px 0 0 -38px; }
-    @media (pointer: fine) { .cursor { display: flex; } }
+    .skip:focus { position: fixed; z-index: 100; left: 16px; top: 16px; width: auto; height: auto; clip: auto; background: var(--white); color: var(--black); padding: 10px 14px; border-radius: 8px; }
+    .nav { position: fixed; inset: 0 0 auto 0; z-index: 50; transition: background .25s, border-color .25s, backdrop-filter .25s; border-bottom: 1px solid transparent; }
+    .nav:global(.solid) { background: rgba(10, 10, 10, .78); backdrop-filter: blur(14px) saturate(140%); -webkit-backdrop-filter: blur(14px) saturate(140%); border-color: rgba(255, 255, 255, .08); }
+    .nav-in { max-width: calc(var(--max) + 2 * var(--gutter)); margin: 0 auto; height: var(--nav-h); padding: 0 var(--gutter); display: flex; align-items: center; gap: 28px; }
+    .logo { font-family: var(--font-head); font-weight: 800; font-size: 18px; letter-spacing: -.01em; text-decoration: none; white-space: nowrap; }
+    .logo .dot { font-size: 1.3em; line-height: 0; }
+    .links { display: flex; gap: 28px; margin-left: auto; }
+    .links a { text-decoration: none; font-size: 15px; font-weight: 500; color: var(--g400); transition: color .15s; }
+    .links a:hover { color: var(--white); }
+    .btn.sm { min-height: 42px; padding: 0 18px; font-size: 15px; }
+    .menu-btn { display: none; margin-left: auto; background: none; border: 1px solid rgba(255, 255, 255, .28); border-radius: 999px; height: 42px; padding: 0 18px; font-weight: 600; cursor: pointer; }
+    .menu { position: fixed; inset: var(--nav-h) 0 0 0; z-index: 49; background: var(--ink); padding: 32px var(--gutter); display: flex; flex-direction: column; justify-content: space-between; animation: menu .22s ease both; }
+    .menu[hidden] { display: none; }
+    .menu nav { display: flex; flex-direction: column; gap: 8px; }
+    .menu nav a { font-family: var(--font-head); font-weight: 800; font-size: 40px; letter-spacing: -.03em; text-decoration: none; padding: 6px 0; }
+    .menu nav a:last-child { color: var(--white); margin-top: 16px; font-size: 22px; background: var(--burgundy); border-radius: 999px; padding: 14px 24px; align-self: flex-start; }
+    @keyframes menu { from { opacity: 0; } }
+    :global(html.menu-open) { overflow: hidden; }
+    @media (max-width: 820px) {
+      .links, .nav-in > .btn { display: none; }
+      .menu-btn { display: inline-flex; align-items: center; }
+      .nav { background: rgba(10, 10, 10, .78); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+    }
+
+    .foot { border-top: 1px solid var(--line); padding: 48px var(--gutter) 32px; }
+    .f-top { display: flex; flex-wrap: wrap; gap: 24px 56px; align-items: baseline; }
+    .f-top .logo { margin-right: auto; }
+    .f-links { display: flex; flex-wrap: wrap; gap: 8px 24px; }
+    .f-links a { text-decoration: none; color: var(--g400); font-size: 15px; transition: color .15s; }
+    .f-links a:hover { color: var(--white); }
+    .f-small { margin-top: 40px; font-size: 13px; color: #7a7a7a; }
+    .f-small a { color: inherit; }
   </style>
 
   <script>

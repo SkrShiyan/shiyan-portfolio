@@ -106,7 +106,8 @@ export function img(url, w, opts = {}) {
 
 export function srcset(url, widths = [480, 800, 1200, 1800, 2400], opts = {}) {
   if (!url) return '';
-  return widths.map((w) => `${img(url, w, opts)} ${w}w`).join(', ');
+  // opts.aspect (width / height) crops every size to the same shape
+  return widths.map((w) => `${img(url, w, opts.aspect ? { ...opts, h: Math.round(w / opts.aspect), crop: true } : opts)} ${w}w`).join(', ');
 }
 
 // "Grace Zone — Food Court Branding" -> name "Grace Zone", tag "Food Court Branding"
@@ -114,3 +115,14 @@ export function splitTitle(title = '') {
   const [name, ...rest] = title.split(/\s+[—–-]\s+/);
   return { name: name.trim(), tag: rest.join(' — ').trim() };
 }
+
+// Public filter tags for a project (Branding, Web, Concept). Packaging is not a public service line.
+export function tagsOf(p) {
+  if (p.category === 'concepts') return ['Concept'];
+  const tags = ['Branding'];
+  if (/web/i.test(p.type || '')) tags.push('Web');
+  return tags;
+}
+
+// Unique view-transition name for a project's cover (card -> case study).
+export const vtName = (slug = '') => `cover-${slug.toLowerCase().replace(/[^a-z0-9-]/g, '-')}`;

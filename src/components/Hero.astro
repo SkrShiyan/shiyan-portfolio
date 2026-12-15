@@ -1,253 +1,109 @@
 ---
-// Hero: a dark type tunnel with floating tool tiles (dolly zoom on scroll),
-// then a dive into the eye. Settings live in src/data/hero.js.
+// Hero (version 2): one screen, never pinned. Text left, portrait right on a burgundy glow,
+// official tool logos floating gently around it (CSS only). Settings: src/data/hero.js.
 import { hero } from '../data/hero.js';
-const wOf = (h) => Math.round(h * (hero.ratio || 0.75));
-const srcsetPic = [hero.photoTiny && `${hero.photoTiny} ${wOf(900)}w`, hero.photoSmall && `${hero.photoSmall} ${wOf(1400)}w`, `${hero.photo} ${wOf(2400)}w`].filter(Boolean).join(', ');
-const sizesPic = '(max-width:760px) 58svh, 74svh';
-const fibres = Array.from({ length: 72 }, (_, i) => {
-  const a = (i / 72) * Math.PI * 2, r1 = 23 + (i % 3), r2 = 46 - (i % 4) * 2;
-  return { x1: (Math.cos(a) * r1).toFixed(2), y1: (Math.sin(a) * r1).toFixed(2), x2: (Math.cos(a) * r2).toFixed(2), y2: (Math.sin(a) * r2).toFixed(2) };
-});
-// Tool tiles: official logos (see src/assets/tools/SOURCES.md). x in vw, y in vh, z depth in px.
 import photoshop from '../assets/tools/photoshop.svg';
 import illustrator from '../assets/tools/illustrator.svg';
 import canva from '../assets/tools/canva.svg';
 import vscode from '../assets/tools/vscode.svg';
-import n8n from '../assets/tools/n8n.svg';
 import html from '../assets/tools/html.svg';
+
+const wOf = (h: number) => Math.round(h * (hero.ratio || 0.75));
+const srcsetPic = [`${hero.photoTiny} ${wOf(900)}w`, `${hero.photoSmall} ${wOf(1400)}w`, `${hero.photo} ${wOf(2400)}w`].join(', ');
+const sizesPic = '(max-width:820px) 80vw, 46vw';
+// x / y: position in % of the portrait box. fit: logo sizing inside the tile.
 const tiles = [
-  { name: 'Photoshop', src: photoshop.src, x: -29, y: -19, z: 120, fit: 'full' },
-  { name: 'Illustrator', src: illustrator.src, x: 27, y: -23, z: 70, fit: 'full' },
-  { name: 'Canva', src: canva.src, x: -34, y: 9, z: 40, fit: 'wide' },
-  { name: 'VS Code', src: vscode.src, x: 33, y: 5, z: 140 },
-  { name: 'n8n', src: n8n.src, x: -18, y: -35, z: -40, fit: 'wide', far: true },
-  { name: 'HTML5', src: html.src, x: 18, y: -36, z: -20, far: true },
+  { name: 'Photoshop', src: photoshop.src, x: 6, y: 30, fit: 'full', d: 0 },
+  { name: 'Illustrator', src: illustrator.src, x: 88, y: 22, fit: 'full', d: -1.6 },
+  { name: 'Canva', src: canva.src, x: 0, y: 62, fit: 'wide', d: -3.1 },
+  { name: 'VS Code', src: vscode.src, x: 94, y: 56, d: -2.2 },
+  { name: 'HTML5', src: html.src, x: 78, y: 4, d: -4 },
 ];
 ---
-<section class="pin" id="top" aria-label="Introduction" data-hero>
-  <div class="stage">
-    <div class="scene" data-scene>
-      <div class="room" data-room>
-        <div class="ceil"></div>
-        <div class="floor"></div>
-        <div class="wall l" aria-hidden="true">{hero.walls[0]}</div>
-        <div class="wall r" aria-hidden="true">{hero.walls[1]}</div>
+<section class="hero" id="top" aria-labelledby="hero-name">
+  <div class="glow" aria-hidden="true"></div>
+  <div class="hero-in">
+    <div class="say">
+      <p class="role"><span class="pip" aria-hidden="true"></span><b>{hero.name}</b> · {hero.role}</p>
+      <h1 id="hero-name" class="line"><span class="sr-only">{hero.name}, {hero.role}. </span>{hero.line}</h1>
+      <p class="intro">I design brand identities, social media, print and websites, and I build the websites too.</p>
+      <div class="acts">
+        <a class="btn main" href="#work">See the work <span class="arr" aria-hidden="true">&rarr;</span></a>
+        <a class="btn" href="#contact">Start a project</a>
       </div>
-      <div class="tiles" aria-label="Tools I use">
-        {tiles.map((t, i) => (
-          <div class={`tile${t.far ? ' far' : ''}`} data-tile data-x={t.x} data-y={t.y} style={`transform:translate3d(${t.x}vw,${t.y}vh,${t.z}px)`}>
-            <div class="fl" style={`animation-delay:${i * -0.9}s`}>
-              <div class="cube" data-cube>
-                {Array.from({ length: 9 }, (_, k) => <span class="side" style={`transform:translateZ(${-(k + 1) * 2}px)`} aria-hidden="true"></span>)}
-                <span class="face"><img class={`logo ${t.fit || ''}`} src={t.src} alt={t.name} width="64" height="64" draggable="false" /></span>
-              </div>
-            </div>
-          </div>
+      <p class="loc">{hero.location}</p>
+    </div>
+
+    <div class="me">
+      <img class="pic" src={hero.photoSmall} srcset={srcsetPic} sizes={sizesPic} alt={hero.photoAlt} width={wOf(2400)} height="2400" fetchpriority="high" decoding="async" />
+      <ul class="tiles" aria-label="Tools I use">
+        {tiles.map((t) => (
+          <li class="tile" style={`left:${t.x}%;top:${t.y}%;animation-delay:${t.d}s`}>
+            <img class={`logo ${t.fit || ''}`} src={t.src} alt={t.name} width="48" height="48" draggable="false" />
+          </li>
         ))}
-      </div>
+      </ul>
     </div>
-    <div class="glow" data-glow></div>
-
-    <div class="me" data-me data-iris-size={hero.eye.iris || 3.2} style={`--ar:${hero.ratio || 0.75};--ex:${hero.eye.x}%;--ey:${hero.eye.y}%;--iris:${hero.eye.iris || 3.2}%`}>
-      <link rel="preload" as="image" imagesrcset={srcsetPic} imagesizes={sizesPic} fetchpriority="high" />
-      <img class="pic" src={hero.photoSmall || hero.photo} srcset={srcsetPic} sizes={sizesPic} alt={hero.photoAlt} data-pic data-big={hero.photo} fetchpriority="high" decoding="async" width={Math.round(2400 * (hero.ratio || 0.75))} height="2400" />
-      <div class="iris" data-iris aria-hidden="true">
-        <svg viewBox="-50 -50 100 100">
-          <circle r="50" fill="#3a2116" />
-          <g data-fibres stroke="#8a5a3c" stroke-width=".8" opacity=".9">
-            {fibres.map((f) => <line {...f} />)}
-          </g>
-          <circle r="50" fill="none" stroke="#1a0f0a" stroke-width="5" />
-          <circle r="34" fill="none" stroke="#e1251b" stroke-width="1.2" opacity=".7" />
-          <circle r="22" fill="#111" />
-          <circle cx="-9" cy="-11" r="6" fill="#fff" opacity=".85" />
-        </svg>
-      </div>
-    </div>
-
-    <div class="ink" data-ink></div>
-
-    <div class="say" data-say>
-      <h1>{hero.name}</h1>
-      <span class="role">{hero.role}</span>
-      <p>{hero.line}</p>
-    </div>
-    <div class="hint" data-hint aria-hidden="true"><i></i>Scroll</div>
-    <div class="deep" data-deep><p class="h2">{hero.deeper}</p></div>
   </div>
+  <a class="cue" href="#work" aria-label="Scroll to the work"><span></span></a>
 </section>
 
 <style>
-  .pin { position: relative; height: 480vh; background: var(--white); }
-  .pin.static { height: auto; }
-  .stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; background: radial-gradient(60% 58% at 50% 50%, #4a0d0a 0%, #1c0807 42%, #0b0b0b 78%); color: var(--white); }
-  .pin.static .stage { position: relative; }
-  .scene { position: absolute; inset: 0; perspective: var(--persp, 1400px); perspective-origin: 50% 46%; transform-style: preserve-3d; }
-  .room { position: absolute; inset: 0; transform-style: preserve-3d; transform: translateZ(var(--wz, -400px)); }
-  .wall { position: absolute; top: 0; height: 100%; width: 150vh; display: flex; align-items: center; font-weight: 900; font-size: 62vh; line-height: .8; letter-spacing: -.08em; white-space: nowrap; color: transparent; -webkit-background-clip: text; background-clip: text; }
-  .wall.l { left: 0; transform-origin: left center; transform: rotateY(72deg) scaleX(.78); padding-left: 2vh; background-image: linear-gradient(90deg, #5a5a5a, #2a2a2a 55%, #161616); }
-  .wall.r { right: 0; transform-origin: right center; transform: rotateY(-72deg) scaleX(.78); justify-content: flex-end; padding-right: 2vh; background-image: linear-gradient(270deg, #e1251b, #6e100c 55%, #2a0705); }
-  .floor { position: absolute; left: -50%; right: -50%; bottom: 0; height: 150vh; transform-origin: bottom center; transform: rotateX(84deg); background-image: linear-gradient(#2c2c2c 2px, transparent 2px), linear-gradient(90deg, #2c2c2c 2px, transparent 2px); background-size: 90px 90px; -webkit-mask-image: linear-gradient(to top, #000 30%, transparent); mask-image: linear-gradient(to top, #000 30%, transparent); }
-  .ceil { position: absolute; left: -50%; right: -50%; top: 0; height: 150vh; transform-origin: top center; transform: rotateX(-84deg); background-image: linear-gradient(90deg, #262626 2px, transparent 2px); background-size: 140px 100%; opacity: .7; -webkit-mask-image: linear-gradient(to bottom, #000 20%, transparent); mask-image: linear-gradient(to bottom, #000 20%, transparent); }
+  .hero { position: relative; overflow: hidden; min-height: 100svh; display: flex; align-items: stretch; padding: var(--nav-h) var(--gutter) 0; isolation: isolate; }
+  .glow { position: absolute; inset: 0; z-index: -1; pointer-events: none;
+    background:
+      radial-gradient(40% 55% at 72% 62%, rgba(109, 0, 26, .75) 0%, rgba(109, 0, 26, .25) 45%, transparent 75%),
+      radial-gradient(70% 50% at 50% 115%, rgba(109, 0, 26, .35), transparent 70%);
+  }
+  /* soft film grain for depth */
+  .hero::after { content: ''; position: absolute; inset: 0; z-index: 2; pointer-events: none; opacity: .07; mix-blend-mode: overlay;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+  .hero-in { width: 100%; max-width: var(--max); margin: 0 auto; display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); align-items: end; gap: 24px; }
+  .say { align-self: center; padding: 48px 0 72px; position: relative; z-index: 3; }
+  .role { display: inline-flex; align-items: center; gap: 10px; font-size: 15px; font-weight: 500; color: var(--g400); margin-bottom: 24px; }
+  .role b { color: var(--white); font-weight: 600; }
+  .pip { width: 8px; height: 8px; border-radius: 50%; background: var(--burgundy); box-shadow: 0 0 0 4px rgba(109, 0, 26, .35); }
+  .line { font-size: clamp(44px, 6.4vw, 92px); line-height: 1; letter-spacing: -.035em; max-width: 11em; }
+  .intro { margin-top: 24px; font-size: clamp(17px, 1.4vw, 19px); color: var(--g400); max-width: 30em; }
+  .acts { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 36px; }
+  .loc { margin-top: 28px; font-size: 14px; color: #8a8a8a; }
 
-  .tiles { position: absolute; inset: 0; transform-style: preserve-3d; }
-  .tile { --s: clamp(64px, 10vh, 108px); position: absolute; left: 50%; top: 50%; width: var(--s); height: var(--s); margin: calc(var(--s) / -2) 0 0 calc(var(--s) / -2); transform-style: preserve-3d; }
-  .fl { width: 100%; height: 100%; transform-style: preserve-3d; animation: bob 6s ease-in-out infinite; }
-  @keyframes bob { 0%, 100% { transform: translateY(0) rotateX(8deg) rotateY(-14deg); } 50% { transform: translateY(-12px) rotateX(-6deg) rotateY(14deg); } }
-  .cube { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform .6s var(--ease); }
-  .side, .face { position: absolute; inset: 0; border-radius: 24%; }
-  .side { background: linear-gradient(145deg, #2a2a2a, #0c0c0c); }
-  .side:last-of-type { box-shadow: 0 22px 36px rgba(0, 0, 0, .55); }
-  .face { display: grid; place-items: center; background: linear-gradient(145deg, #3a3a3a 0%, #1a1a1a 55%, #121212 100%); box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, .28), inset 0 -2px 0 rgba(0, 0, 0, .4); transform: translateZ(0); overflow: hidden; }
-  .face::after { content: ''; position: absolute; inset: 0; background: linear-gradient(160deg, rgba(255, 255, 255, .18), rgba(255, 255, 255, 0) 45%); pointer-events: none; }
-  .logo { width: 58%; height: 58%; object-fit: contain; filter: drop-shadow(0 4px 6px rgba(0, 0, 0, .45)); user-select: none; }
-  .logo.full { width: 66%; height: 66%; }
-  .logo.wide { width: 74%; height: 50%; }
+  .me { position: relative; align-self: end; height: min(calc(100svh - var(--nav-h) - 16px), 860px); aspect-ratio: .8655; justify-self: center; max-width: 100%; }
+  .pic { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: bottom center;
+    filter: drop-shadow(0 0 40px rgba(109, 0, 26, .45));
+    -webkit-mask-image: linear-gradient(to bottom, #000 78%, transparent 100%); mask-image: linear-gradient(to bottom, #000 78%, transparent 100%); }
+  .tiles { list-style: none; margin: 0; padding: 0; position: absolute; inset: 0; }
+  .tile { --s: clamp(56px, 5.4vw, 76px); position: absolute; width: var(--s); height: var(--s); margin: calc(var(--s) / -2) 0 0 calc(var(--s) / -2); display: grid; place-items: center; border-radius: 22%;
+    background: linear-gradient(150deg, rgba(48, 48, 48, .9), rgba(16, 16, 16, .92)); border: 1px solid rgba(255, 255, 255, .1);
+    box-shadow: 0 18px 40px rgba(0, 0, 0, .55), inset 0 1px 0 rgba(255, 255, 255, .15); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    animation: float 7s ease-in-out infinite; }
+  .logo { width: 56%; height: 56%; object-fit: contain; user-select: none; }
+  .logo.full { width: 62%; height: 62%; }
+  .logo.wide { width: 72%; height: 48%; }
+  @keyframes float { 0%, 100% { transform: translateY(0) rotate(-3deg); } 50% { transform: translateY(-10px) rotate(3deg); } }
 
-  .glow { position: absolute; left: 50%; bottom: 8vh; width: min(70vh, 90vw); aspect-ratio: 1; transform: translateX(-50%); border-radius: 50%; background: radial-gradient(circle, rgba(225, 37, 27, .55), rgba(225, 37, 27, 0) 65%); z-index: 1; pointer-events: none; }
-  .me { position: absolute; left: 50%; bottom: 0; height: min(84svh, 880px); aspect-ratio: var(--ar); margin-left: calc(min(84svh, 880px) * var(--ar) / -2); z-index: 3; transform-origin: var(--ex) var(--ey); }
-  .pic { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: bottom; filter: drop-shadow(0 30px 40px rgba(0, 0, 0, .5)); }
-  .iris { position: absolute; left: var(--ex); top: var(--ey); width: var(--iris); aspect-ratio: 1; transform: translate(-50%, -50%); opacity: 0; pointer-events: none; }
-  .iris svg { width: 100%; height: 100%; display: block; overflow: visible; }
-  .ink { position: absolute; inset: 0; background: var(--black); opacity: 0; z-index: 4; pointer-events: none; clip-path: circle(150% at 50% 50%); }
+  .cue { position: absolute; left: 50%; bottom: 22px; z-index: 3; width: 24px; height: 38px; margin-left: -12px; border: 1.5px solid rgba(255, 255, 255, .35); border-radius: 12px; }
+  .cue span { position: absolute; left: 50%; top: 7px; width: 3px; height: 7px; margin-left: -1.5px; border-radius: 2px; background: var(--white); animation: cue 1.8s ease-in-out infinite; }
+  @keyframes cue { 0% { opacity: 0; transform: translateY(0); } 30% { opacity: 1; } 80%, 100% { opacity: 0; transform: translateY(10px); } }
 
-  .say { position: absolute; z-index: 5; left: var(--gutter); bottom: clamp(18px, 4vh, 40px); max-width: min(22em, 32vw); }
-  .say h1 { font-size: clamp(34px, 4.2vw, 64px); font-weight: 900; letter-spacing: -.055em; line-height: .9; text-shadow: 0 6px 30px rgba(0, 0, 0, .5); }
-  .say .role { display: block; margin: 10px 0 8px; font-weight: 800; font-size: 13px; color: var(--red); }
-  .say p { font-size: 15px; color: #b5b5b5; }
-  .hint { position: absolute; z-index: 5; right: var(--gutter); bottom: clamp(18px, 4vh, 40px); font-size: 14px; font-weight: 600; color: #b5b5b5; display: flex; align-items: center; gap: 8px; }
-  .hint i { width: 18px; height: 28px; border: 2px solid currentColor; border-radius: 10px; position: relative; }
-  .hint i::after { content: ''; position: absolute; left: 50%; top: 5px; width: 3px; height: 6px; margin-left: -1.5px; border-radius: 2px; background: currentColor; animation: wheel 1.6s infinite; }
-  @keyframes wheel { 60% { transform: translateY(8px); opacity: 0; } }
-  .deep { position: absolute; inset: 0; z-index: 6; display: grid; place-items: center; text-align: center; color: var(--white); opacity: 0; pointer-events: none; padding: 0 16px; }
-  .pin.static .deep, .pin.static .ink, .pin.static .iris { display: none; }
+  /* load motion, under 1 second, nothing waits for scrolling */
+  .say > * { animation: rise .7s var(--ease) both; }
+  .say > :nth-child(2) { animation-delay: .06s; }
+  .say > :nth-child(3) { animation-delay: .14s; }
+  .say > :nth-child(4) { animation-delay: .2s; }
+  .say > :nth-child(5) { animation-delay: .26s; }
+  .me { animation: up .9s var(--ease) .1s both; }
+  .glow { animation: fade 1s ease both; }
+  @keyframes rise { from { opacity: 0; transform: translateY(18px); } }
+  @keyframes up { from { opacity: 0; transform: translateY(30px); } }
+  @keyframes fade { from { opacity: 0; } }
 
-  @media (max-width: 760px) {
-    .wall { font-size: 46vh; }
-    .tile { --s: 58px; }
-    .fl { font-size: 11px; }
-    .tile.far { display: none; }
-    .say { max-width: 70vw; bottom: 22px; }
-    .say p { display: none; }
-    .me { height: 66svh; margin-left: calc(66svh * var(--ar) / -2); }
-    .hint { display: none; }
+  @media (max-width: 820px) {
+    .hero { min-height: 0; padding-top: calc(var(--nav-h) + 8px); }
+    .hero-in { grid-template-columns: 1fr; gap: 0; }
+    .say { padding: 40px 0 8px; }
+    .me { height: auto; width: min(100%, 440px); }
+    .tiles, .cue { display: none; }
+    .glow { background: radial-gradient(80% 45% at 50% 85%, rgba(109, 0, 26, .7), transparent 75%); }
   }
 </style>
-
-<script>
-  import { gsap, ScrollTrigger, reduced } from '../scripts/motion.js';
-  const pin = document.querySelector('[data-hero]');
-  if (pin) {
-    const q = (s) => pin.querySelector(s);
-    const qa = (s) => pin.querySelectorAll(s);
-    const scene = q('[data-scene]');
-    if (reduced()) {
-      pin.classList.add('static');
-      scene.style.setProperty('--persp', '900px');
-      q('[data-room]').style.setProperty('--wz', '0px');
-    } else {
-      gsap.registerPlugin(ScrollTrigger);
-      const pic = q('[data-pic]');
-      // Intro waits for the portrait (max 2.5s) so it never plays on an empty frame.
-      const intro = gsap.timeline({ defaults: { ease: 'expo.out' }, paused: true });
-      intro.from(q('[data-room]'), { opacity: 0, duration: 1.4 })
-        .from(q('.wall.l'), { x: '-30vw', duration: 1.6 }, 0)
-        .from(q('.wall.r'), { x: '30vw', duration: 1.6 }, 0)
-        .from(q('[data-glow]'), { scale: 0.4, opacity: 0, duration: 1.4 }, 0.1)
-        .from(q('[data-me]'), { yPercent: 20, opacity: 0, duration: 1.3 }, 0.3)
-        .from(qa('[data-cube]'), { scale: 0, opacity: 0, rotateY: -180, stagger: 0.08, duration: 1, ease: 'back.out(1.6)', clearProps: 'transform,opacity' }, 0.6)
-        .from(qa('[data-say] > *, [data-hint]'), { y: 20, opacity: 0, stagger: 0.1, duration: 0.8 }, 0.8);
-      const ready = pic.complete ? Promise.resolve() : new Promise((r) => { pic.addEventListener('load', r, { once: true }); pic.addEventListener('error', r, { once: true }); });
-      Promise.race([ready.then(() => pic.decode?.().catch(() => {})), new Promise((r) => setTimeout(r, 2500))]).then(() => intro.play());
-      // Then fetch the sharp version for the eye zoom, in the background.
-      ready.then(() => {
-        const big = new Image();
-        big.src = pic.dataset.big;
-        big.decode().then(() => { pic.srcset = ''; pic.src = big.src; }).catch(() => {});
-      });
-
-      const k = 3.26 / (+q('[data-me]').dataset.irisSize || 3.26); // smaller iris in the photo needs a deeper zoom
-      const tl = gsap.timeline({ scrollTrigger: { trigger: pin, start: 'top top', end: 'bottom bottom', scrub: 1 } });
-      // Act 1: dolly zoom. The tunnel warps and the tiles fly past; the portrait holds its size.
-      tl.fromTo(scene, { '--persp': '1400px' }, { '--persp': '260px', ease: 'none', duration: 3 }, 0)
-        .fromTo(q('[data-room]'), { '--wz': '-400px' }, { '--wz': '40px', ease: 'none', duration: 3 }, 0)
-        .to(q('[data-glow]'), { scale: 1.3, ease: 'none', duration: 3 }, 0)
-        .to(qa('[data-say], [data-hint]'), { opacity: 0, y: -20, duration: 1 }, 0.5);
-      qa('[data-tile]').forEach((t) => {
-        const x = +t.dataset.x, y = +t.dataset.y;
-        tl.to(t, { x: `${x * 2.2}vw`, y: `${y * 2.2}vh`, z: 600, rotation: x > 0 ? 25 : -25, opacity: 0, ease: 'power2.in', duration: 2.6 }, 0);
-      });
-      // Act 2: push into the eye, then through the iris.
-      tl.to(q('[data-me]'), { scale: 9 * k, ease: 'power2.in', duration: 2.2 }, 3)
-        .to(qa('[data-room], [data-glow]'), { opacity: 0, duration: 1.2 }, 3.3)
-        .to(q('[data-iris]'), { opacity: 1, duration: 0.5 }, 4.2)
-        .to(q('[data-me]'), { scale: 60 * k, ease: 'power2.in', duration: 1.7 }, 5.2)
-        // fade the photo out while it is still at a sane scale; the drawn iris carries on alone
-        .to(q('[data-pic]'), { opacity: 0, duration: 0.5 }, 4.75)
-        .set(q('[data-pic]'), { visibility: 'hidden' }, 5.3)
-        .to(q('[data-ink]'), { opacity: 1, duration: 0.6 }, 6.3)
-        .set(q('[data-me]'), { autoAlpha: 0 }, 6.95)
-        // Act 3: inside.
-        .to(q('[data-deep]'), { opacity: 1, duration: 0.8 }, 7.4)
-        .from(q('[data-deep] p'), { scale: 1.3, duration: 1, ease: 'power2.out' }, 7.4)
-        // Act 4: the pupil closes onto a white page, and the work begins.
-        .to(q('[data-deep]'), { opacity: 0, duration: 0.6 }, 8.8)
-        .to(q('[data-ink]'), { clipPath: 'circle(0% at 50% 50%)', ease: 'power2.inOut', duration: 1.2 }, 9.2)
-        .set(q('.stage'), { background: '#ffffff' }, 9.1)
-        .to({}, { duration: 0.4 });
-
-      // Once the visitor has scrolled a little into the tunnel, play the rest of the dive
-      // on its own and land on the next section. Scrolling back up returns to the start.
-      const AUTO_AT = 0.16;
-      let auto = false;
-      const glide = (to, dur) => {
-        const lenis = window.__lenis;
-        if (!lenis) return;
-        auto = true;
-        lenis.stop();
-        const o = { y: window.scrollY };
-        gsap.to(o, {
-          y: to, duration: dur, ease: 'sine.inOut',
-          onUpdate: () => lenis.scrollTo(o.y, { immediate: true, force: true }),
-          onComplete: () => { lenis.start(); setTimeout(() => { auto = false; }, 250); },
-        });
-      };
-      ScrollTrigger.create({
-        trigger: pin, start: 'top top', end: 'bottom bottom',
-        onUpdate: (self) => {
-          const lenis = window.__lenis;
-          if (auto || !lenis) return;
-          const p = self.progress;
-          if (self.direction === 1 && p > AUTO_AT && p < 0.9) {
-            glide(pin.offsetTop + pin.offsetHeight, 6.5);
-          } else if (self.direction === -1 && p < 0.97 && p > 0.02) {
-            glide(0, 3.2);
-          }
-        },
-      });
-
-      // Scrolling up from the top of the work section rewinds the whole dive.
-      const work = document.querySelector('#work');
-      if (work) {
-        ScrollTrigger.create({
-          trigger: work, start: 'top 30%',
-          onLeaveBack: () => {
-            const lenis = window.__lenis;
-            if (auto || !lenis) return;
-            glide(0, 3.6);
-          },
-        });
-      }
-
-      const cubes = [...qa('[data-cube]')];
-      if (window.matchMedia('(pointer: fine)').matches) {
-        window.addEventListener('pointermove', (e) => {
-          const x = e.clientX / innerWidth - 0.5, y = e.clientY / innerHeight - 0.5;
-          gsap.to(scene, { perspectiveOrigin: `${50 + x * 8}% ${46 + y * 6}%`, duration: 1, ease: 'power3' });
-          cubes.forEach((c) => { c.style.setProperty('--ry', `${x * 36}deg`); c.style.setProperty('--rx', `${-y * 28}deg`); });
-        });
-      }
-    }
-  }
-</script>
