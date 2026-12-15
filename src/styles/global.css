@@ -33,6 +33,16 @@
 /* Smooth page changes between pages (native, no JavaScript). */
 @view-transition { navigation: auto; }
 ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .55s; animation-timing-function: ease; }
+/* hero <-> work: the zoomed hero keeps pushing in while it dissolves into the work, and back */
+.dive-in *, .dive-out * { view-transition-name: none !important; }
+.dive-in::view-transition-old(root) { animation: vt-push .75s cubic-bezier(.3, 0, .2, 1) both; }
+.dive-in::view-transition-new(root) { animation: vt-land .75s cubic-bezier(.2, .6, .2, 1) both; }
+.dive-out::view-transition-old(root) { animation: vt-sink .6s cubic-bezier(.4, 0, .2, 1) both; }
+.dive-out::view-transition-new(root) { animation: vt-rise .6s cubic-bezier(.2, .6, .2, 1) both; }
+@keyframes vt-push { to { opacity: 0; transform: scale(1.35); } }
+@keyframes vt-land { from { opacity: 0; transform: scale(1.04); } }
+@keyframes vt-sink { to { opacity: 0; transform: scale(.96); } }
+@keyframes vt-rise { from { opacity: 0; } }
 ::view-transition-group(*) { animation-duration: .5s; animation-timing-function: var(--ease); }
 
 *, *::before, *::after { box-sizing: border-box; min-width: 0; }

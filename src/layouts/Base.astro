@@ -4,19 +4,20 @@ import '@fontsource-variable/montserrat';
 import '../styles/global.css';
 import { getContent } from '../lib/sanity.js';
 
-interface Props { title?: string; description?: string; image?: string; }
+interface Props { title?: string; description?: string; image?: string; bare?: boolean; }
 const { settings } = await getContent();
 const {
   title = 'Shiyan SKR, Brand & Visual Designer',
   description = 'Shiyan SKR is a brand and visual designer working on brand identities, social media, print and websites.',
   image,
+  bare = false,
 } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const year = new Date().getFullYear();
 const links = [
-  { href: '/#work', label: 'Work' },
-  { href: '/#services', label: 'Services' },
-  { href: '/#about', label: 'About' },
+  { href: '/work/', label: 'Work' },
+  { href: '/work/#services', label: 'Services' },
+  { href: '/work/#about', label: 'About' },
 ];
 const digits = (settings.phoneForWhatsApp || '').replace(/\D/g, '');
 ---
@@ -37,6 +38,19 @@ const digits = (settings.phoneForWhatsApp || '').replace(/\D/g, '');
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="theme-color" content="#0a0a0a" />
   <script is:inline>document.documentElement.classList.add('js')</script>
+  <script is:inline>
+    // hero -> work: zoom-dissolve in; work -> hero: dissolve back out
+    addEventListener('pagereveal', function (e) {
+      if (!e.viewTransition) return;
+      var from = ''; try { from = new URL(document.referrer).pathname; } catch (_) {}
+      var to = location.pathname, t = '';
+      if (from === '/' && /^\/work\/?$/.test(to)) t = 'dive-in';
+      else if (to === '/' && from.indexOf('/work') === 0) t = 'dive-out';
+      if (!t) return;
+      var r = document.documentElement; r.classList.add(t);
+      e.viewTransition.ready.catch(function () {}); e.viewTransition.finished.catch(function () {}).then(function () { r.classList.remove(t); });
+    });
+  </script>
 </head>
 <body>
   <a class="skip sr-only" href="#main">Skip to content</a>
@@ -46,27 +60,27 @@ const digits = (settings.phoneForWhatsApp || '').replace(/\D/g, '');
       <nav aria-label="Main" class="links">
         {links.map((l) => <a href={l.href}>{l.label}</a>)}
       </nav>
-      <a class="btn main sm" href="/#contact">Start a project</a>
+      <a class="btn main sm" href="/work/#contact">Start a project</a>
       <button class="menu-btn" type="button" data-menu-btn aria-expanded="false" aria-controls="menu">Menu</button>
     </div>
   </header>
   <div class="menu" id="menu" hidden>
     <nav aria-label="Main, phone">
       {links.map((l) => <a href={l.href}>{l.label}</a>)}
-      <a href="/#contact">Start a project</a>
+      <a href="/work/#contact">Start a project</a>
     </nav>
     <p class="muted">{settings.email}</p>
   </div>
 
   <main id="main"><slot /></main>
 
-  <footer class="foot">
+  {!bare && <footer class="foot">
     <div class="wrap foot-in">
       <div class="f-top">
         <a class="logo" href="/">SHIYAN SKR<span class="dot">.</span></a>
         <nav aria-label="Footer" class="f-links">
           {links.map((l) => <a href={l.href}>{l.label}</a>)}
-          <a href="/#contact">Contact</a>
+          <a href="/work/#contact">Contact</a>
         </nav>
         <nav aria-label="Social" class="f-links">
           {settings.instagramUrl && <a href={settings.instagramUrl}>Instagram</a>}
@@ -77,7 +91,7 @@ const digits = (settings.phoneForWhatsApp || '').replace(/\D/g, '');
       </div>
       <p class="f-small">&copy; {year} Shiyan Sriskantharasa. Client work shown with permission. Tool logos belong to their owners; HTML5 logo by <a href="https://www.w3.org/html/logo/">W3C</a>, CC BY 3.0.</p>
     </div>
-  </footer>
+  </footer>}
 
   <style>
     .skip:focus { position: fixed; z-index: 100; left: 16px; top: 16px; width: auto; height: auto; clip: auto; background: var(--white); color: var(--black); padding: 10px 14px; border-radius: 8px; }
