@@ -12,6 +12,9 @@ import hsWide from '../assets/cases/healsprout/logo-wide.svg?url';
 import hsVertical from '../assets/cases/healsprout/logo-vertical.svg?url';
 import hsChat from '../assets/cases/healsprout/client-chat.webp';
 
+// LittleFlies: the logo PNG from the website files (no SVG yet)
+import lfLogo from '../assets/cases/littleflies/logo.webp';
+import lfBee from '../assets/cases/littleflies/bee.webp';
 // Grace Zone family: the food court and two shops inside it
 import gzLogo from '../assets/cases/grace-zone/logo.svg?url';
 import gzMark from '../assets/cases/grace-zone/mark.svg?url';
@@ -70,6 +73,10 @@ export const cases = {
       by: 'Client, Heal Sprout',
       shot: hsChat, // names blurred in the screenshot
     },
+  },
+  'littleflies-rebranding': {
+    head: { logo: lfBee.src, bg: '#FFF9EE' }, // header square: the bee on cream
+    card: { logo: lfLogo.src, bg: '#FFF9EE' }, // project-card cover: the full logo on cream
   },
   // logos = the full logo + the mark on their own (chapter "The logo");
   // applications.tiles = local mockups, the first one is the large tile; family = the Grace Zone brands

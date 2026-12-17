@@ -2,6 +2,7 @@
 import Base from '../../layouts/Base.astro';
 import ProjectCard from '../../components/ProjectCard.astro';
 import ClientBar from '../../components/ClientBar.astro';
+import InstaConcepts from '../../components/InstaConcepts.astro';
 import { getContent, tagsOf } from '../../lib/sanity.js';
 import photoshop from '../../assets/tools/photoshop.svg';
 import illustrator from '../../assets/tools/illustrator.svg';
@@ -11,7 +12,9 @@ import n8n from '../../assets/tools/n8n.svg';
 import html from '../../assets/tools/html.svg';
 
 const { settings, work, experiments } = await getContent();
-const projects = [...work, ...experiments];
+// client work in the grid; concepts get their own Instagram-style section below it
+const projects = work;
+const allCount = work.length + experiments.length;
 // The first project is wide; the rest sit three to a row.
 const spanAt = (i: number) => (i === 0 ? 12 : 4);
 const filters = ['All', ...['Branding', 'Web', 'Concept'].filter((f) => projects.some((p) => tagsOf(p).includes(f)))];
@@ -57,7 +60,7 @@ const waText = digits ? '+' + digits.replace(/^(\d{2})(\d{2})(\d{3})(\d+)$/, '$1
         <dl class="stats">
           <div><dt data-count="2019" data-from="2009">2019</dt><dd>Design became my focus</dd></div>
           <div><dt data-count="2020" data-from="2010">2020</dt><dd>Started freelancing</dd></div>
-          <div><dt data-count={projects.length} data-from="0">{projects.length}</dt><dd>Projects on this site</dd></div>
+          <div><dt data-count={allCount} data-from="0">{allCount}</dt><dd>Projects on this site</dd></div>
         </dl>
         <ul class="tools" aria-label="Tools I use">
           {tools.map((t, i) => <li style={`--i:${i}`}><img src={t.src} alt={t.name} width="28" height="28" loading="lazy" /><span>{t.name}</span></li>)}
@@ -99,6 +102,8 @@ const waText = digits ? '+' + digits.replace(/^(\d{2})(\d{2})(\d{3})(\d+)$/, '$1
       </div>
     </div>
   </section>
+
+  <InstaConcepts concepts={experiments} instagramUrl={settings.instagramUrl} />
 
   <section class="band services" id="services" aria-labelledby="sv-h">
     <div class="wrap">
