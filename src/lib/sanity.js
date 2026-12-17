@@ -47,7 +47,8 @@ export async function getContent() {
     return cache;
   }
   const { projectId, dataset, apiVersion } = SANITY;
-  const url = `https://${projectId}.apicdn.sanity.io/v${apiVersion}/data/query/${dataset}?query=${encodeURIComponent(QUERY)}`;
+  // live API, not the CDN: builds are rare and must see the latest edits
+  const url = `https://${projectId}.api.sanity.io/v${apiVersion}/data/query/${dataset}?query=${encodeURIComponent(QUERY)}`;
   try {
     const res = await fetch(url);
     if (!res.ok) throw new Error(`Sanity responded ${res.status}`);
@@ -77,6 +78,7 @@ function normalise(data) {
 // Visual blocks right after another visual chapter join it (e.g. post templates + carousels = Social).
 // A visual block after a chapter that already has its own text + visuals opens a new chapter.
 const SHORT = [
+  [/story/i, 'Story'], [/sketch/i, 'Sketch'], [/client|said/i, 'Client'], [/the idea|concept/i, 'The idea'],
   [/overview/i, 'Overview'], [/social|post|carousel|instagram/i, 'Social'], [/print/i, 'Print'], [/cover/i, 'Covers'],
   [/web/i, 'Website'], [/guideline/i, 'Guidelines'], [/identity|logo/i, 'Identity'], [/packag/i, 'Packaging'],
   [/application/i, 'Applications'], [/deliverable/i, 'Deliverables'], [/direction/i, 'Direction'], [/colou?r/i, 'Colour'],

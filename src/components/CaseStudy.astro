@@ -6,11 +6,15 @@
 import ProjectCard from './ProjectCard.astro';
 import { img, srcset, splitTitle, chapters, tagsOf, vtName } from '../lib/sanity.js';
 import { richText, videoEmbed } from '../lib/text.js';
+import { cases } from '../data/cases.js';
 interface Props { p: any; others?: { q: any; n: number }[]; }
 const { p, others = [] } = Astro.props;
 const t = splitTitle(p.title);
 const tags = tagsOf(p);
 const chs = chapters(p);
+const x: any = (cases as any)[p.slug] || {};
+const tint = x.tint ? `--tint:${x.tint};--ink:${x.ink || '#111'}` : '';
+const textOn = (hex: string) => { const n = parseInt(hex.slice(1), 16); const l = (0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) / 255; return l > 0.6 ? '#111' : '#fff'; };
 const did = (p.role || '').split(/,\s*|\s+and\s+/).map((x: string) => x.trim()).filter(Boolean);
 const didText = did.map((x: string) => x.charAt(0).toUpperCase() + x.slice(1));
 const plain = (x: any) => (typeof x === 'string' ? x : Array.isArray(x) ? x.map((b: any) => (b.children || []).map((c: any) => c.text).join('')).join('\n\n') : '');
@@ -51,10 +55,12 @@ const shots = site(p.slug);
       </dl>
       {chs.length > 1 && <a class="hd-go" href={`#${chs[0].id}`}>Read the case study <span aria-hidden="true">&darr;</span></a>}
     </div>
-    {p.thumb && (
+    {(x.cover || p.thumb) && (
       <div class="hd-r">
-        <div class="cover" style={`view-transition-name:${vtName(p.slug)};--a:${p.thumbDim ? (p.thumbDim.width / p.thumbDim.height).toFixed(3) : 1.6}`}>
-          <img src={img(p.thumb, 1600)} srcset={srcset(p.thumb, [800, 1200, 1600, 2200])} sizes="(max-width:900px) 100vw, 60vw" alt={p.thumbAlt || `${t.name} cover`} width={p.thumbDim?.width || 1600} height={p.thumbDim?.height || 1000} fetchpriority="high" />
+        <div class="cover" style={`view-transition-name:${vtName(p.slug)};--a:${x.cover ? (x.cover.img.width / x.cover.img.height).toFixed(3) : p.thumbDim ? (p.thumbDim.width / p.thumbDim.height).toFixed(3) : 1.6}`}>
+          {x.cover
+            ? <img src={x.cover.img.src} alt={x.cover.alt} width={x.cover.img.width} height={x.cover.img.height} fetchpriority="high" />
+            : <img src={img(p.thumb, 1600)} srcset={srcset(p.thumb, [800, 1200, 1600, 2200])} sizes="(max-width:900px) 100vw, 60vw" alt={p.thumbAlt || `${t.name} cover`} width={p.thumbDim?.width || 1600} height={p.thumbDim?.height || 1000} fetchpriority="high" />}
         </div>
       </div>
     )}
@@ -96,6 +102,83 @@ const shots = site(p.slug);
             )}
           </div>
 
+
+          {c.id === 'story' && x.story && (
+            <div class="grp" data-reveal>
+              <div class="stage story" style={tint}>
+                <button type="button" class="pic sp" data-lb="x-story" data-i="0" data-full={x.story.photo.src} aria-label="Open the photo full view" style={`--a:${(x.story.photo.width / x.story.photo.height).toFixed(3)}`}>
+                  <img src={x.story.photo.src} alt={x.story.alt} width={x.story.photo.width} height={x.story.photo.height} loading="lazy" decoding="async" />
+                </button>
+                <div class="nm">
+                  <p class="nm-w">{x.story.name.map((n: any, i: number) => <>{i > 0 && <span class="plus" aria-hidden="true">+</span>}<span>{n.w}</span></>)}</p>
+                  <dl>{x.story.name.map((n: any) => <div><dt>{n.w}</dt><dd>{n.t}</dd></div>)}</dl>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {c.id === 'the-idea' && x.idea && (
+            <div class="grp" data-reveal>
+              <div class="stage anat" style={tint} data-anat>
+                <div class="anat-mark" set:html={x.idea.svg} />
+                <ol class="anat-list">
+                  {x.idea.parts.map((pt: any, i: number) => (
+                    <li><button type="button" data-part={pt.id} aria-pressed="false"><span class="an">{String(i + 1).padStart(2, '0')}</span><span class="at"><b>{pt.name}</b><span>{pt.t}</span></span></button></li>
+                  ))}
+                </ol>
+              </div>
+            </div>
+          )}
+
+          {c.id === 'sketch' && x.sketch && (
+            <div class="grp" data-reveal>
+              <div class="stage sk" style={tint}>
+                <figure class="sk-a">
+                  <button type="button" class="pic" data-lb="x-sketch" data-i="0" data-full={x.sketch.sketch.src} aria-label="Open the sketches full view">
+                    <img src={x.sketch.sketch.src} alt="Pencil sketches: early yin-yang circles, a fish, a leaf, and the chosen mark ticked" width={x.sketch.sketch.width} height={x.sketch.sketch.height} loading="lazy" decoding="async" />
+                  </button>
+                  <figcaption>Pencil exploration</figcaption>
+                </figure>
+                <span class="sk-arrow" aria-hidden="true">&rarr;</span>
+                <div class="sk-b">
+                  <figure class="sk-card"><img src={x.sketch.mark} alt="The final Heal Sprout mark" loading="lazy" /><figcaption>Final mark</figcaption></figure>
+                  <figure class="sk-card wide"><img src={x.sketch.wide} alt="The wide Heal Sprout logo with the tagline Where life finds balance" loading="lazy" /><figcaption>Wide logo</figcaption></figure>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {c.id === 'colour' && x.colour && (
+            <div class="grp" data-reveal>
+              <ul class="sw" aria-label="Brand colours">
+                {x.colour.map((k: any) => (
+                  <li><button type="button" data-hex={k.hex} style={`--c:${k.hex};--on:${textOn(k.hex)}`} aria-label={`${k.name} ${k.hex}, copy the code`}><b>{k.name}</b><span>{k.hex}</span><i aria-hidden="true">Copy</i></button></li>
+                ))}
+              </ul>
+            </div>
+          )}
+
+          {c.id === 'applications' && x.applications && (
+            <div class="grp" data-reveal>
+              <div class="stage lead">
+                <button type="button" class="pic" data-lb="x-lead" data-i="0" data-full={x.applications.lead.src} aria-label="Open the storefront full view" style={`--a:${(x.applications.lead.width / x.applications.lead.height).toFixed(3)}`}>
+                  <img src={x.applications.lead.src} alt={x.applications.alt} width={x.applications.lead.width} height={x.applications.lead.height} loading="lazy" decoding="async" />
+                </button>
+              </div>
+            </div>
+          )}
+
+          {c.id === 'client' && x.client && (
+            <div class="grp" data-reveal>
+              <div class="stage quotes" style={tint}>
+                {x.client.quotes.map((q: any, i: number) => (
+                  <blockquote class={`q q${i % 2}`}><p>{q.t}</p>{q.o && <span class="qo" lang="ta-Latn">“{q.o}”</span>}</blockquote>
+                ))}
+                {x.client.reply && <p class="q me">{x.client.reply}</p>}
+                <p class="qby">— {x.client.by}</p>
+              </div>
+            </div>
+          )}
 
           {c.label === 'Website' && link && shots.desk && (
             <a class="site" href={link} target="_blank" rel="noopener" aria-label="Open the live website" data-reveal>
@@ -367,6 +450,52 @@ const shots = site(p.slug);
   .phone img { height: 100%; object-fit: cover; object-position: top; }
   .notch { position: absolute; z-index: 1; top: 6px; left: 50%; width: 32%; height: 5.5%; max-height: 22px; translate: -50% 0; border-radius: 99px; background: #0d0d0d; }
   .site:hover .phone { translate: 0 -10px; }
+  /* case extras: story, the idea, sketch, colour, lead image, client */
+  .stage[style*='--tint'] { background: var(--tint); }
+  .story { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: clamp(20px, 4vw, 64px); align-items: center; }
+  .story .sp { height: min(var(--fit), 640px); width: auto; aspect-ratio: var(--a); }
+  .nm-w { font-family: var(--font-head); font-weight: 800; font-size: clamp(36px, 5vw, 72px); letter-spacing: -.035em; line-height: 1; color: var(--ink); display: flex; flex-wrap: wrap; gap: 0 .25em; }
+  .plus { color: var(--g400); font-weight: 500; }
+  .nm dl { margin: clamp(20px, 3vw, 36px) 0 0; display: grid; gap: 18px; }
+  .nm dl div { display: grid; grid-template-columns: 90px 1fr; gap: 16px; padding-top: 16px; border-top: 1px solid rgba(0, 0, 0, .1); }
+  .nm dt { font-weight: 700; color: var(--ink); }
+  .nm dd { margin: 0; color: var(--g600); line-height: 1.5; }
+  .anat { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: clamp(24px, 4vw, 64px); align-items: center; }
+  .anat-mark { display: grid; place-items: center; }
+  .anat-mark :global(svg) { width: 100%; height: auto; max-height: calc(var(--fit) - 40px); }
+  .anat-mark :global(g) { transition: opacity .45s var(--ease); }
+  .anat-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+  .anat-list button { width: 100%; display: flex; gap: 16px; align-items: flex-start; padding: 14px 16px; border: 0; border-radius: var(--bubble); background: transparent; text-align: left; font: inherit; color: inherit; cursor: pointer; transition: background .3s; }
+  .anat-list button:hover, .anat-list button[aria-pressed='true'] { background: rgba(255, 255, 255, .8); }
+  .an { font-size: 13px; font-weight: 700; color: var(--ink); padding-top: 3px; }
+  .at { display: grid; gap: 2px; }
+  .at b { font-family: var(--font-head); font-size: clamp(18px, 1.6vw, 22px); color: var(--ink); }
+  .at span { color: var(--g600); }
+  .sk { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: clamp(16px, 3vw, 40px); align-items: center; }
+  .sk figure { margin: 0; }
+  .sk figcaption { margin-top: 10px; font-size: 14px; color: var(--g600); }
+  .sk-a .pic { height: auto; max-height: var(--fit); aspect-ratio: 1; }
+  .sk-arrow { font-size: 32px; color: var(--ink); }
+  .sk-b { display: grid; gap: clamp(14px, 2vw, 24px); }
+  .sk-card img { display: block; width: 100%; padding: clamp(20px, 3vw, 40px); background: var(--white); border-radius: var(--bubble); max-height: calc(var(--fit) / 2 - 40px); object-fit: contain; }
+  .sk-card:not(.wide) img { aspect-ratio: 1.6; }
+  .sw { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(10px, 1.4vw, 18px); }
+  .sw button { position: relative; width: 100%; height: clamp(160px, 26vh, 260px); display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-start; gap: 4px; padding: clamp(14px, 2vw, 24px); border: 1px solid rgba(0, 0, 0, .08); border-radius: var(--bubble); background: var(--c); color: var(--on); font: inherit; text-align: left; cursor: copy; transition: translate .4s var(--ease); }
+  .sw button:hover { translate: 0 -6px; }
+  .sw b { font-family: var(--font-head); font-size: clamp(17px, 1.5vw, 21px); }
+  .sw span { font-size: 14px; letter-spacing: .04em; opacity: .85; }
+  .sw i { position: absolute; top: 14px; right: 16px; font-style: normal; font-size: 12px; font-weight: 600; opacity: 0; transition: opacity .2s; }
+  .sw button:hover i, .sw button:focus-visible i { opacity: .8; }
+  .lead { display: flex; justify-content: center; }
+  .lead .pic { height: min(var(--fit), 900px); width: auto; aspect-ratio: var(--a); }
+  .quotes { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; padding: clamp(24px, 5vw, 64px); }
+  .q { margin: 0; max-width: 34em; padding: clamp(14px, 1.8vw, 20px) clamp(18px, 2.4vw, 28px); border-radius: var(--bubble-them); color: var(--white); }
+  .q p { margin: 0; font-family: var(--font-head); font-weight: 800; font-size: clamp(22px, 3vw, 38px); letter-spacing: -.02em; line-height: 1.1; }
+  .q0 { background: var(--ink); }
+  .q1 { background: #697E4A; }
+  .qo { display: block; margin-top: 6px; font-size: 13px; opacity: .7; font-style: italic; }
+  .q.me { align-self: flex-end; border-radius: var(--bubble); background: var(--black); font-weight: 700; font-size: clamp(16px, 1.6vw, 20px); }
+  .qby { margin: 8px 0 0; font-size: 14px; color: var(--g600); }
   .ctrl { display: flex; align-items: center; justify-content: center; gap: 14px; margin-top: 14px; }
   .ctrl button { width: 44px; height: 44px; border-radius: 50%; border: 1px solid #cfcfcf; background: var(--white); color: var(--black); font-size: 18px; cursor: pointer; transition: background .2s, color .2s, border-color .2s, opacity .2s; }
   .ctrl button:hover { background: var(--black); color: var(--white); border-color: var(--black); }
@@ -410,6 +539,11 @@ const shots = site(p.slug);
     .jr .pic, .even .pic { height: min(62svh, calc(82vw / var(--a))); width: auto; aspect-ratio: var(--a); }
     .rows:has(figure:only-child) { justify-content: center; }
     .more-h .h2 { font-size: 30px; white-space: nowrap; }
+    .story, .anat, .sk { grid-template-columns: 1fr; }
+    .story .sp { height: auto; width: 100%; }
+    .sk-arrow { rotate: 90deg; justify-self: center; }
+    .sw { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .lead .pic { height: auto; width: 100%; }
     .more .rail li { width: 78vw; }
     .phone { width: 24vw; right: 10px; bottom: 10px; border-width: 4px; border-radius: 14px; }
     .site { padding-bottom: 48px; }
@@ -563,6 +697,36 @@ const shots = site(p.slug);
     });
     rail.addEventListener('click', (e) => { if (moved) { e.preventDefault(); e.stopPropagation(); moved = false; } }, true);
   }
+
+  // The idea: the logo taken apart. Hover, focus or tap a part to light it up; while nobody touches it,
+  // it steps through the parts on its own once it's in view.
+  document.querySelectorAll<HTMLElement>('[data-anat]').forEach((w) => {
+    const groups = [...w.querySelectorAll<SVGGElement>('.anat-mark g[id]')];
+    const btns = [...w.querySelectorAll<HTMLButtonElement>('[data-part]')];
+    const on = (id: string | null) => {
+      groups.forEach((g) => { g.style.opacity = !id || id === 'circle' || g.id === id ? '1' : '.12'; });
+      btns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.part === id)));
+    };
+    let k = -1, timer = 0, touched = false;
+    const step = () => { k = (k + 1) % (btns.length + 1); on(k < btns.length ? btns[k].dataset.part! : null); };
+    btns.forEach((b) => {
+      b.addEventListener('mouseenter', () => { touched = true; clearInterval(timer); on(b.dataset.part!); });
+      b.addEventListener('focus', () => { touched = true; clearInterval(timer); on(b.dataset.part!); });
+      b.addEventListener('click', () => { touched = true; clearInterval(timer); on(b.getAttribute('aria-pressed') === 'true' ? null : b.dataset.part!); });
+    });
+    w.querySelector('.anat-list')!.addEventListener('mouseleave', () => on(null));
+    if (!reduce) new IntersectionObserver(([e]) => {
+      clearInterval(timer);
+      if (e.isIntersecting && !touched) timer = window.setInterval(step, 2200);
+      else if (!touched) on(null);
+    }, { threshold: .5 }).observe(w);
+  });
+
+  // Colour swatches: click to copy the code.
+  document.querySelectorAll<HTMLButtonElement>('[data-hex]').forEach((b) => b.addEventListener('click', async () => {
+    const hex = b.dataset.hex!;
+    try { await navigator.clipboard.writeText(hex); say(`${hex} copied`); } catch { prompt('Colour code', hex); }
+  }));
 
   // Chapter bar: highlight where you are.
   const bar = document.querySelector('[data-chbar]');
