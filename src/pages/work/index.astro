@@ -10,6 +10,11 @@ import canva from '../../assets/tools/canva.svg';
 import vscode from '../../assets/tools/vscode.svg';
 import n8n from '../../assets/tools/n8n.svg';
 import html from '../../assets/tools/html.svg';
+import css from '../../assets/tools/css.svg';
+import javascript from '../../assets/tools/javascript.svg';
+import wordpress from '../../assets/tools/wordpress.svg';
+import claude from '../../assets/tools/claude.svg';
+import meta from '../../assets/tools/meta.svg';
 
 const { settings, work, experiments } = await getContent();
 // client work in the grid; concepts get their own Instagram-style section below it
@@ -22,16 +27,10 @@ const countOf = (f: string) => (f === 'All' ? projects.length : projects.filter(
 
 // Copy from docs/content.md (edit there first).
 const services = [
-  { title: 'Logo & brand identity', line: 'A brand that looks the same everywhere it shows up.', items: ['Logo or rebrand', 'Colours and type', 'Brand guidelines', 'Canva brand kit'], see: 'branding' },
-  { title: 'Social media & content', line: 'A plan for what to post, and posts that look like your brand.', items: ['Content strategy', 'Content calendar', 'Post and carousel design', 'Page management'] },
-  { title: 'Websites', line: 'Landing pages and business sites, designed and built.', items: ['Design', 'Build', 'Launch', 'Handover'], see: 'web' },
-  { title: 'Decks, docs & digital design', line: 'Pages that make the point fast and match the brand.', items: ['Pitch and company decks', 'Documents and reports', 'Books and workbooks', 'Digital design'] },
-];
-const steps = [
-  { title: 'Talk', line: 'A short chat about the business, the goal and the deadline.' },
-  { title: 'Direction', line: 'One clear design direction to agree on before details.' },
-  { title: 'Design', line: 'The full set of pieces, with rounds of changes along the way.' },
-  { title: 'Hand-over', line: 'Final files, a simple guide, and help after launch.' },
+  { title: 'Logo & brand identity', line: 'A brand that looks the same everywhere it shows up.', items: ['Logo or rebrand', 'Colours and type', 'Brand guidelines', 'Canva brand kit'], see: 'branding', icon: '<path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/><path d="M2 2l7.6 7.6"/><circle cx="11" cy="11" r="2"/>' },
+  { title: 'Social media & content', line: 'A plan for what to post, and posts that look like your brand.', items: ['Content strategy', 'Content calendar', 'Post and carousel design', 'Page management'], icon: '<rect x="3" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.5"/><path d="M17.25 20.5s-3.75-2.2-3.75-4.6a1.9 1.9 0 0 1 3.75-.5 1.9 1.9 0 0 1 3.75.5c0 2.4-3.75 4.6-3.75 4.6z"/>' },
+  { title: 'Websites', line: 'Landing pages and business sites, designed and built.', items: ['Design', 'Build', 'Launch', 'Handover'], see: 'web', icon: '<rect x="2" y="4" width="20" height="16" rx="2.5"/><path d="M2 9h20"/><circle cx="5.5" cy="6.5" r=".6" fill="currentColor"/><circle cx="8" cy="6.5" r=".6" fill="currentColor"/><path d="M9.5 13.5L7.5 15.5l2 2M14.5 13.5l2 2-2 2"/>' },
+  { title: 'Decks, docs & digital design', line: 'Pages that make the point fast and match the brand.', items: ['Pitch and company decks', 'Documents and reports', 'Books and workbooks', 'Digital design'], icon: '<rect x="2" y="3" width="20" height="13" rx="2"/><path d="M12 16v5M8 21h8"/><path d="M7 12l3-3 2.5 2L17 7"/>' },
 ];
 const experience = [
   { when: 'Apr 2025 – now', role: 'Lead Graphic Designer', where: 'araCreate Lanka' },
@@ -41,7 +40,9 @@ const experience = [
 ];
 const tools = [
   { name: 'Photoshop', src: photoshop.src }, { name: 'Illustrator', src: illustrator.src }, { name: 'Canva', src: canva.src },
-  { name: 'VS Code', src: vscode.src }, { name: 'HTML5', src: html.src }, { name: 'n8n', src: n8n.src },
+  { name: 'VS Code', src: vscode.src }, { name: 'HTML5', src: html.src }, { name: 'CSS', src: css.src },
+  { name: 'JavaScript', src: javascript.src }, { name: 'WordPress', src: wordpress.src }, { name: 'n8n', src: n8n.src },
+  { name: 'Claude', src: claude.src }, { name: 'Meta Ads', src: meta.src },
 ];
 const digits = (settings.phoneForWhatsApp || '').replace(/\D/g, '');
 const wa = digits ? `https://wa.me/${digits}` : null;
@@ -55,8 +56,9 @@ const waText = digits ? '+' + digits.replace(/^(\d{2})(\d{2})(\d{3})(\d+)$/, '$1
         <a class="back" href="/">&uarr; Intro</a>
         <p class="label">About</p>
         <h1 class="h2" id="about-h">Hi, I'm Shiyan<span class="dot">.</span></h1>
-        <p class="big">I'm a brand and visual designer. I taught myself design, made it my focus in 2019 and started freelancing in 2020. Today I'm Lead Graphic Designer at araCreate Lanka, and I run HATTTRIK Studio, a custom jersey design studio.</p>
-        <p class="muted">I like projects where the logo, the social posts, the printed pieces and the website all need to feel like one brand, and I can build the website too.</p>
+        <p class="big">I'm Shiyan, a Brand &amp; Visual Designer from Sri Lanka, currently working as a Lead Graphic Designer at araCreate Lanka.</p>
+        <p class="muted">My work spans branding, visual identity, digital design and creative communication. Over the years, I've collaborated with businesses and creative teams on projects across different industries.</p>
+        <p class="muted">Outside design, I'm interested in photography, cinematography and exploring new creative technologies.</p>
         <dl class="stats">
           <div><dt data-count="2019" data-from="2009">2019</dt><dd>Design became my focus</dd></div>
           <div><dt data-count="2020" data-from="2010">2020</dt><dd>Started freelancing</dd></div>
@@ -109,14 +111,18 @@ const waText = digits ? '+' + digits.replace(/^(\d{2})(\d{2})(\d{3})(\d+)$/, '$1
     <div class="wrap">
       <div class="head" data-reveal>
         <div>
-          <p class="label">What I do</p>
-          <h2 class="h2" id="sv-h">Four ways I can help<span class="dot">.</span></h2>
+          <p class="label">Services</p>
+          <h2 class="h2" id="sv-h">What I can do for you<span class="dot">.</span></h2>
         </div>
+        <p class="sv-lead">From the first logo to the live website, one designer keeps it all looking like one brand.</p>
       </div>
       <ol class="sv" data-reveal>
         {services.map((v, i) => (
-          <li>
-            <span class="n">0{i + 1}</span>
+          <li style={`--i:${i}`}>
+            <div class="sv-top">
+              <span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" set:html={v.icon} /></span>
+              <span class="n">0{i + 1}</span>
+            </div>
             <h3>{v.title}</h3>
             <p class="sl">{v.line}</p>
             <ul class="si" aria-label={`${v.title}: what you get`}>{v.items.map((it) => <li>{it}</li>)}</ul>
@@ -127,28 +133,33 @@ const waText = digits ? '+' + digits.replace(/^(\d{2})(\d{2})(\d{3})(\d+)$/, '$1
     </div>
   </section>
 
-  <section class="band" id="process" aria-labelledby="pr-h">
-    <div class="wrap">
-      <div class="head" data-reveal>
-        <div>
-          <p class="label">How a project runs</p>
-          <h2 class="h2" id="pr-h">Four steps, no surprises<span class="dot">.</span></h2>
-        </div>
-      </div>
-      <ol class="steps" data-reveal>
-        {steps.map((s, i) => <li><span class="sn">{i + 1}</span><h3>{s.title}</h3><p>{s.line}</p></li>)}
-      </ol>
-    </div>
-  </section>
-
-
   <section class="band cta" id="contact" aria-labelledby="contact-h">
     <div class="wrap ctw">
       <div class="ct-l" data-reveal>
-        <p class="label">Contact</p>
+        <p class="avail"><span class="pulse" aria-hidden="true"></span>Open for freelance projects</p>
         <h2 id="contact-h">{settings.contactHeadline || 'Have a project in mind?'}</h2>
-        <p class="ct">Tell me about the business, what you need and when. I usually reply within a day.</p>
-        <p class="cs muted">{settings.email}{waText && ` · ${waText}`}</p>
+        <p class="ct">Tell me about the business, what you need and when. Based in Sri Lanka, working with clients anywhere.</p>
+        <ul class="promise">
+          <li>Reply within a day</li>
+          <li>One clear direction first</li>
+          <li>Final files and a simple guide</li>
+        </ul>
+        <div class="ways">
+          {settings.email && (
+            <div class="way">
+              <span class="wl">Email</span>
+              <a class="wv" href={`mailto:${settings.email}`}>{settings.email}</a>
+              <button type="button" class="copy" data-copy={settings.email} aria-label="Copy email address">Copy</button>
+            </div>
+          )}
+          {wa && (
+            <a class="way go" href={wa}>
+              <span class="wl">WhatsApp</span>
+              <span class="wv">{waText}</span>
+              <span class="arr" aria-hidden="true">&rarr;</span>
+            </a>
+          )}
+        </div>
       </div>
       <div class="chat" data-reveal aria-label="How a first message usually goes">
         <p class="who-l">You</p>
@@ -156,10 +167,7 @@ const waText = digits ? '+' + digits.replace(/^(\d{2})(\d{2})(\d{3})(\d+)$/, '$1
         <p class="msg bubble them">Can you build the website too?</p>
         <p class="who-r">Shiyan</p>
         <p class="msg bubble me">Yes. Let's build yours.</p>
-        <div class="acts">
-          {settings.email && <a class="btn main" href={`mailto:${settings.email}`}>Email me <span class="arr" aria-hidden="true">&rarr;</span></a>}
-          {wa && <a class="btn" href={wa}>WhatsApp</a>}
-        </div>
+        {settings.email && <a class="btn main" href={`mailto:${settings.email}`}>Start the conversation <span class="arr" aria-hidden="true">&rarr;</span></a>}
       </div>
     </div>
   </section>
@@ -181,26 +189,25 @@ const waText = digits ? '+' + digits.replace(/^(\d{2})(\d{2})(\d{3})(\d+)$/, '$1
   .grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: clamp(36px, 3.5vw, 52px) clamp(16px, 2vw, 28px); }
 
   .services { background: linear-gradient(180deg, var(--ink), #0f0f0f); border-top: 1px solid var(--line); }
-  .sv { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
-  .sv > li { display: flex; flex-direction: column; padding: clamp(24px, 3vw, 36px); border-radius: var(--radius); background: var(--surface); border: 1px solid var(--line); transition: border-color .25s, translate .35s var(--ease); }
-  .sv > li:hover { border-color: #3a3a3a; translate: 0 -3px; }
-  .n { display: inline-grid; place-items: center; width: 40px; height: 36px; border-radius: 10px 10px 2px 10px; background: var(--burgundy); font-weight: 700; font-size: 14px; color: var(--white); font-variant-numeric: tabular-nums; }
-  .sv h3 { margin-top: 24px; font-size: clamp(22px, 2.2vw, 28px); }
-  .sl { margin-top: 10px; color: var(--g400); font-size: 16px; }
-  .si { list-style: none; margin: 20px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
-  .si li { padding: 6px 12px; border-radius: 10px 10px 10px 2px; background: #1d1d1d; border: 1px solid var(--line); font-size: 14px; color: #d4d4d4; }
-  .see { margin-top: auto; padding-top: 22px; align-self: flex-start; font-size: 14px; font-weight: 600; color: var(--white); text-decoration: none; }
-  .see span { display: inline-block; transition: translate .25s var(--ease); }
+  .sv-lead { max-width: 26em; color: var(--g400); font-size: 17px; line-height: 1.55; }
+  .sv { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(14px, 1.6vw, 20px); }
+  .sv > li { position: relative; isolation: isolate; overflow: hidden; display: flex; flex-direction: column; padding: clamp(26px, 3vw, 40px); border-radius: 20px 20px 20px 4px; background: linear-gradient(160deg, #181818, #111 70%); border: 1px solid var(--line); transition: border-color .3s, translate .4s var(--ease), box-shadow .4s; }
+  .sv > li::before { content: ''; position: absolute; inset: 0; z-index: -1; background: radial-gradient(70% 60% at 100% 0%, rgba(143, 15, 46, .35), transparent 70%); opacity: 0; transition: opacity .4s; }
+  .sv > li::after { content: ''; position: absolute; left: 0; top: 0; height: 3px; width: 100%; background: var(--burgundy-hi); transform: scaleX(0); transform-origin: left; transition: transform .5s var(--ease); }
+  .sv > li:hover { border-color: #3a3a3a; translate: 0 -4px; box-shadow: 0 30px 60px -30px rgba(0, 0, 0, .8); }
+  .sv > li:hover::before { opacity: 1; }
+  .sv > li:hover::after { transform: scaleX(1); }
+  .sv-top { display: flex; align-items: center; justify-content: space-between; }
+  .ic { display: grid; place-items: center; width: 54px; height: 54px; border-radius: 16px 16px 16px 4px; background: rgba(109, 0, 26, .22); border: 1px solid rgba(143, 15, 46, .45); color: #f3c6cf; }
+  .sv .n { width: auto; height: auto; padding: 0; background: none; font-family: var(--font-head); font-weight: 800; font-size: clamp(34px, 3.4vw, 48px); letter-spacing: -.04em; color: transparent; -webkit-text-stroke: 1px #3a3a3a; }
+  .sv h3 { margin-top: clamp(22px, 2.4vw, 32px); font-size: clamp(22px, 2.2vw, 28px); letter-spacing: -.02em; }
+  .sl { margin-top: 10px; color: var(--g400); font-size: 16px; line-height: 1.55; max-width: 30em; }
+  .si { list-style: none; margin: 22px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+  .si li { padding: 7px 13px; border-radius: 10px 10px 10px 2px; background: rgba(255, 255, 255, .04); border: 1px solid var(--line); font-size: 14px; color: #d4d4d4; }
+  .see { margin-top: auto; padding-top: 26px; align-self: flex-start; font-size: 14px; font-weight: 600; color: var(--white); text-decoration: none; }
+  .see span { display: inline-block; color: #f3c6cf; transition: translate .25s var(--ease); }
   .see:hover span { translate: 4px 0; }
   @media (max-width: 760px) { .sv { grid-template-columns: 1fr; } }
-
-  .steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; counter-reset: s; }
-  .steps li { padding: 28px; border-radius: var(--radius); background: var(--surface); border: 1px solid var(--line); }
-  .sn { display: grid; place-items: center; width: 40px; height: 36px; border-radius: 10px 10px 2px 10px; background: var(--burgundy); font-weight: 700; font-size: 15px; margin-bottom: 28px; }
-  .steps h3 { font-size: 24px; margin-bottom: 10px; }
-  .steps p { color: var(--g400); font-size: 16px; }
-  @media (max-width: 900px) { .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-  @media (max-width: 520px) { .steps { grid-template-columns: 1fr; } }
 
   .about { position: relative; isolation: isolate; }
   .back { display: inline-block; margin-bottom: 14px; font-size: 13px; font-weight: 600; color: var(--g400); text-decoration: none; }
@@ -255,17 +262,41 @@ const waText = digits ? '+' + digits.replace(/^(\d{2})(\d{2})(\d{3})(\d+)$/, '$1
   .cta::before { content: ''; position: absolute; inset: 0; z-index: -1; background: radial-gradient(50% 80% at 80% 100%, rgba(109, 0, 26, .6), transparent 75%); }
   .ctw { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(40px, 6vw, 96px); align-items: center; }
   .cta h2 { font-size: clamp(40px, 6vw, 80px); letter-spacing: -.04em; margin-top: 12px; }
-  .ct { margin-top: 24px; font-size: 18px; color: var(--g400); max-width: 28em; }
-  .cs { margin-top: 20px; font-size: 15px; }
+  .ct { margin-top: 24px; font-size: 18px; color: var(--g400); max-width: 30em; line-height: 1.55; }
+  .avail { display: inline-flex; align-items: center; gap: 10px; padding: 8px 14px; border-radius: 999px; background: rgba(34, 197, 94, .08); border: 1px solid rgba(34, 197, 94, .3); font-size: 14px; font-weight: 600; color: #bbf7d0; }
+  .pulse { position: relative; width: 8px; height: 8px; border-radius: 50%; background: #22c55e; }
+  .pulse::after { content: ''; position: absolute; inset: -4px; border-radius: 50%; border: 2px solid #22c55e; animation: pulse 2s ease-out infinite; }
+  @keyframes pulse { from { opacity: .8; transform: scale(.6); } to { opacity: 0; transform: scale(1.6); } }
+  @media (prefers-reduced-motion: reduce) { .pulse::after { animation: none; } }
+  .promise { list-style: none; margin: 22px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 10px 22px; font-size: 15px; color: #d4d4d4; }
+  .promise li { display: inline-flex; align-items: center; gap: 8px; }
+  .promise li::before { content: '✓'; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: var(--burgundy); font-size: 11px; font-weight: 700; color: var(--white); }
+  .ways { display: grid; gap: 12px; margin-top: 32px; max-width: 520px; }
+  .way { display: grid; grid-template-columns: 92px minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 16px 18px; border-radius: 16px 16px 16px 4px; background: rgba(20, 20, 20, .8); border: 1px solid var(--line); text-decoration: none; transition: border-color .2s, background .2s; }
+  .way:hover { border-color: #444; background: #181818; }
+  .wl { font-size: 13px; font-weight: 600; color: #7a7a7a; }
+  .wv { font-size: 16px; font-weight: 600; color: var(--white); text-decoration: none; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .way .arr { color: #f3c6cf; transition: translate .25s var(--ease); }
+  .way.go:hover .arr { translate: 4px 0; }
+  .copy { height: 34px; padding: 0 14px; border-radius: 10px 10px 10px 2px; border: 1px solid #3a3a3a; background: transparent; color: var(--white); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; transition: background .15s, border-color .15s; }
+  .copy:hover { border-color: #666; }
+  .copy.done { background: #14532d; border-color: #14532d; }
   .chat { display: flex; flex-direction: column; gap: 10px; }
   .who-l, .who-r { font-size: 13px; font-weight: 500; color: #7a7a7a; }
   .who-r { align-self: flex-end; margin-top: 14px; }
   .msg { max-width: 85%; padding: 16px 22px; font-family: var(--font-head); font-weight: 700; font-size: clamp(17px, 1.6vw, 22px); line-height: 1.3; letter-spacing: -.01em; }
   .msg.them { align-self: flex-start; background: #1d1d1d; border: 1px solid var(--line); }
   .msg.me { align-self: flex-end; background: var(--burgundy); font-size: clamp(22px, 2.4vw, 32px); padding: 20px 28px; }
-  .acts { display: flex; flex-wrap: wrap; gap: 12px; justify-content: flex-end; margin-top: 18px; }
+  .chat .btn { align-self: flex-end; margin-top: 18px; }
+  @media (max-width: 480px) { .way { grid-template-columns: minmax(0, 1fr) auto; } .wl { grid-column: 1 / -1; } }
   @media (max-width: 860px) { .ctw { grid-template-columns: 1fr; } }
 </style>
+
+<script>
+  document.querySelectorAll('[data-copy]').forEach((b) => b.addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(b.dataset.copy || ''); b.textContent = 'Copied ✓'; b.classList.add('done'); setTimeout(() => { b.textContent = 'Copy'; b.classList.remove('done'); }, 1800); } catch { location.href = `mailto:${b.dataset.copy}`; }
+  }));
+</script>
 
 <script>
   // Project filter: instant, no reload, URL keeps it (?f=web). Without JS every project shows.

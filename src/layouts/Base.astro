@@ -76,20 +76,37 @@ const digits = (settings.phoneForWhatsApp || '').replace(/\D/g, '');
 
   {!bare && <footer class="foot">
     <div class="wrap foot-in">
-      <div class="f-top">
-        <a class="logo" href="/">SHIYAN SKR<span class="dot">.</span></a>
-        <nav aria-label="Footer" class="f-links">
+      <div class="f-cta">
+        <p class="f-big">Let's build your brand<span class="dot">.</span></p>
+        <a class="btn main" href="/work/#contact">Start a project <span class="arr" aria-hidden="true">&rarr;</span></a>
+      </div>
+      <div class="f-grid">
+        <div class="f-col f-me">
+          <a class="logo" href="/">SHIYAN SKR<span class="dot">.</span></a>
+          <p>Brand &amp; visual designer. Logos, social, decks and websites that feel like one brand.</p>
+        </div>
+        <nav aria-label="Footer" class="f-col">
+          <p class="f-h">Pages</p>
           {links.map((l) => <a href={l.href}>{l.label}</a>)}
           <a href="/work/#contact">Contact</a>
         </nav>
-        <nav aria-label="Social" class="f-links">
+        <nav aria-label="Social" class="f-col">
+          <p class="f-h">Find me</p>
           {settings.instagramUrl && <a href={settings.instagramUrl}>Instagram</a>}
           {settings.linkedinUrl && <a href={settings.linkedinUrl}>LinkedIn</a>}
           {digits && <a href={`https://wa.me/${digits}`}>WhatsApp</a>}
           {settings.email && <a href={`mailto:${settings.email}`}>Email</a>}
         </nav>
+        <div class="f-col">
+          <p class="f-h">Based in</p>
+          <p class="f-txt">Sri Lanka</p>
+          <p class="f-txt"><span data-lk>Local time</span> <span class="f-dim">(GMT+5:30)</span></p>
+        </div>
       </div>
-      <p class="f-small">&copy; {year} Shiyan Sriskantharasa. Client work shown with permission. Tool logos belong to their owners; HTML5 logo by <a href="https://www.w3.org/html/logo/">W3C</a>, CC BY 3.0.</p>
+      <div class="f-bottom">
+        <p class="f-small">&copy; {year} Shiyan Sriskantharasa. Client work shown with permission. Tool logos belong to their owners; HTML5 logo by <a href="https://www.w3.org/html/logo/">W3C</a>, CC BY 3.0.</p>
+        <a class="f-top-link" href="#main">Back to top <span aria-hidden="true">&uarr;</span></a>
+      </div>
     </div>
   </footer>}
 
@@ -118,19 +135,40 @@ const digits = (settings.phoneForWhatsApp || '').replace(/\D/g, '');
       .nav { background: rgba(10, 10, 10, .78); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
     }
 
-    .foot { border-top: 1px solid var(--line); padding: 48px var(--gutter) 32px; }
-    .f-top { display: flex; flex-wrap: wrap; gap: 24px 56px; align-items: baseline; }
-    .f-top .logo { margin-right: auto; }
-    .f-links { display: flex; flex-wrap: wrap; gap: 8px 24px; }
-    .f-links a { text-decoration: none; color: var(--g400); font-size: 15px; transition: color .15s; }
-    .f-links a:hover { color: var(--white); }
-    .f-small { margin-top: 40px; font-size: 13px; color: #7a7a7a; }
+    .foot { position: relative; isolation: isolate; overflow: hidden; border-top: 1px solid var(--line); padding: clamp(56px, 7vw, 96px) var(--gutter) 28px; }
+    .foot::before { content: ''; position: absolute; inset: 0; z-index: -1; background: radial-gradient(40% 60% at 10% 0%, rgba(109, 0, 26, .28), transparent 70%); }
+    .f-cta { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 24px; padding-bottom: clamp(40px, 5vw, 64px); margin-bottom: clamp(36px, 4vw, 56px); border-bottom: 1px solid var(--line); }
+    .f-big { font-family: var(--font-head); font-weight: 800; font-size: clamp(34px, 5.4vw, 72px); letter-spacing: -.04em; line-height: 1; }
+    .f-big .dot { color: var(--burgundy-hi); }
+    /* the Work page ends with its own contact section, so the footer skips the big sign-off there */
+    :global(body:has(#contact)) .f-cta { display: none; }
+    .f-grid { display: grid; grid-template-columns: minmax(0, 1.6fr) repeat(3, minmax(0, 1fr)); gap: 32px 40px; }
+    .f-col { display: flex; flex-direction: column; gap: 10px; align-items: flex-start; }
+    .f-me p { max-width: 24em; color: var(--g400); font-size: 15px; line-height: 1.55; margin-top: 6px; }
+    .f-h { font-size: 13px; font-weight: 600; color: #7a7a7a; margin-bottom: 4px; }
+    .f-col a:not(.logo) { text-decoration: none; color: #d4d4d4; font-size: 15px; transition: color .15s, translate .2s var(--ease); }
+    .f-col a:not(.logo):hover { color: var(--white); translate: 3px 0; }
+    .f-txt { color: #d4d4d4; font-size: 15px; }
+    .f-dim { color: #7a7a7a; }
+    .f-bottom { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px 32px; margin-top: clamp(40px, 5vw, 64px); padding-top: 24px; border-top: 1px solid var(--line); }
+    .f-small { font-size: 13px; color: #7a7a7a; max-width: 60em; }
     .f-small a { color: inherit; }
+    .f-top-link { font-size: 14px; font-weight: 600; color: var(--white); text-decoration: none; white-space: nowrap; }
+    .f-top-link span { display: inline-block; transition: translate .25s var(--ease); }
+    .f-top-link:hover span { translate: 0 -3px; }
+    @media (max-width: 860px) { .f-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } .f-me { grid-column: 1 / -1; } }
+    @media (max-width: 480px) { .f-grid { grid-template-columns: 1fr 1fr; } }
   </style>
 
   <script>
     import { initMotion } from '../scripts/motion.js';
     initMotion();
+    // footer: Shiyan's local time in Sri Lanka
+    const lk = document.querySelector('[data-lk]');
+    if (lk) {
+      const tick = () => { lk.textContent = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Colombo', hour: '2-digit', minute: '2-digit' }).format(new Date()); };
+      tick(); setInterval(tick, 30000);
+    }
   </script>
 </body>
 </html>

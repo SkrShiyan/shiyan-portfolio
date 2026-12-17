@@ -11,4 +11,6 @@ All logos are the property of their owners and are used only to show which tools
 | n8n.svg | guidelines.n8n.design (n8n-symbol-accent.svg) |
 | html.svg | w3.org/html/logo (HTML5_Logo.svg), CC BY 3.0, credited in the site footer |
 
-Instagram and Meta Business Suite: pending. Meta's Brand Resource Center requires accepting its terms before download.
+Instagram: pending. Meta's Brand Resource Center requires accepting its terms before download.
+
+css.svg, javascript.svg, wordpress.svg, claude.svg, meta.svg: marks from Simple Icons 16.41.0 (simpleicons.org, CC0), drawn in each brand's colour on a rounded tile (javascript.svg is the mark alone). Meta Ads uses the Meta mark.
