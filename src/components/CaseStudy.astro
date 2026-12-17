@@ -150,11 +150,23 @@ const fam = x.family ? family.map((s: string) => ({ slug: s, ...(cases as any)[s
             </div>
           )}
 
+          {c.id === 'evolution' && x.evolution && (
+            <div class="grp" data-reveal>
+              <div class="stage lg" style={tint}>
+                {x.evolution.tiles.map((k: any) => (
+                  <figure class={`lg-t s2 ev${k.photo ? ' ph' : ''}`} style={`--lb:${k.bg}`}>
+                    <img src={k.src} alt={k.alt} loading="lazy" /><figcaption>{k.cap}</figcaption>
+                  </figure>
+                ))}
+              </div>
+            </div>
+          )}
+
           {c.id === 'identity' && x.logos && (
             <div class="grp" data-reveal>
               <div class="stage lg" style={tint}>
                 {x.logos.tiles.map((k: any) => (
-                  <figure class={`lg-t s${k.span}${k.dark ? ' dk' : ''}${k.cap === 'Mark' ? ' mk' : ''}`} style={`--lb:${k.bg}`}>
+                  <figure class={`lg-t s${k.span}${k.dark ? ' dk' : ''}${k.cap === 'Mark' || k.mk ? ' mk' : ''}`} style={`--lb:${k.bg}`}>
                     <img src={k.src} alt={`${t.name} ${k.cap.toLowerCase()}`} loading="lazy" /><figcaption>{k.cap}</figcaption>
                   </figure>
                 ))}
@@ -608,6 +620,7 @@ const fam = x.family ? family.map((s: string) => ({ slug: s, ...(cases as any)[s
   .lg-t > img { width: 100%; height: 100%; object-fit: contain; }
   .lg-t.s6 > img { max-width: 560px; }
   .lg-t.mk > img { max-width: 200px; }
+  .lg-t.ev.ph { padding: 8px; } /* old logos are images that carry their own margin */
   .lg-t.pat { padding: 0; }
   .lg-t.pat .pic { position: absolute; inset: 0; height: 100%; border-radius: 0; }
   .lg-t.pat .pic img { width: 100%; height: 100%; object-fit: cover; }

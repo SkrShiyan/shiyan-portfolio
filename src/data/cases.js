@@ -34,6 +34,20 @@ import ccMarkGreen from '../assets/cases/cane-and-crush/mark-green.svg?url';
 import ccGlasses from '../assets/cases/cane-and-crush/glasses.webp';
 import ccSign from '../assets/cases/cane-and-crush/sign.webp';
 import ccCup from '../assets/cases/cane-and-crush/cup.webp';
+// AANIVER: logo versions exported from Shiyan's SVG; old logos and mockups cut from the brand refinement deck
+import anLogo from '../assets/cases/aaniver/logo.svg?url';
+import anLogoGreen from '../assets/cases/aaniver/logo-green.svg?url';
+import anLogoBlack from '../assets/cases/aaniver/logo-black.svg?url';
+import anLogoWhite from '../assets/cases/aaniver/logo-white.svg?url';
+import anIcon from '../assets/cases/aaniver/icon.svg?url';
+import anHorizontal from '../assets/cases/aaniver/horizontal.svg?url';
+import anEmblem from '../assets/cases/aaniver/emblem-color.svg?url';
+import anStage1 from '../assets/cases/aaniver/stage-1.webp';
+import anStage2 from '../assets/cases/aaniver/stage-2.webp';
+import anPouch from '../assets/cases/aaniver/pouch.webp';
+import anTote from '../assets/cases/aaniver/tote.webp';
+import anJar from '../assets/cases/aaniver/jar.webp';
+import anBox from '../assets/cases/aaniver/box.webp';
 
 export const cases = {
   healsprout: {
@@ -162,6 +176,45 @@ export const cases = {
       ],
     },
     family: true,
+  },
+  'aaniver-brand-identity-refinement': {
+    name: 'AANIVER',
+    tint: '#F2F2F3',
+    ink: '#452465',
+    head: { logo: anIcon, bg: '#FFFFFF' },
+    card: { logo: anLogo, bg: '#F2F2F3' },
+    evolution: {
+      tiles: [
+        { src: anStage1.src, bg: '#FAF8F2', cap: '01 · Original', alt: 'The original AANIVER logo: hands holding a globe above roots, with the name in Sinhala, English and Tamil', photo: true },
+        { src: anStage2.src, bg: '#FAF8F2', cap: '02 · Previous redesign', alt: 'The previous AANIVER logo: a purple circular badge with a grain stalk and the line You are what you eat', photo: true },
+        { src: anLogo, bg: '#FAF8F2', cap: '03 · Refined', alt: 'The refined AANIVER logo: three leaves above the name and roots below' },
+      ],
+    },
+    logos: {
+      tiles: [
+        { src: anLogo, bg: '#FFFFFF', cap: 'Primary logo', span: 4 },
+        { src: anIcon, bg: '#FFFFFF', cap: 'Icon', span: 2, mk: true },
+        { src: anHorizontal, bg: '#FFFFFF', cap: 'Horizontal', span: 4 },
+        { src: anEmblem, bg: '#FFFFFF', cap: 'Emblem', span: 2, mk: true },
+        { src: anLogoGreen, bg: '#FFFFFF', cap: 'Green only', span: 2 },
+        { src: anLogoBlack, bg: '#FFFFFF', cap: 'Black', span: 2 },
+        { src: anLogoWhite, bg: '#64753A', cap: 'White', span: 2, dark: true },
+      ],
+    },
+    colour: [
+      { name: 'Deep olive', hex: '#64753A' },
+      { name: 'Sage olive', hex: '#829959' },
+      { name: 'Signature purple', hex: '#452465' },
+      { name: 'Soft white', hex: '#F2F2F3' },
+    ],
+    applications: {
+      tiles: [
+        { img: anPouch, cap: 'Porridge mix pouch', alt: 'Front and back of an AANIVER Traditional Porridge Mix pouch in olive and cream, with a bowl of porridge and line drawings of village life' },
+        { img: anTote, cap: 'Tote bag', alt: 'A cream tote bag with green handles, the AANIVER logo and leaves at the corners' },
+        { img: anJar, cap: 'Chia seed jar', alt: 'A glass jar of chia seeds with an olive lid and an AANIVER label with a purple band' },
+        { img: anBox, cap: 'Gift box and cards', alt: 'A kraft gift box, a thank-you card and a swing tag, each with the AANIVER logo, leaves and a purple corner' },
+      ],
+    },
   },
 };
 
