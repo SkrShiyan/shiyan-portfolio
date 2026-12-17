@@ -2,7 +2,7 @@
 import Base from '../../layouts/Base.astro';
 import ProjectCard from '../../components/ProjectCard.astro';
 import ClientBar from '../../components/ClientBar.astro';
-import { getContent, tagsOf, img, srcset, splitTitle } from '../../lib/sanity.js';
+import { getContent, tagsOf } from '../../lib/sanity.js';
 import photoshop from '../../assets/tools/photoshop.svg';
 import illustrator from '../../assets/tools/illustrator.svg';
 import canva from '../../assets/tools/canva.svg';
@@ -19,11 +19,10 @@ const countOf = (f: string) => (f === 'All' ? projects.length : projects.filter(
 
 // Copy from docs/content.md (edit there first).
 const services = [
-  { title: 'Brand identity', line: 'A brand that looks the same everywhere it shows up.', items: 'Logo or rebrand, colours, type, guidelines, Canva brand kit' },
-  { title: 'Social media design', line: 'Posts that look like your brand, not a template.', items: 'Post and carousel templates, campaign visuals' },
-  { title: 'Websites', line: 'Landing pages and small business sites, designed and built.', items: 'Design, build, deployment, handover' },
-  { title: 'Print and marketing materials', line: 'Printed pieces that match the screen.', items: 'Flyers, certificates, workbooks, banners, one-pagers' },
-  { title: 'Presentation decks', line: 'Decks that make the point fast.', items: 'Pitch, sales and company decks, templates' },
+  { title: 'Logo & brand identity', line: 'A brand that looks the same everywhere it shows up.', items: ['Logo or rebrand', 'Colours and type', 'Brand guidelines', 'Canva brand kit'], see: 'branding' },
+  { title: 'Social media & content', line: 'A plan for what to post, and posts that look like your brand.', items: ['Content strategy', 'Content calendar', 'Post and carousel design', 'Page management'] },
+  { title: 'Websites', line: 'Landing pages and business sites, designed and built.', items: ['Design', 'Build', 'Launch', 'Handover'], see: 'web' },
+  { title: 'Decks, docs & digital design', line: 'Pages that make the point fast and match the brand.', items: ['Pitch and company decks', 'Documents and reports', 'Books and workbooks', 'Digital design'] },
 ];
 const steps = [
   { title: 'Talk', line: 'A short chat about the business, the goal and the deadline.' },
@@ -47,60 +46,19 @@ const waText = digits ? '+' + digits.replace(/^(\d{2})(\d{2})(\d{3})(\d+)$/, '$1
 ---
 <Base title="Work, Shiyan SKR" description="Brand identities, websites and social work by Shiyan SKR, brand and visual designer.">
 
-  <section class="band first about intro" aria-labelledby="intro-h">
-    <div class="wrap ib">
+  <section class="band first about" id="about" aria-labelledby="about-h">
+    <div class="wrap ab">
       <div data-reveal>
         <a class="back" href="/">&uarr; Intro</a>
-        <h1 class="h2" id="intro-h">Hi, I'm Shiyan<span class="dot">.</span></h1>
+        <p class="label">About</p>
+        <h1 class="h2" id="about-h">Hi, I'm Shiyan<span class="dot">.</span></h1>
         <p class="big">I'm a brand and visual designer. I taught myself design, made it my focus in 2019 and started freelancing in 2020. Today I'm Lead Graphic Designer at araCreate Lanka, and I run HATTTRIK Studio, a custom jersey design studio.</p>
+        <p class="muted">I like projects where the logo, the social posts, the printed pieces and the website all need to feel like one brand, and I can build the website too.</p>
         <dl class="stats">
           <div><dt data-count="2019" data-from="2009">2019</dt><dd>Design became my focus</dd></div>
           <div><dt data-count="2020" data-from="2010">2020</dt><dd>Started freelancing</dd></div>
           <div><dt data-count={projects.length} data-from="0">{projects.length}</dt><dd>Projects on this site</dd></div>
         </dl>
-        <div class="go">
-          <a class="btn main" href="#work">See my work <span class="arr" aria-hidden="true">&darr;</span></a>
-          <a class="btn" href="#contact">Start a project</a>
-        </div>
-      </div>
-      <ul class="peek" data-reveal aria-label="Latest projects">
-        {projects.slice(0, 3).map((q, i) => (
-          <li style={`--i:${i}`}>
-            <a href={`/work/${q.slug}/`}>
-              <img src={img(q.thumb, 700, { h: 525, crop: true })} srcset={srcset(q.thumb, [400, 700, 1000], { aspect: 4 / 3 })} sizes="(max-width:860px) 40vw, 260px" alt="" width="700" height="525" loading="eager" decoding="async" />
-              <span>{splitTitle(q.title).name}</span>
-            </a>
-          </li>
-        ))}
-      </ul>
-    </div>
-  </section>
-
-  <ClientBar projects={work} />
-
-  <section class="band paper" id="work" aria-labelledby="work-h">
-    <div class="wrap">
-      <div class="head" data-reveal>
-        <div>
-          <p class="label">Selected work</p>
-          <h2 class="h2" id="work-h">Brands, start to finish<span class="dot">.</span></h2>
-        </div>
-        <div class="chips" role="group" aria-label="Filter projects" data-filters hidden>
-          {filters.map((f, i) => <button type="button" class="chip" aria-pressed={i === 0 ? 'true' : 'false'} data-f={f}>{f === 'Concept' ? 'Concepts' : f} <span class="cnt">{countOf(f)}</span></button>)}
-        </div>
-      </div>
-      <div class="grid" data-grid>
-        {projects.map((p, i) => <ProjectCard p={p} n={i + 1} span={spanAt(i)} eager={i < 4} hook />)}
-      </div>
-    </div>
-  </section>
-
-  <section class="band about" id="about" aria-labelledby="about-h">
-    <div class="wrap ab">
-      <div data-reveal>
-        <p class="label">About</p>
-        <h2 class="h2" id="about-h">More about me<span class="dot">.</span></h2>
-        <p class="big">I like projects where the logo, the social posts, the printed pieces and the website all need to feel like one brand, and I can build the website too.</p>
         <ul class="tools" aria-label="Tools I use">
           {tools.map((t, i) => <li style={`--i:${i}`}><img src={t.src} alt={t.name} width="28" height="28" loading="lazy" /><span>{t.name}</span></li>)}
         </ul>
@@ -123,21 +81,41 @@ const waText = digits ? '+' + digits.replace(/^(\d{2})(\d{2})(\d{3})(\d+)$/, '$1
     </div>
   </section>
 
+  <ClientBar projects={work} />
+
+  <section class="band paper" id="work" aria-labelledby="work-h">
+    <div class="wrap">
+      <div class="head" data-reveal>
+        <div>
+          <p class="label">Selected work</p>
+          <h2 class="h2" id="work-h">Brands, start to finish<span class="dot">.</span></h2>
+        </div>
+        <div class="chips" role="group" aria-label="Filter projects" data-filters hidden>
+          {filters.map((f, i) => <button type="button" class="chip" aria-pressed={i === 0 ? 'true' : 'false'} data-f={f}>{f === 'Concept' ? 'Concepts' : f} <span class="cnt">{countOf(f)}</span></button>)}
+        </div>
+      </div>
+      <div class="grid" data-grid>
+        {projects.map((p, i) => <ProjectCard p={p} n={i + 1} span={spanAt(i)} eager={i < 4} hook />)}
+      </div>
+    </div>
+  </section>
+
   <section class="band services" id="services" aria-labelledby="sv-h">
     <div class="wrap">
       <div class="head" data-reveal>
         <div>
           <p class="label">What I do</p>
-          <h2 class="h2" id="sv-h">Five things, done properly<span class="dot">.</span></h2>
+          <h2 class="h2" id="sv-h">Four ways I can help<span class="dot">.</span></h2>
         </div>
       </div>
       <ol class="sv" data-reveal>
-        {services.map((s, i) => (
+        {services.map((v, i) => (
           <li>
             <span class="n">0{i + 1}</span>
-            <h3>{s.title}</h3>
-            <p class="sl">{s.line}</p>
-            <p class="si">{s.items}</p>
+            <h3>{v.title}</h3>
+            <p class="sl">{v.line}</p>
+            <ul class="si" aria-label={`${v.title}: what you get`}>{v.items.map((it) => <li>{it}</li>)}</ul>
+            {v.see && <a class="see" href={`/work/?f=${v.see}#work`}>See examples <span aria-hidden="true">&rarr;</span></a>}
           </li>
         ))}
       </ol>
@@ -198,14 +176,18 @@ const waText = digits ? '+' + digits.replace(/^(\d{2})(\d{2})(\d{3})(\d+)$/, '$1
   .grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: clamp(36px, 3.5vw, 52px) clamp(16px, 2vw, 28px); }
 
   .services { background: linear-gradient(180deg, var(--ink), #0f0f0f); border-top: 1px solid var(--line); }
-  .sv { list-style: none; margin: 0; padding: 0; }
-  .sv li { display: grid; grid-template-columns: 64px minmax(0, 1.1fr) minmax(0, 1fr) minmax(0, 1fr); gap: 8px 32px; align-items: baseline; padding: 28px 0; border-top: 1px solid var(--line); transition: background .2s; }
-  .sv li:last-child { border-bottom: 1px solid var(--line); }
-  .n { font-size: 14px; font-weight: 600; color: #6b6b6b; font-variant-numeric: tabular-nums; }
-  .sv h3 { font-size: clamp(22px, 2.2vw, 28px); }
-  .sl { color: var(--white); }
-  .si { color: var(--g400); font-size: 15px; }
-  @media (max-width: 900px) { .sv li { grid-template-columns: 48px 1fr; } .sl, .si { grid-column: 2; } }
+  .sv { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  .sv > li { display: flex; flex-direction: column; padding: clamp(24px, 3vw, 36px); border-radius: var(--radius); background: var(--surface); border: 1px solid var(--line); transition: border-color .25s, translate .35s var(--ease); }
+  .sv > li:hover { border-color: #3a3a3a; translate: 0 -3px; }
+  .n { display: inline-grid; place-items: center; width: 40px; height: 36px; border-radius: 10px 10px 2px 10px; background: var(--burgundy); font-weight: 700; font-size: 14px; color: var(--white); font-variant-numeric: tabular-nums; }
+  .sv h3 { margin-top: 24px; font-size: clamp(22px, 2.2vw, 28px); }
+  .sl { margin-top: 10px; color: var(--g400); font-size: 16px; }
+  .si { list-style: none; margin: 20px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+  .si li { padding: 6px 12px; border-radius: 10px 10px 10px 2px; background: #1d1d1d; border: 1px solid var(--line); font-size: 14px; color: #d4d4d4; }
+  .see { margin-top: auto; padding-top: 22px; align-self: flex-start; font-size: 14px; font-weight: 600; color: var(--white); text-decoration: none; }
+  .see span { display: inline-block; transition: translate .25s var(--ease); }
+  .see:hover span { translate: 4px 0; }
+  @media (max-width: 760px) { .sv { grid-template-columns: 1fr; } }
 
   .steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; counter-reset: s; }
   .steps li { padding: 28px; border-radius: var(--radius); background: var(--surface); border: 1px solid var(--line); }
@@ -216,30 +198,8 @@ const waText = digits ? '+' + digits.replace(/^(\d{2})(\d{2})(\d{3})(\d+)$/, '$1
   @media (max-width: 520px) { .steps { grid-template-columns: 1fr; } }
 
   .about { position: relative; isolation: isolate; }
-  .intro { padding-bottom: clamp(36px, 4vw, 56px); }
-  .ib { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: clamp(32px, 5vw, 80px); align-items: center; }
   .back { display: inline-block; margin-bottom: 14px; font-size: 13px; font-weight: 600; color: var(--g400); text-decoration: none; }
   .back:hover { color: var(--white); }
-  .intro .big { margin: 22px 0 0; }
-  .intro .stats { margin-top: 28px; }
-  .go { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
-  .peek { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-  .peek li:first-child { grid-column: 1 / -1; }
-  .peek a { position: relative; display: block; border-radius: 18px 18px 4px 18px; overflow: hidden; background: var(--surface); text-decoration: none; }
-  .peek img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; transition: scale .8s var(--ease); }
-  .peek li:first-child img { aspect-ratio: 16 / 9; }
-  .peek a:hover img { scale: 1.05; }
-  .peek span { position: absolute; left: 10px; bottom: 10px; padding: 5px 11px; border-radius: var(--bubble); background: rgba(0, 0, 0, .7); color: var(--white); font-size: 13px; font-weight: 600; backdrop-filter: blur(6px); }
-  :global(.js) .peek:not(.in) li { opacity: 0; translate: 0 16px; }
-  .peek li { transition: translate .7s var(--ease) calc(.15s + var(--i) * .1s), opacity .7s ease calc(.15s + var(--i) * .1s); }
-  @media (max-width: 860px) {
-    .ib { grid-template-columns: 1fr; }
-    .peek { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-    .peek li:first-child { grid-column: auto; }
-    .peek li:first-child img { aspect-ratio: 1; } .peek img { aspect-ratio: 1; }
-    .peek span { left: 6px; bottom: 6px; padding: 3px 8px; font-size: 11px; }
-  }
-  @media (max-width: 480px) { .intro .big { font-size: 17px; } .intro .stats { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; } .intro .stats div:last-child { grid-column: auto; } .intro .stats div { padding: 12px; } .intro .stats dd { font-size: 12px; } }
   .about::before { content: ''; position: absolute; inset: 0; z-index: -1; background: radial-gradient(45% 60% at 85% 20%, rgba(109, 0, 26, .35), transparent 70%); }
   .ab { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: clamp(40px, 6vw, 96px); align-items: start; }
   .about .label { margin-bottom: 12px; }

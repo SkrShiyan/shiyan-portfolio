@@ -17,6 +17,7 @@ export const cases = {
     tint: '#FAF5EE',
     ink: '#174F54',
     head: { logo: hsMark, bg: '#FAF5EE' }, // header square: the mark on cream
+    card: { logo: hsVertical, bg: '#FAF5EE' }, // project-card cover: the full logo on cream
     story: {
       photo: hsFishbowl,
       alt: 'A woman resting her head on her arms, smiling at a goldfish in a glass bowl beside a potted plant',

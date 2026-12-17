@@ -14,11 +14,12 @@ Copy that lives in the code (not in Sanity). Project content lives in Sanity (`d
 
 | Service | One line | Typical deliverables |
 | --- | --- | --- |
-| Brand identity | A brand that looks the same everywhere it shows up. | Logo or rebrand, colours, type, guidelines, Canva brand kit |
-| Social media design | Posts that look like your brand, not a template. | Post and carousel templates, campaign visuals |
-| Websites | Landing pages and small business sites, designed and built. | Design, build, deployment, handover |
-| Print and marketing materials | Printed pieces that match the screen. | Flyers, certificates, workbooks, banners, one-pagers |
-| Presentation decks | Decks that make the point fast. | Pitch, sales and company decks, templates |
+| Logo & brand identity | A brand that looks the same everywhere it shows up. | Logo or rebrand, colours and type, brand guidelines, Canva brand kit |
+| Social media & content | A plan for what to post, and posts that look like your brand. | Content strategy, content calendar, post and carousel design, page management |
+| Websites | Landing pages and business sites, designed and built. | Design, build, launch, handover |
+| Decks, docs & digital design | Pages that make the point fast and match the brand. | Pitch and company decks, documents and reports, books and workbooks, digital design |
+
+No print services listed (2026-12-17).
 
 ## How a project runs
 
