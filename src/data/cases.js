@@ -9,6 +9,8 @@ import hsStorefront from '../assets/cases/healsprout/storefront.webp';
 import hsParts from '../assets/cases/healsprout/mark-parts.svg?raw';
 import hsMark from '../assets/cases/healsprout/mark.svg?url';
 import hsWide from '../assets/cases/healsprout/logo-wide.svg?url';
+import hsVertical from '../assets/cases/healsprout/logo-vertical.svg?url';
+import hsChat from '../assets/cases/healsprout/client-chat.webp';
 
 export const cases = {
   healsprout: {
@@ -33,7 +35,7 @@ export const cases = {
         { id: 'circle', name: 'The circle', t: 'Yin and yang. Balance.' },
       ],
     },
-    sketch: { sketch: hsSketch, mark: hsMark, wide: hsWide },
+    sketch: { sketch: hsSketch, vertical: hsVertical, wide: hsWide },
     colour: [
       { name: 'Deep teal', hex: '#174F54' },
       { name: 'Olive', hex: '#697E4A' },
@@ -48,6 +50,7 @@ export const cases = {
       ],
       reply: 'Thank you',
       by: 'Client, Heal Sprout',
+      shot: hsChat, // names blurred in the screenshot
     },
   },
 };

@@ -141,8 +141,8 @@ const shots = site(p.slug);
                 </figure>
                 <span class="sk-arrow" aria-hidden="true">&rarr;</span>
                 <div class="sk-b">
-                  <figure class="sk-card"><img src={x.sketch.mark} alt="The final Heal Sprout mark" loading="lazy" /><figcaption>Final mark</figcaption></figure>
-                  <figure class="sk-card wide"><img src={x.sketch.wide} alt="The wide Heal Sprout logo with the tagline Where life finds balance" loading="lazy" /><figcaption>Wide logo</figcaption></figure>
+                  <figure class="sk-card tall"><img src={x.sketch.vertical} alt={`The vertical ${t.name} logo: the mark above the name and tagline`} loading="lazy" /><figcaption>Vertical logo</figcaption></figure>
+                  <figure class="sk-card wide"><img src={x.sketch.wide} alt={`The horizontal ${t.name} logo with the tagline`} loading="lazy" /><figcaption>Horizontal logo</figcaption></figure>
                 </div>
               </div>
             </div>
@@ -158,24 +158,47 @@ const shots = site(p.slug);
             </div>
           )}
 
-          {c.id === 'applications' && x.applications && (
-            <div class="grp" data-reveal>
-              <div class="stage lead">
-                <button type="button" class="pic" data-lb="x-lead" data-i="0" data-full={x.applications.lead.src} aria-label="Open the storefront full view" style={`--a:${(x.applications.lead.width / x.applications.lead.height).toFixed(3)}`}>
-                  <img src={x.applications.lead.src} alt={x.applications.alt} width={x.applications.lead.width} height={x.applications.lead.height} loading="lazy" decoding="async" />
-                </button>
+          {c.id === 'applications' && x.applications && (() => {
+            const more = c.groups.flatMap((g: any) => g.images || []);
+            return (
+              <div class="grp" data-reveal>
+                <div class="stage apps">
+                  <figure class="ap big">
+                    <button type="button" class="pic" data-lb="x-apps" data-i="0" data-full={x.applications.lead.src} aria-label="Open the storefront full view">
+                      <img src={x.applications.lead.src} alt={x.applications.alt} width={x.applications.lead.width} height={x.applications.lead.height} loading="lazy" decoding="async" />
+                    </button>
+                    <figcaption>Storefront</figcaption>
+                  </figure>
+                  <div class="ap-grid">
+                    {more.map((im: any, i: number) => (
+                      <figure class="ap">
+                        <button type="button" class="pic" data-lb="x-apps" data-i={i + 1} data-full={img(im.url, 2400)} aria-label={`Open ${im.caption || im.alt || 'mockup'} full view`}>
+                          <img src={img(im.url, 700, { h: 700, crop: true })} srcset={srcset(im.url, [400, 700, 1000], { aspect: 1 })} sizes="(max-width:820px) 45vw, 300px" alt={im.alt || im.caption || ''} width="700" height="700" loading="lazy" decoding="async" />
+                        </button>
+                        {im.caption && <figcaption>{im.caption}</figcaption>}
+                      </figure>
+                    ))}
+                  </div>
+                </div>
               </div>
-            </div>
-          )}
+            );
+          })()}
 
           {c.id === 'client' && x.client && (
             <div class="grp" data-reveal>
-              <div class="stage quotes" style={tint}>
+              <div class="stage client" style={tint}>
+              <div class="quotes">
                 {x.client.quotes.map((q: any, i: number) => (
                   <blockquote class={`q q${i % 2}`}><p>{q.t}</p>{q.o && <span class="qo" lang="ta-Latn">“{q.o}”</span>}</blockquote>
                 ))}
                 {x.client.reply && <p class="q me">{x.client.reply}</p>}
                 <p class="qby">— {x.client.by}</p>
+              </div>
+              {x.client.shot && (
+                <button type="button" class="pic chat" data-lb="x-chat" data-i="0" data-full={x.client.shot.src} aria-label="Open the chat screenshot full view">
+                  <img src={x.client.shot.src} alt="The client's WhatsApp messages about the identity, with names blurred" width={x.client.shot.width} height={x.client.shot.height} loading="lazy" decoding="async" />
+                </button>
+              )}
               </div>
             </div>
           )}
@@ -190,7 +213,7 @@ const shots = site(p.slug);
             </a>
           )}
 
-          {merged(c.groups).map((g: any) => {
+          {(c.id === 'applications' && x.applications ? [] : merged(c.groups)).map((g: any) => {
             const id = `g${gid++}`;
             const show = g.heading && g.heading !== c.title;
             if (g.kind === 'video') {
@@ -488,9 +511,23 @@ const shots = site(p.slug);
   .sw span { font-size: 14px; letter-spacing: .04em; opacity: .85; }
   .sw i { position: absolute; top: 14px; right: 16px; font-style: normal; font-size: 12px; font-weight: 600; opacity: 0; transition: opacity .2s; }
   .sw button:hover i, .sw button:focus-visible i { opacity: .8; }
-  .lead { display: flex; justify-content: center; }
-  .lead .pic { height: min(var(--fit), 900px); width: auto; aspect-ratio: var(--a); }
-  .quotes { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; padding: clamp(24px, 5vw, 64px); }
+  .sk-card.tall img { aspect-ratio: 1.6; }
+  /* applications: storefront beside four mockups, all in one window */
+  .apps { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1fr); gap: clamp(10px, 1.4vw, 18px); max-width: calc(var(--fit) * 1.75); margin-inline: auto; }
+  .ap-grid { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(10px, 1.4vw, 18px); }
+  .ap { position: relative; margin: 0; }
+  .ap .pic { aspect-ratio: 1; height: auto; }
+  .ap.big .pic { aspect-ratio: auto; height: 100%; }
+  .ap.big { display: grid; }
+  .ap .pic img { width: 100%; height: 100%; object-fit: cover; }
+  .ap figcaption { position: absolute; left: 10px; bottom: 10px; padding: 4px 10px; border-radius: var(--bubble); background: rgba(255, 255, 255, .9); font-size: 12px; font-weight: 600; color: var(--g600); pointer-events: none; }
+  /* client: what they said beside the chat itself */
+  .client { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(20px, 4vw, 56px); align-items: center; }
+  .client .quotes { padding: 0; }
+  .chat { height: auto; background: none; }
+  .chat img { width: 100%; height: auto; max-height: calc(var(--fit) - 40px); object-fit: contain; }
+  .quotes { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; }
+  .client { padding: clamp(24px, 4vw, 56px); }
   .q { margin: 0; max-width: 34em; padding: clamp(14px, 1.8vw, 20px) clamp(18px, 2.4vw, 28px); border-radius: var(--bubble-them); color: var(--white); }
   .q p { margin: 0; font-family: var(--font-head); font-weight: 800; font-size: clamp(22px, 3vw, 38px); letter-spacing: -.02em; line-height: 1.1; }
   .q0 { background: var(--ink); }
@@ -545,7 +582,9 @@ const shots = site(p.slug);
     .story .sp { height: auto; width: 100%; }
     .sk-arrow { rotate: 90deg; justify-self: center; }
     .sw { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .lead .pic { height: auto; width: 100%; }
+    .apps, .client { grid-template-columns: 1fr; }
+    .ap.big .pic { aspect-ratio: 4 / 5; }
+    .ap figcaption { left: 6px; bottom: 6px; padding: 3px 8px; font-size: 10.5px; }
     .more .rail li { width: 78vw; }
     .phone { width: 24vw; right: 10px; bottom: 10px; border-width: 4px; border-radius: 14px; }
     .site { padding-bottom: 48px; }
