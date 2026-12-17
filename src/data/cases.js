@@ -48,6 +48,19 @@ import anPouch from '../assets/cases/aaniver/pouch.webp';
 import anTote from '../assets/cases/aaniver/tote.webp';
 import anJar from '../assets/cases/aaniver/jar.webp';
 import anBox from '../assets/cases/aaniver/box.webp';
+// Panaiyamuthu (self-initiated Make a Brand concept): logo versions from Shiyan's SVG, photos and the Instagram slides
+import pmLogo from '../assets/cases/panaiyamuthu/logo.svg?url';
+import pmMark from '../assets/cases/panaiyamuthu/mark.svg?url';
+import pmHorizontal from '../assets/cases/panaiyamuthu/horizontal.svg?url';
+import pmSketch from '../assets/cases/panaiyamuthu/sketch.webp';
+import pmBoy from '../assets/cases/panaiyamuthu/boy.webp';
+import pmClimber from '../assets/cases/panaiyamuthu/climber.webp';
+import pmLineup from '../assets/cases/panaiyamuthu/lineup.webp';
+import pmWeaving from '../assets/cases/panaiyamuthu/weaving.webp';
+import pmGiftBox from '../assets/cases/panaiyamuthu/gift-box.webp';
+import pmHandover from '../assets/cases/panaiyamuthu/handover.webp';
+const pmSlides = Object.values(import.meta.glob('../assets/cases/panaiyamuthu/slides/*.webp', { eager: true }))
+  .map((m) => m.default).sort((a, b) => a.src.localeCompare(b.src));
 
 export const cases = {
   healsprout: {
@@ -214,6 +227,56 @@ export const cases = {
         { img: anJar, cap: 'Chia seed jar', alt: 'A glass jar of chia seeds with an olive lid and an AANIVER label with a purple band' },
         { img: anBox, cap: 'Gift box and cards', alt: 'A kraft gift box, a thank-you card and a swing tag, each with the AANIVER logo, leaves and a purple corner' },
       ],
+    },
+  },
+  'panaiyamuthu-brand-concept': {
+    name: 'Panaiyamuthu',
+    tint: '#F9ECDF',
+    ink: '#4C1704',
+    head: { logo: pmMark, bg: '#F9ECDF' },
+    card: { logo: pmLogo, bg: '#F9ECDF' },
+    // rows of photos inside a chapter (key = chapter id); oneRow keeps them side by side
+    rows: {
+      story: {
+        oneRow: true,
+        tiles: [
+          { img: pmBoy, cap: 'The taste', alt: 'A smiling boy eating the golden flesh of a palmyra fruit in a sunlit field with palmyra trees behind' },
+          { img: pmClimber, cap: 'The tree', alt: 'An elderly climber with a basket and pot climbing a tall palmyra tree at dawn' },
+        ],
+      },
+      packaging: {
+        tiles: [
+          { img: pmLineup, cap: 'The range', alt: 'The Panaiyamuthu range: palm candy in a woven basket, a bottle of paani, karuppatti and panaattu in woven boxes, and odiyal wrapped in palmyra leaf' },
+          { img: pmWeaving, cap: 'Handwoven palmyra leaf', alt: 'Weathered hands weaving a basket from strips of palmyra leaf' },
+          { img: pmGiftBox, cap: 'The gift box', alt: 'An open woven gift box with karuppatti, palm candy, panaattu, odiyal and a bottle of paani, sealed with the mark in wax' },
+          { img: pmHandover, cap: 'Gift the taste', alt: 'An older person handing a woven Panaiyamuthu gift box to a child at sunset' },
+        ],
+      },
+    },
+    story: { at: 'the-name', name: [{ w: 'பனை', t: 'Panai: the palmyra tree.' }, { w: 'அமுது', t: 'Amuthu: nectar, something sweet and precious.' }] },
+    sketch: { at: 'identity', sketch: pmSketch, vertical: pmLogo, wide: pmHorizontal, alt: 'Pencil sketches of the cut palmyra fruit and the Tamil name, with the chosen version ticked' },
+    logos: {
+      tiles: [
+        { src: pmLogo, bg: '#FFAF19', cap: 'On nectar yellow', span: 4 },
+        { src: pmMark, bg: '#FFFFFF', cap: 'Mark', span: 2 },
+      ],
+    },
+    colour: [
+      { name: 'Palmyra brown', hex: '#4C1704' },
+      { name: 'Cream', hex: '#F9ECDF' },
+      { name: 'Nectar yellow', hex: '#FFAF19' },
+      { name: 'Leaf olive', hex: '#898128' },
+    ],
+    // the Instagram post: shown in the case study (chapter `at`) and in Concepts on the Work page
+    insta: {
+      at: 'social',
+      url: 'https://www.instagram.com/p/Dgh31qimOBp/',
+      caption: 'Sri Lanka has millions of palmyra trees. What if their foods felt premium?',
+      slides: pmSlides.map((img, i) => ({
+        img,
+        label: ['Panaiyamuthu · A taste of tradition', 'Make a brand from palmyra', 'From sketch to identity', 'The range', 'Packed to be gifted', 'The craft', 'The palmyra gift box', 'Gift the taste you grew up with', 'Follow for the next one'][i],
+        caseStudy: i < 8, // the follow-me end slide only shows on the Work page
+      })),
     },
   },
 };

@@ -14,7 +14,7 @@ const logoFor = (slug: string) => {
 };
 const extra = [{ name: 'ShutterGlow', slug: 'shutterglow' }];
 const brands = [
-  ...projects.map((p) => ({ name: splitTitle(p.title).name.replace(/\s+(re)?brand(ing)?$/i, ''), logo: logoFor(p.slug) })),
+  ...projects.filter((p) => !/self-initiated/i.test(p.type || '')).map((p) => ({ name: splitTitle(p.title).name.replace(/\s+(re)?brand(ing)?$/i, ''), logo: logoFor(p.slug) })),
   ...extra.map((b) => ({ name: b.name, logo: logoFor(b.slug) })),
 ];
 const row = [...brands, ...brands];

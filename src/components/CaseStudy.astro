@@ -7,6 +7,7 @@ import ProjectCard from './ProjectCard.astro';
 import { img, srcset, splitTitle, chapters, tagsOf, vtName } from '../lib/sanity.js';
 import { richText, videoEmbed } from '../lib/text.js';
 import { cases, family } from '../data/cases.js';
+import InstaConcepts from './InstaConcepts.astro';
 interface Props { p: any; others?: { q: any; n: number }[]; }
 const { p, others = [] } = Astro.props;
 const t = splitTitle(p.title);
@@ -105,12 +106,12 @@ const fam = x.family ? family.map((s: string) => ({ slug: s, ...(cases as any)[s
           </div>
 
 
-          {c.id === 'story' && x.story && (
+          {x.story && c.id === (x.story.at || 'story') && (
             <div class="grp" data-reveal>
-              <div class="stage story" style={tint}>
-                <button type="button" class="pic sp" data-lb="x-story" data-i="0" data-full={x.story.photo.src} aria-label="Open the photo full view" style={`--a:${(x.story.photo.width / x.story.photo.height).toFixed(3)}`}>
+              <div class:list={['stage story', !x.story.photo && 'np']} style={tint}>
+                {x.story.photo && <button type="button" class="pic sp" data-lb="x-story" data-i="0" data-full={x.story.photo.src} aria-label="Open the photo full view" style={`--a:${(x.story.photo.width / x.story.photo.height).toFixed(3)}`}>
                   <img src={x.story.photo.src} alt={x.story.alt} width={x.story.photo.width} height={x.story.photo.height} loading="lazy" decoding="async" />
-                </button>
+                </button>}
                 <div class="nm">
                   <p class="nm-w">{x.story.name.map((n: any, i: number) => <>{i > 0 && <span class="plus" aria-hidden="true">+</span>}<span>{n.w}</span></>)}</p>
                   <dl>{x.story.name.map((n: any) => <div><dt>{n.w}</dt><dd>{n.t}</dd></div>)}</dl>
@@ -132,12 +133,12 @@ const fam = x.family ? family.map((s: string) => ({ slug: s, ...(cases as any)[s
             </div>
           )}
 
-          {c.id === 'sketch' && x.sketch && (
+          {x.sketch && c.id === (x.sketch.at || 'sketch') && (
             <div class="grp" data-reveal>
               <div class="stage sk" style={tint}>
                 <figure class="sk-a">
                   <button type="button" class="pic" data-lb="x-sketch" data-i="0" data-full={x.sketch.sketch.src} aria-label="Open the sketches full view">
-                    <img src={x.sketch.sketch.src} alt="Pencil sketches: early yin-yang circles, a fish, a leaf, and the chosen mark ticked" width={x.sketch.sketch.width} height={x.sketch.sketch.height} loading="lazy" decoding="async" />
+                    <img src={x.sketch.sketch.src} alt={x.sketch.alt || 'Pencil sketches: early yin-yang circles, a fish, a leaf, and the chosen mark ticked'} width={x.sketch.sketch.width} height={x.sketch.sketch.height} loading="lazy" decoding="async" />
                   </button>
                   <figcaption>Pencil exploration</figcaption>
                 </figure>
@@ -182,6 +183,12 @@ const fam = x.family ? family.map((s: string) => ({ slug: s, ...(cases as any)[s
             </div>
           )}
 
+          {x.insta && c.id === x.insta.at && (
+            <div class="grp" data-reveal>
+              <div class="stage ig-st-wrap" style={tint}><InstaConcepts only={p.slug} /></div>
+            </div>
+          )}
+
           {c.id === 'colour' && x.colour && (
             <div class="grp" data-reveal>
               <ul class="sw" aria-label="Brand colours" style={`--n:${x.colour.length}`}>
@@ -192,9 +199,12 @@ const fam = x.family ? family.map((s: string) => ({ slug: s, ...(cases as any)[s
             </div>
           )}
 
-          {c.id === 'applications' && x.applications?.tiles && (() => {
-            const ts = x.applications.tiles.map((t: any, i: number) => ({ ...t, i, a: t.img.width / t.img.height }));
-            const rows = [[ts[0]], ts.slice(1)].filter((r) => r.length);
+          {(() => {
+            // photo rows: the applications mockups, or any chapter listed in x.rows
+            const set = x.rows?.[c.id] || (c.id === 'applications' && x.applications?.tiles ? { tiles: x.applications.tiles } : null);
+            if (!set) return null;
+            const ts = set.tiles.map((t: any, i: number) => ({ ...t, i, a: t.img.width / t.img.height }));
+            const rows = (set.oneRow ? [ts] : [[ts[0]], ts.slice(1)]).filter((r: any[]) => r.length);
             return (
               <div class="grp" data-reveal>
                 <div class="stage rows">
@@ -204,7 +214,7 @@ const fam = x.family ? family.map((s: string) => ({ slug: s, ...(cases as any)[s
                       <div class="jr" style={`--sum:${sum.toFixed(3)}`}>
                         {row.map((t: any) => (
                           <figure class="ap" style={`--a:${t.a.toFixed(3)}`}>
-                            <button type="button" class="pic" data-lb="x-apps" data-i={t.i} data-full={t.img.src} aria-label={`Open ${t.cap} full view`}>
+                            <button type="button" class="pic" data-lb={`x-${c.id}`} data-i={t.i} data-full={t.img.src} aria-label={`Open ${t.cap} full view`}>
                               <img src={t.img.src} alt={t.alt} width={t.img.width} height={t.img.height} loading="lazy" decoding="async" draggable="false" />
                             </button>
                             <figcaption>{t.cap}</figcaption>
@@ -571,6 +581,7 @@ const fam = x.family ? family.map((s: string) => ({ slug: s, ...(cases as any)[s
   .stage[style*='--tint'] { background: var(--tint); }
   .story { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: clamp(20px, 4vw, 64px); align-items: center; }
   .story .sp { height: min(var(--fit), 640px); width: auto; aspect-ratio: var(--a); }
+  .story.np { grid-template-columns: minmax(0, 1fr); padding: clamp(24px, 4vw, 56px); }
   .nm-w { font-family: var(--font-head); font-weight: 800; font-size: clamp(36px, 5vw, 72px); letter-spacing: -.035em; line-height: 1; color: var(--ink); display: flex; flex-wrap: wrap; gap: 0 .25em; }
   .plus { color: var(--g400); font-weight: 500; }
   .nm dl { margin: clamp(20px, 3vw, 36px) 0 0; display: grid; gap: 18px; }
@@ -617,7 +628,8 @@ const fam = x.family ? family.map((s: string) => ({ slug: s, ...(cases as any)[s
   .lg { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: clamp(10px, 1.4vw, 18px); }
   .lg-t { position: relative; margin: 0; display: grid; place-items: center; height: min(calc(var(--fit) * .48), 340px); padding: clamp(24px, 4vw, 52px); border-radius: var(--bubble); background: var(--lb, var(--white)); overflow: hidden; }
   .lg-t.s2 { grid-column: span 2; } .lg-t.s3 { grid-column: span 3; } .lg-t.s4 { grid-column: span 4; } .lg-t.s6 { grid-column: span 6; }
-  .lg-t > img { width: 100%; height: 100%; object-fit: contain; }
+  .lg-t { grid-template-rows: minmax(0, 1fr); grid-template-columns: minmax(0, 1fr); } /* the logo always fits the tile, never overflows it */
+  .lg-t > img { width: 100%; height: 100%; min-width: 0; min-height: 0; object-fit: contain; }
   .lg-t.s6 > img { max-width: 560px; }
   .lg-t.mk > img { max-width: 200px; }
   .lg-t.ev.ph { padding: 8px; } /* old logos are images that carry their own margin */
