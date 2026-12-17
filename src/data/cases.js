@@ -3,7 +3,6 @@
 // a story photo with the name's meaning, the logo taken apart, sketch → final, colour swatches,
 // a lead image for Applications, and what the client said. Each piece shows inside the chapter
 // whose id matches (story, the-idea, sketch, colour, applications, client).
-import hsCover from '../assets/cases/healsprout/cover.webp';
 import hsFishbowl from '../assets/cases/healsprout/fishbowl.webp';
 import hsSketch from '../assets/cases/healsprout/sketch.webp';
 import hsStorefront from '../assets/cases/healsprout/storefront.webp';
@@ -15,7 +14,7 @@ export const cases = {
   healsprout: {
     tint: '#FAF5EE',
     ink: '#174F54',
-    cover: { img: hsCover, alt: 'A woman smiling in warm sunlight with her eyes closed, leaf shadows on the wall behind her' },
+    head: { logo: hsMark, bg: '#FAF5EE' }, // header square: the mark on cream
     story: {
       photo: hsFishbowl,
       alt: 'A woman resting her head on her arms, smiling at a goldfish in a glass bowl beside a potted plant',

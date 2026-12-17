@@ -55,12 +55,12 @@ const shots = site(p.slug);
       </dl>
       {chs.length > 1 && <a class="hd-go" href={`#${chs[0].id}`}>Read the case study <span aria-hidden="true">&darr;</span></a>}
     </div>
-    {(x.cover || p.thumb) && (
+    {(x.head || p.thumb) && (
       <div class="hd-r">
-        <div class="cover" style={`view-transition-name:${vtName(p.slug)};--a:${x.cover ? (x.cover.img.width / x.cover.img.height).toFixed(3) : p.thumbDim ? (p.thumbDim.width / p.thumbDim.height).toFixed(3) : 1.6}`}>
-          {x.cover
-            ? <img src={x.cover.img.src} alt={x.cover.alt} width={x.cover.img.width} height={x.cover.img.height} fetchpriority="high" />
-            : <img src={img(p.thumb, 1600)} srcset={srcset(p.thumb, [800, 1200, 1600, 2200])} sizes="(max-width:900px) 100vw, 60vw" alt={p.thumbAlt || `${t.name} cover`} width={p.thumbDim?.width || 1600} height={p.thumbDim?.height || 1000} fetchpriority="high" />}
+        <div class="cover" style={`view-transition-name:${vtName(p.slug)}${x.head ? `;--hb:${x.head.bg}` : ''}`}>
+          {x.head
+            ? <img class="head-logo" src={x.head.logo} alt={`${t.name} logo`} fetchpriority="high" />
+            : <img src={img(p.thumb, 1400, { h: 1400, crop: true })} srcset={srcset(p.thumb, [700, 1000, 1400, 2000], { aspect: 1 })} sizes="(max-width:900px) 100vw, 50vw" alt={p.thumbAlt || `${t.name} cover`} width="1400" height="1400" fetchpriority="high" />}
         </div>
       </div>
     )}
@@ -343,7 +343,9 @@ const shots = site(p.slug);
   .hd-go span { color: var(--burgundy-hi); transition: translate .3s var(--ease); }
   .hd-go:hover span { translate: 0 4px; }
   .hd-r { display: flex; justify-content: center; }
-  .cover { width: 100%; max-width: calc((100svh - var(--nav-h) - 140px) * var(--a)); aspect-ratio: var(--a); border-radius: 24px 24px 24px 6px; overflow: hidden; background: var(--surface); box-shadow: 0 40px 80px -40px rgba(0, 0, 0, .8); animation: cover .9s var(--ease) both; }
+  /* one size for every project: a square, as big as the first window allows */
+  .cover { width: 100%; max-width: calc(100svh - var(--nav-h) - 140px); aspect-ratio: 1; border-radius: 24px 24px 24px 6px; overflow: hidden; background: var(--hb, var(--surface)); box-shadow: 0 40px 80px -40px rgba(0, 0, 0, .8); animation: cover .9s var(--ease) both; }
+  .cover .head-logo { width: 100%; height: 100%; object-fit: contain; padding: 22%; }
   .cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
   @media (max-width: 900px) {
     .hd { grid-template-columns: 1fr; min-height: 0; }
