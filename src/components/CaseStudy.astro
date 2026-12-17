@@ -153,8 +153,19 @@ const fam = x.family ? family.map((s: string) => ({ slug: s, ...(cases as any)[s
           {c.id === 'identity' && x.logos && (
             <div class="grp" data-reveal>
               <div class="stage lg" style={tint}>
-                <figure class="lg-full"><img src={x.logos.full} alt={`The full ${t.name} logo`} loading="lazy" /><figcaption>Logo</figcaption></figure>
-                <figure class="lg-mark"><img src={x.logos.mark} alt={`The ${t.name} mark on its own`} loading="lazy" /><figcaption>Mark</figcaption></figure>
+                {x.logos.tiles.map((k: any) => (
+                  <figure class={`lg-t s${k.span}${k.dark ? ' dk' : ''}${k.cap === 'Mark' ? ' mk' : ''}`} style={`--lb:${k.bg}`}>
+                    <img src={k.src} alt={`${t.name} ${k.cap.toLowerCase()}`} loading="lazy" /><figcaption>{k.cap}</figcaption>
+                  </figure>
+                ))}
+                {(x.logos.patterns || []).map((pt: any, i: number) => (
+                  <figure class="lg-t s3 pat">
+                    <button type="button" class="pic" data-lb="x-pat" data-i={i} data-full={pt.img.src} aria-label={`Open ${pt.cap} full view`}>
+                      <img src={pt.img.src} alt={pt.alt} width={pt.img.width} height={pt.img.height} loading="lazy" decoding="async" />
+                    </button>
+                    <figcaption>{pt.cap}</figcaption>
+                  </figure>
+                ))}
               </div>
             </div>
           )}
@@ -590,11 +601,16 @@ const fam = x.family ? family.map((s: string) => ({ slug: s, ...(cases as any)[s
   .ap.big .pic { position: absolute; inset: 0; aspect-ratio: auto; height: 100%; }
   .ap .pic img { width: 100%; height: 100%; object-fit: cover; }
   /* the logo chapter: full logo beside the mark, on the brand's own colour */
-  .lg { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: clamp(10px, 1.4vw, 18px); }
-  .lg figure { position: relative; margin: 0; display: grid; place-items: center; min-height: min(calc(var(--fit) * .62), 440px); padding: clamp(28px, 5vw, 64px); border-radius: var(--bubble); background: var(--white); }
-  .lg img { width: 100%; height: 100%; max-height: min(calc(var(--fit) * .45), 300px); object-fit: contain; }
-  .lg-mark img { max-width: 220px; }
-  .lg figcaption { position: absolute; left: 14px; bottom: 12px; font-size: 13px; font-weight: 600; color: var(--g600); }
+  .lg { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: clamp(10px, 1.4vw, 18px); }
+  .lg-t { position: relative; margin: 0; display: grid; place-items: center; height: min(calc(var(--fit) * .48), 340px); padding: clamp(24px, 4vw, 52px); border-radius: var(--bubble); background: var(--lb, var(--white)); overflow: hidden; }
+  .lg-t.s2 { grid-column: span 2; } .lg-t.s3 { grid-column: span 3; } .lg-t.s4 { grid-column: span 4; } .lg-t.s6 { grid-column: span 6; }
+  .lg-t > img { width: 100%; height: 100%; object-fit: contain; }
+  .lg-t.s6 > img { max-width: 560px; }
+  .lg-t.mk > img { max-width: 200px; }
+  .lg-t.pat { padding: 0; }
+  .lg-t.pat .pic { position: absolute; inset: 0; height: 100%; border-radius: 0; }
+  .lg-t.pat .pic img { width: 100%; height: 100%; object-fit: cover; }
+  .lg-t figcaption { position: absolute; left: 12px; bottom: 10px; padding: 3px 10px; border-radius: var(--bubble); background: rgba(255, 255, 255, .9); font-size: 12px; font-weight: 600; color: var(--g600); pointer-events: none; }
   .ap figcaption { position: absolute; left: 10px; bottom: 10px; padding: 4px 10px; border-radius: var(--bubble); background: rgba(255, 255, 255, .9); font-size: 12px; font-weight: 600; color: var(--g600); pointer-events: none; }
   /* client: what they said beside the chat itself */
   .client { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(20px, 4vw, 56px); align-items: center; }
@@ -657,8 +673,9 @@ const fam = x.family ? family.map((s: string) => ({ slug: s, ...(cases as any)[s
     .story .sp { height: auto; width: 100%; }
     .sk-arrow { rotate: 90deg; justify-self: center; }
     .sw { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .apps, .client, .lg { grid-template-columns: 1fr; }
-    .lg figure { min-height: 220px; }
+    .apps, .client { grid-template-columns: 1fr; }
+    .lg-t { height: 200px; padding: 22px; grid-column: 1 / -1 !important; }
+    .lg-t.pat { grid-column: span 3 !important; }
     .fam-l { grid-template-columns: 1fr 1fr; }
     .sw { grid-template-columns: repeat(min(var(--n, 4), 2), minmax(0, 1fr)); }
     .ap.big .pic { position: relative; aspect-ratio: 4 / 5; }

@@ -4,8 +4,9 @@ import CaseStudy from '../../components/CaseStudy.astro';
 import { getContent, img, splitTitle } from '../../lib/sanity.js';
 
 export async function getStaticPaths() {
-  const { work, experiments } = await getContent();
-  const projects = [...work, ...experiments];
+  // client work only: concepts live as Instagram-style posts on /work/ (#concepts), with no page of their own
+  const { work } = await getContent();
+  const projects = work;
   return projects.map((p, i) => ({ params: { slug: p.slug }, props: { p, others: projects.map((q, j) => ({ q, n: j + 1 })).slice(i + 1).concat(projects.map((q, j) => ({ q, n: j + 1 })).slice(0, i)) } }));
 }
 const { p, others } = Astro.props;

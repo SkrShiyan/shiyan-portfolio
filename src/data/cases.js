@@ -17,17 +17,24 @@ import lfLogo from '../assets/cases/littleflies/logo.webp';
 import lfBee from '../assets/cases/littleflies/bee.webp';
 // Grace Zone family: the food court and two shops inside it
 import gzLogo from '../assets/cases/grace-zone/logo.svg?url';
-import gzMark from '../assets/cases/grace-zone/mark.svg?url';
+import gzLogoWhite from '../assets/cases/grace-zone/logo-white.svg?url';
 import gzKiosk from '../assets/cases/grace-zone/kiosk.webp';
 import gzApron from '../assets/cases/grace-zone/apron.webp';
 import gzSign from '../assets/cases/grace-zone/sign.webp';
 import csLogo from '../assets/cases/chai-spot/logo.svg?url';
-import csMark from '../assets/cases/chai-spot/mark.svg?url';
+import csLogoCaramel from '../assets/cases/chai-spot/logo-caramel.svg?url';
+import csMarkCaramel from '../assets/cases/chai-spot/mark-caramel.svg?url';
+import csLogoReversed from '../assets/cases/chai-spot/logo-reversed.svg?url';
+import csDoodles from '../assets/cases/chai-spot/pattern-doodles.webp';
+import csPatMark from '../assets/cases/chai-spot/pattern-mark.webp';
 import csMug from '../assets/cases/chai-spot/mug.webp';
 import csSleeve from '../assets/cases/chai-spot/sleeve.webp';
 import csSign from '../assets/cases/chai-spot/sign.webp';
 import ccLogo from '../assets/cases/cane-and-crush/logo.svg?url';
-import ccMark from '../assets/cases/cane-and-crush/mark.svg?url';
+import ccLogoGreen from '../assets/cases/cane-and-crush/logo-green.svg?url';
+import ccMarkGreen from '../assets/cases/cane-and-crush/mark-green.svg?url';
+import ccPatLight from '../assets/cases/cane-and-crush/pattern-light.webp';
+import ccPatGreen from '../assets/cases/cane-and-crush/pattern-green.webp';
 import ccGlasses from '../assets/cases/cane-and-crush/glasses.webp';
 import ccSign from '../assets/cases/cane-and-crush/sign.webp';
 import ccCup from '../assets/cases/cane-and-crush/cup.webp';
@@ -78,19 +85,25 @@ export const cases = {
     head: { logo: lfBee.src, bg: '#FFF9EE' }, // header square: the bee on cream
     card: { logo: lfLogo.src, bg: '#FFF9EE' }, // project-card cover: the full logo on cream
   },
-  // logos = the full logo + the mark on their own (chapter "The logo");
+  // logos.tiles = logo versions on their colours, as on Shiyan's brand boards (span: of 6 columns);
+  // logos.patterns = patterns cut from the brand boards (swap for the real files when they arrive);
   // applications.tiles = local mockups, the first one is the large tile; family = the Grace Zone brands
   'grace-zone-food-court': {
     name: 'Grace Zone',
     tint: '#F2F2F2',
     ink: '#0F110F',
-    head: { logo: gzMark, bg: '#EFEFEF' },
-    card: { logo: gzLogo, bg: '#EFEFEF' },
-    logos: { full: gzLogo, mark: gzMark, bg: '#EFEFEF' },
+    head: { logo: gzLogo, bg: '#B3B3B3' }, // one complete logo, no separate mark
+    card: { logo: gzLogo, bg: '#B3B3B3' },
+    logos: {
+      tiles: [
+        { src: gzLogo, bg: '#B3B3B3', cap: 'Logo', span: 3 },
+        { src: gzLogoWhite, bg: '#0F110E', cap: 'Reversed', span: 3, dark: true },
+      ],
+    },
     colour: [
-      { name: 'Charcoal', hex: '#0F110F' },
-      { name: 'Grey', hex: '#BDBDBD' },
-      { name: 'Off-white', hex: '#F7F7F7' },
+      { name: 'Charcoal', hex: '#0F110E' },
+      { name: 'Light grey', hex: '#EDEDED' },
+      { name: 'Grey', hex: '#B3B3B3' },
     ],
     applications: {
       tiles: [
@@ -105,9 +118,19 @@ export const cases = {
     name: 'Chai Spot',
     tint: '#FEF8E0',
     ink: '#62221A',
-    head: { logo: csMark, bg: '#FEF8E0' },
-    card: { logo: csLogo, bg: '#FEF8E0' },
-    logos: { full: csLogo, mark: csMark, bg: '#FEF8E0' },
+    head: { logo: csMarkCaramel, bg: '#EBB567' },
+    card: { logo: csLogoCaramel, bg: '#EBB567' },
+    logos: {
+      tiles: [
+        { src: csLogoCaramel, bg: '#EBB567', cap: 'Logo', span: 4 },
+        { src: csMarkCaramel, bg: '#EBB567', cap: 'Mark', span: 2 },
+        { src: csLogoReversed, bg: '#62221A', cap: 'Reversed', span: 6, dark: true },
+      ],
+      patterns: [
+        { img: csDoodles, cap: 'Chai doodles', alt: 'A line pattern of chai cups, tea leaves, cinnamon sticks and star anise in brown and caramel on cream' },
+        { img: csPatMark, cap: 'Mark pattern', alt: 'A pattern of the Chai Spot mark in caramel on chai brown' },
+      ],
+    },
     colour: [
       { name: 'Chai brown', hex: '#62221A' },
       { name: 'Caramel', hex: '#EBB567' },
@@ -126,11 +149,22 @@ export const cases = {
     name: 'Cane & Crush',
     tint: '#EEF6E4',
     ink: '#0B6F29',
-    head: { logo: ccMark, bg: '#E6F2DA' },
-    card: { logo: ccLogo, bg: '#E6F2DA' },
-    logos: { full: ccLogo, mark: ccMark, bg: '#E6F2DA' },
+    head: { logo: ccMarkGreen, bg: '#0B6F29' },
+    card: { logo: ccLogoGreen, bg: '#0B6F29' },
+    logos: {
+      tiles: [
+        { src: ccLogoGreen, bg: '#0B6F29', cap: 'Logo', span: 4, dark: true },
+        { src: ccMarkGreen, bg: '#0B6F29', cap: 'Mark', span: 2, dark: true },
+        { src: ccLogo, bg: '#FFFFFF', cap: 'On white', span: 6 },
+      ],
+      patterns: [
+        { img: ccPatLight, cap: 'Light pattern', alt: 'A pattern of sugarcane, leaves, juice cups and splashes in green and yellow on lime' },
+        { img: ccPatGreen, cap: 'Green pattern', alt: 'A pattern of sugarcane, leaves, cups and splashes in lime on green' },
+      ],
+    },
     colour: [
       { name: 'Cane green', hex: '#0B6F29' },
+      { name: 'Lime', hex: '#C8DF51' },
       { name: 'Sun yellow', hex: '#FEDE00' },
     ],
     applications: {
