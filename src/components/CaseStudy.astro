@@ -217,7 +217,8 @@ const shots = site(p.slug);
     )}
   </div>
   {others.length > 0 && (
-    <section class="more" aria-label="More projects" data-rail>
+    <section class="more" aria-label="More projects" data-pin>
+      <div class="pin">
       <div class="more-h">
         <h2 class="h2">More projects<span class="dot">.</span></h2>
         <div class="ctrl">
@@ -226,9 +227,10 @@ const shots = site(p.slug);
           <button type="button" data-next aria-label="Next projects">&rarr;</button>
         </div>
       </div>
-      <ul class="rail" data-drag>
+      <ul class="rail">
         {others.map(({ q, n }) => <li><ProjectCard p={q} n={n} /></li>)}
       </ul>
+      </div>
     </section>
   )}
 </div>
@@ -335,9 +337,14 @@ const shots = site(p.slug);
   .strips .gh { margin-bottom: 10px; }
   .strips .sx + .sx { border-left: 1px solid #d6d6d6; padding-left: clamp(16px, 2.4vw, 36px); }
   .rail[data-drag] { cursor: grab; }
-  .rail.gliding { scroll-snap-type: none; }
+  .rail.gliding, .rail[data-drag] { scroll-snap-type: none; }
+  .more.pinned { margin-top: 0; padding-top: 0; border-top: 0; }
+  .more.pinned .pin { position: sticky; display: flex; flex-direction: column; justify-content: center; padding-top: 24px; }
+  .more.pinned .pin::before { content: ''; display: block; border-top: 1px solid var(--g200); margin-bottom: clamp(28px, 3vw, 40px); }
+  .more.pinned .rail { overflow-x: hidden; scroll-snap-type: none; cursor: grab; }
+  .more.pinned .rail.dragging { cursor: grabbing; }
   /* more projects: a draggable row of cards at the end of every case study */
-  .more { max-width: var(--max); margin: clamp(72px, 10vw, 140px) auto 0; padding-top: clamp(28px, 3vw, 40px); border-top: 1px solid var(--g200); }
+  .more { max-width: calc(var(--max) + 2 * var(--gutter)); padding-inline: var(--gutter); margin: clamp(72px, 10vw, 140px) auto 0; padding-top: clamp(28px, 3vw, 40px); border-top: 1px solid var(--g200); }
   .more-h { display: flex; align-items: end; justify-content: space-between; gap: 16px; margin-bottom: clamp(20px, 3vw, 32px); }
   .more-h .ctrl { margin: 0; }
   .more .rail { gap: clamp(16px, 2vw, 28px); padding-bottom: 8px; scroll-snap-type: x mandatory; }
@@ -464,37 +471,97 @@ const shots = site(p.slug);
     sync();
   });
 
-  // Drag to move through slides with the mouse (touch already swipes). On release it settles on the nearest slide.
+  // Drag with the mouse (touch already swipes): the rail follows the pointer and, on release,
+  // coasts on with the flick's speed and eases to a stop wherever it lands, no snapping to a page.
+  const vel = () => { let pts: [number, number][] = []; return {
+    add: (x: number) => { const t = performance.now(); pts.push([t, x]); pts = pts.filter(([pt]) => t - pt < 100); },
+    get: () => (pts.length < 2 ? 0 : Math.max(-2.5, Math.min(2.5, (pts[pts.length - 1][1] - pts[0][1]) / Math.max(16, pts[pts.length - 1][0] - pts[0][0])))),
+    reset: () => { pts = []; } }; };
   document.querySelectorAll<HTMLElement>('.rail[data-drag]').forEach((rail) => {
     let down = false, moved = false, x0 = 0, s0 = 0;
+    const v = vel();
     rail.addEventListener('pointerdown', (e) => {
       if (e.pointerType !== 'mouse' || e.button !== 0) return;
       e.preventDefault(); // no native link/image drag or text selection
-      down = true; moved = false; x0 = e.clientX; s0 = rail.scrollLeft; (rail as any)._g = null; rail.classList.remove('gliding');
+      down = true; moved = false; x0 = e.clientX; s0 = rail.scrollLeft; (rail as any)._g = null; rail.classList.remove('gliding'); v.reset(); v.add(e.clientX);
     });
     addEventListener('pointermove', (e) => {
       if (!down) return;
       const dx = e.clientX - x0;
+      v.add(e.clientX);
       if (!moved && Math.abs(dx) > 5) { moved = true; rail.classList.add('dragging'); }
       if (moved) rail.scrollLeft = s0 - dx;
     });
-    addEventListener('pointerup', (e) => {
+    addEventListener('pointerup', () => {
       if (!down) return;
       down = false;
-      if (!moved) return;
-      // a short flick is enough: move at least one slide in the drag's direction
-      const items = [...rail.children] as HTMLElement[];
-      const lefts = items.map((it) => it.offsetLeft - items[0].offsetLeft);
-      const from = lefts.reduce((bi, l, i) => (Math.abs(l - s0) < Math.abs(lefts[bi] - s0) ? i : bi), 0);
-      const dx = e.clientX - x0, step = items[0].offsetWidth || 1;
-      const n = Math.abs(dx) < 40 ? 0 : Math.max(1, Math.round(Math.abs(dx) / step));
-      const to = Math.min(items.length - 1, Math.max(0, from + (dx < 0 ? n : -n)));
       rail.classList.remove('dragging');
-      glide(rail, Math.min(lefts[to], rail.scrollWidth - rail.clientWidth));
+      if (!moved) return;
+      const max = rail.scrollWidth - rail.clientWidth;
+      glide(rail, Math.max(0, Math.min(max, rail.scrollLeft - v.get() * 320)));
     });
     rail.addEventListener('click', (e) => { if (moved) { e.preventDefault(); e.stopPropagation(); moved = false; } }, true);
     rail.addEventListener('dragstart', (e) => e.preventDefault());
   });
+
+  // More projects: the section stays put while you scroll down, and the cards move sideways with the scroll.
+  const pin = document.querySelector<HTMLElement>('[data-pin]');
+  if (pin && !reduce) {
+    const box = pin.querySelector<HTMLElement>('.pin')!;
+    const rail = pin.querySelector<HTMLElement>('.rail')!;
+    const items = [...rail.children] as HTMLElement[];
+    const at = pin.querySelector<HTMLElement>('[data-at]')!;
+    const prev = pin.querySelector<HTMLButtonElement>('[data-prev]')!;
+    const next = pin.querySelector<HTMLButtonElement>('[data-next]')!;
+    const bar = document.querySelector<HTMLElement>('[data-chbar]');
+    let dist = 0, start = 0, top = 0;
+    pin.classList.add('pinned');
+    items.forEach((it) => it.querySelector('[data-reveal]')?.classList.add('in'));
+    const sync = () => {
+      start = pin.getBoundingClientRect().top + scrollY - top;
+      const p = dist ? Math.min(1, Math.max(0, (scrollY - start) / dist)) : 0;
+      rail.scrollLeft = p * dist;
+      let k = 0; items.forEach((it, i) => { if (it.offsetLeft - items[0].offsetLeft <= rail.scrollLeft + 8) k = i; });
+      at.textContent = String(k + 1);
+      prev.disabled = p <= 0.001; next.disabled = p >= 0.999;
+    };
+    const measure = () => {
+      top = (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--nav-h')) || 72) + (bar?.offsetHeight || 0);
+      box.style.top = `${top}px`;
+      box.style.height = `${innerHeight - top}px`;
+      dist = Math.max(0, rail.scrollWidth - rail.clientWidth);
+      pin.style.height = `${innerHeight - top + dist}px`;
+      sync();
+    };
+    measure();
+    addEventListener('resize', measure);
+    addEventListener('load', measure);
+    new ResizeObserver(measure).observe(rail);
+    addEventListener('scroll', sync, { passive: true });
+    // arrows and mouse drag move the page, which moves the cards
+    const goTo = (x: number) => scrollTo({ top: start + Math.max(0, Math.min(dist, x)), behavior: 'smooth' });
+    const cur = () => +at.textContent! - 1;
+    prev.addEventListener('click', () => goTo(items[Math.max(0, cur() - 1)].offsetLeft - items[0].offsetLeft));
+    next.addEventListener('click', () => goTo(items[Math.min(items.length - 1, cur() + 1)].offsetLeft - items[0].offsetLeft));
+    let down = false, moved = false, x0 = 0, y0 = 0;
+    const v = vel();
+    rail.addEventListener('pointerdown', (e) => {
+      if (e.pointerType !== 'mouse' || e.button !== 0) return;
+      e.preventDefault(); down = true; moved = false; x0 = e.clientX; y0 = scrollY; v.reset(); v.add(e.clientX);
+    });
+    addEventListener('pointermove', (e) => {
+      if (!down) return;
+      const dx = e.clientX - x0; v.add(e.clientX);
+      if (!moved && Math.abs(dx) > 5) { moved = true; rail.classList.add('dragging'); }
+      if (moved) scrollTo({ top: y0 - dx, behavior: 'instant' as ScrollBehavior });
+    });
+    addEventListener('pointerup', () => {
+      if (!down) return;
+      down = false; rail.classList.remove('dragging');
+      if (moved) scrollTo({ top: scrollY - v.get() * 320, behavior: 'smooth' });
+    });
+    rail.addEventListener('click', (e) => { if (moved) { e.preventDefault(); e.stopPropagation(); moved = false; } }, true);
+  }
 
   // Chapter bar: highlight where you are.
   const bar = document.querySelector('[data-chbar]');
