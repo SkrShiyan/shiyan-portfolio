@@ -45,7 +45,7 @@ const shots = site(p.slug);
 const fam = x.family ? family.map((s: string) => ({ slug: s, ...(cases as any)[s] })) : [];
 ---
 <header class="cs-head">
-  <div class="hd">
+  <div class:list={['hd', x.head?.narrow && 'narrow']}>
     <div class="hd-l">
       <a class="back" href="/work/#work">&larr; All work</a>
       <p class="label">{tags.includes('Concept') ? 'Brand concept · fictional brand' : (p.type || t.tag)}</p>
@@ -456,13 +456,16 @@ const fam = x.family ? family.map((s: string) => ({ slug: s, ...(cases as any)[s
   .hd-go span { color: var(--burgundy-hi); transition: translate .3s var(--ease); }
   .hd-go:hover span { translate: 0 4px; }
   .hd-r { display: flex; justify-content: center; }
+  /* long names (e.g. Panaiyamuthu): more room for the title, a smaller square */
+  .hd.narrow { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); }
+  .hd.narrow .cover { max-width: min(100%, calc(100svh - var(--nav-h) - 240px)); }
   /* one size for every project: a square, as big as the first window allows */
   .cover { width: 100%; max-width: calc(100svh - var(--nav-h) - 140px); aspect-ratio: 1; border-radius: 24px 24px 24px 6px; overflow: hidden; background: var(--hb, var(--surface)); box-shadow: 0 40px 80px -40px rgba(0, 0, 0, .8); animation: cover .9s var(--ease) both; }
   .cover .head-logo { width: 100%; height: 100%; object-fit: contain; padding: 22%; }
   .cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
   @media (max-width: 900px) {
-    .hd { grid-template-columns: 1fr; min-height: 0; }
-    .cover { max-width: none; }
+    .hd, .hd.narrow { grid-template-columns: 1fr; min-height: 0; }
+    .cover, .hd.narrow .cover { max-width: none; }
   }
   @keyframes cover { from { opacity: 0; transform: translateY(24px); } }
 

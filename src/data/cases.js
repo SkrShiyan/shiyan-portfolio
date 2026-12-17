@@ -14,7 +14,7 @@ import hsChat from '../assets/cases/healsprout/client-chat.webp';
 
 // LittleFlies: the logo PNG from the website files (no SVG yet)
 import lfBee from '../assets/cases/littleflies/bee.webp';
-import lfVertical from '../assets/cases/littleflies/logo-vertical.webp'; // bee stacked above the wordmark, made from the PNG
+import lfVertical from '../assets/cases/littleflies/logo-vertical.svg?url'; // Shiyan's vertical logo: bee above the wordmark
 // Grace Zone family: the food court and two shops inside it
 import gzLogo from '../assets/cases/grace-zone/logo.svg?url';
 import gzLogoWhite from '../assets/cases/grace-zone/logo-white.svg?url';
@@ -29,7 +29,6 @@ import csMug from '../assets/cases/chai-spot/mug.webp';
 import csSleeve from '../assets/cases/chai-spot/sleeve.webp';
 import csSign from '../assets/cases/chai-spot/sign.webp';
 import ccLogo from '../assets/cases/cane-and-crush/logo.svg?url';
-import ccLogoGreen from '../assets/cases/cane-and-crush/logo-green.svg?url';
 import ccMarkGreen from '../assets/cases/cane-and-crush/mark-green.svg?url';
 import ccGlasses from '../assets/cases/cane-and-crush/glasses.webp';
 import ccSign from '../assets/cases/cane-and-crush/sign.webp';
@@ -106,7 +105,7 @@ export const cases = {
   },
   'littleflies-rebranding': {
     head: { logo: lfBee.src, bg: '#FFF9EE' }, // header square: the bee on cream
-    card: { logo: lfVertical.src, bg: '#FFF9EE' }, // project-card cover: the vertical logo on cream
+    card: { logo: lfVertical, bg: '#FFF9EE' }, // project-card cover: the vertical logo on cream
   },
   // logos.tiles = the full logo and the mark in the brand's colours, made from Shiyan's SVGs (span: of 6 columns);
   // applications.tiles = local mockups, the first one is the large tile; family = the Grace Zone brands
@@ -168,10 +167,10 @@ export const cases = {
     tint: '#EEF6E4',
     ink: '#0B6F29',
     head: { logo: ccMarkGreen, bg: '#0B6F29' },
-    card: { logo: ccLogoGreen, bg: '#0B6F29' },
+    card: { logo: ccLogo, bg: '#0B6F29' },
     logos: {
       tiles: [
-        { src: ccLogoGreen, bg: '#0B6F29', cap: 'Logo', span: 4, dark: true },
+        { src: ccLogo, bg: '#0B6F29', cap: 'Logo', span: 4, dark: true },
         { src: ccMarkGreen, bg: '#0B6F29', cap: 'Mark', span: 2, dark: true },
         { src: ccLogo, bg: '#FFFFFF', cap: 'On white', span: 6 },
       ],
@@ -233,7 +232,7 @@ export const cases = {
     name: 'Panaiyamuthu',
     tint: '#F9ECDF',
     ink: '#4C1704',
-    head: { logo: pmMark, bg: '#F9ECDF' },
+    head: { logo: pmMark, bg: '#F9ECDF', narrow: true }, // long name: smaller header square so the title fits
     card: { logo: pmLogo, bg: '#F9ECDF' },
     // rows of photos inside a chapter (key = chapter id); oneRow keeps them side by side
     rows: {
@@ -267,9 +266,8 @@ export const cases = {
       { name: 'Nectar yellow', hex: '#FFAF19' },
       { name: 'Leaf olive', hex: '#898128' },
     ],
-    // the Instagram post: shown in the case study (chapter `at`) and in Concepts on the Work page
+    // the Instagram post: shown in Concepts on the Work page, with a link to this case study
     insta: {
-      at: 'social',
       url: 'https://www.instagram.com/p/Dgh31qimOBp/',
       caption: 'Sri Lanka has millions of palmyra trees. What if their foods felt premium?',
       slides: pmSlides.map((img, i) => ({
