@@ -11,7 +11,7 @@ export async function getStaticPaths() {
 const { p, next } = Astro.props;
 const t = splitTitle(p.title);
 ---
-<Base title={`${t.name}, ${p.type || 'Project'} | Shiyan SKR`} description={p.description} image={p.thumb ? img(p.thumb, 1200, { h: 630, crop: true }) : undefined}>
+<Base title={`${t.name}, ${p.type || 'Project'} | Shiyan SKR`} description={p.description} image={p.thumb ? img(p.thumb, 1200, { h: 630, crop: true, fm: 'jpg' }) : undefined}>
   <article>
     <CaseStudy p={p} />
   </article>

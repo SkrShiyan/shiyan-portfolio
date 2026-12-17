@@ -73,26 +73,53 @@ function normalise(data) {
 }
 
 // Core content only: the site uses its own layout, not the order of Sanity's blocks.
-export function caseData(p) {
-  const blocks = p.blocks || [];
-  const texts = blocks.filter((b) => b._type === 'textBlock' && b.body).map((b) => ({ heading: b.heading || '', body: b.body }));
-  blocks.filter((b) => b._type === 'imageTextBlock' && b.body).forEach((b) => texts.push({ heading: b.heading || '', body: b.body }));
-  const images = [];
-  const seen = new Set([p.thumb]);
-  const add = (url, alt, caption, dim) => { if (url && !seen.has(url)) { seen.add(url); images.push({ url, alt: alt || '', caption: caption || '', dim }); } };
-  for (const b of blocks) {
-    if (b._type === 'singleImageBlock' || b._type === 'imageTextBlock') add(b.img, b.alt || b.heading, b.caption || b.heading, b.dim);
-    if (b._type === 'imageGalleryBlock') (b.images || []).forEach((im) => add(im.url, im.alt, im.caption, im.dim));
+// A case study as chapters. Each text block opens a chapter; the visual blocks that follow belong to it.
+// Visual blocks right after another visual chapter join it (e.g. post templates + carousels = Social).
+// A visual block after a chapter that already has its own text + visuals opens a new chapter.
+const SHORT = [
+  [/overview/i, 'Overview'], [/social|post|carousel|instagram/i, 'Social'], [/print/i, 'Print'], [/cover/i, 'Covers'],
+  [/web/i, 'Website'], [/guideline/i, 'Guidelines'], [/identity|logo/i, 'Identity'], [/packag/i, 'Packaging'],
+  [/application/i, 'Applications'], [/deliverable/i, 'Deliverables'], [/direction/i, 'Direction'], [/colou?r/i, 'Colour'],
+  [/evolution/i, 'Evolution'], [/journey/i, 'Journey'], [/experiment/i, 'Experiment'], [/what if/i, 'The idea'],
+];
+const shortLabel = (h = '') => (SHORT.find(([re]) => re.test(h)) || [null, h.split(/\s+/).slice(0, 2).join(' ')])[1];
+const kebab = (x) => x.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+
+export function chapters(p) {
+  const out = [];
+  let cur = null;
+  const open = (title, text, fromVisual) => { cur = { title, text, fromVisual, groups: [] }; out.push(cur); };
+  for (const b of p.blocks || []) {
+    if (b._type === 'textBlock' || (b._type === 'imageTextBlock' && b.body)) {
+      open(b.heading || 'Notes', b.body, false);
+      if (b._type === 'imageTextBlock' && b.img) cur.groups.push({ kind: 'set', heading: '', images: [{ url: b.img, alt: b.alt || b.heading || '', caption: b.caption || '', dim: b.dim }] });
+      continue;
+    }
+    let g = null;
+    if (b._type === 'carouselBlock' && b.images?.length) g = { kind: 'carousel', heading: b.heading || '', images: b.images };
+    else if (b._type === 'imageGalleryBlock' && b.images?.length) g = { kind: 'set', heading: b.heading || '', images: b.images };
+    else if (b._type === 'singleImageBlock' && b.img) g = { kind: 'set', heading: b.heading || '', images: [{ url: b.img, alt: b.alt || b.heading || '', caption: b.caption || '', dim: b.dim }] };
+    else if (b._type === 'videoEmbedBlock' && b.videoUrl) g = { kind: 'video', heading: b.heading || '', url: b.videoUrl, caption: b.caption };
+    if (!g) continue;
+    const joins = cur && (cur.groups.length === 0 || cur.fromVisual);
+    if (!joins) open(g.heading || 'Work', '', true);
+    cur.groups.push(g);
   }
-  const carousels = blocks
-    .filter((b) => b._type === 'carouselBlock' && b.images?.length)
-    .map((b) => ({ heading: b.heading || 'Slides', images: b.images }));
-  const videos = blocks.filter((b) => b._type === 'videoEmbedBlock' && b.videoUrl).map((b) => ({ heading: b.heading, url: b.videoUrl, caption: b.caption }));
-  // one picture per story step: first image of each visual block, else the cover
-  const stepImages = blocks
-    .map((b) => b.img || b.images?.[0]?.url)
-    .filter(Boolean);
-  return { texts, images, carousels, videos, stepImages };
+  const used = new Set();
+  for (const c of out) {
+    let label = shortLabel(c.title), id = kebab(label) || 'part', n = 2;
+    while (used.has(id)) id = `${kebab(label)}-${n++}`;
+    used.add(id);
+    Object.assign(c, { label, id });
+    for (const g of c.groups) {
+      if (!g.images) continue;
+      const a = g.images.map((im) => (im.dim ? im.dim.width / im.dim.height : 1));
+      g.aspects = a;
+      g.landscape = a.every((x) => x > 1.2);
+      g.same = a.every((x) => Math.abs(x - a[0]) < 0.02);
+    }
+  }
+  return out;
 }
 
 // Sanity image CDN: resize and serve modern formats.
@@ -101,6 +128,7 @@ export function img(url, w, opts = {}) {
   const p = new URLSearchParams({ w: String(w), auto: 'format', fit: 'max', q: String(opts.q || 80) });
   if (opts.h) p.set('h', String(opts.h));
   if (opts.crop) p.set('fit', 'crop');
+  if (opts.fm) { p.delete('auto'); p.set('fm', opts.fm); }
   return `${url}?${p}`;
 }
 
