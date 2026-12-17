@@ -512,6 +512,7 @@ const fam = x.family ? family.map((s: string) => ({ slug: s, ...(cases as any)[s
   .strips { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: clamp(16px, 2.4vw, 36px); }
   .strips .gh { margin-bottom: 10px; }
   .strips .sx + .sx { border-left: 1px solid #d6d6d6; padding-left: clamp(16px, 2.4vw, 36px); }
+  .strips .sx:has(+ .sx) { padding-right: clamp(16px, 2.4vw, 36px); } /* same inner width both sides of the line, so slides match */
   .rail[data-drag] { cursor: grab; }
   .rail.gliding, .rail[data-drag] { scroll-snap-type: none; }
   /* Grace Zone family: the three linked brands */
@@ -684,6 +685,7 @@ const fam = x.family ? family.map((s: string) => ({ slug: s, ...(cases as any)[s
     .phone { width: 24vw; right: 10px; bottom: 10px; border-width: 4px; border-radius: 14px; }
     .site { padding-bottom: 48px; }
     .strips .sx + .sx { border-left: 0; padding-left: 0; border-top: 1px solid #d6d6d6; padding-top: 16px; }
+    .strips .sx:has(+ .sx) { padding-right: 0; }
     .lb[open] { grid-template-columns: 0 1fr 0; }
     .lb-nav { display: none; }
   }

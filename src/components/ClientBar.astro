@@ -3,6 +3,7 @@
 // Logos: drop a file named after the project slug into src/assets/clients/
 // (e.g. healsprout.svg or healsprout.png, full colour on transparent; the bar is white).
 // Until a logo is there, a placeholder box shows the brand name.
+// Brands without a case study on the site go in `extra` (logo file named after the slug given here).
 import { splitTitle } from '../lib/sanity.js';
 interface Props { projects: any[]; }
 const { projects } = Astro.props;
@@ -11,7 +12,11 @@ const logoFor = (slug: string) => {
   const hit = Object.entries(files).find(([path]) => path.split('/').pop()!.replace(/\.\w+$/, '').toLowerCase() === slug.toLowerCase());
   return hit ? hit[1].default : null;
 };
-const brands = projects.map((p) => ({ name: splitTitle(p.title).name.replace(/\s+(re)?brand(ing)?$/i, ''), logo: logoFor(p.slug) }));
+const extra = [{ name: 'ShutterGlow', slug: 'shutterglow' }];
+const brands = [
+  ...projects.map((p) => ({ name: splitTitle(p.title).name.replace(/\s+(re)?brand(ing)?$/i, ''), logo: logoFor(p.slug) })),
+  ...extra.map((b) => ({ name: b.name, logo: logoFor(b.slug) })),
+];
 const row = [...brands, ...brands];
 ---
 {brands.length > 0 && (
