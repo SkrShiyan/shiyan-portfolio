@@ -12,6 +12,23 @@ import hsWide from '../assets/cases/healsprout/logo-wide.svg?url';
 import hsVertical from '../assets/cases/healsprout/logo-vertical.svg?url';
 import hsChat from '../assets/cases/healsprout/client-chat.webp';
 
+// Grace Zone family: the food court and two shops inside it
+import gzLogo from '../assets/cases/grace-zone/logo.svg?url';
+import gzMark from '../assets/cases/grace-zone/mark.svg?url';
+import gzKiosk from '../assets/cases/grace-zone/kiosk.webp';
+import gzApron from '../assets/cases/grace-zone/apron.webp';
+import gzSign from '../assets/cases/grace-zone/sign.webp';
+import csLogo from '../assets/cases/chai-spot/logo.svg?url';
+import csMark from '../assets/cases/chai-spot/mark.svg?url';
+import csMug from '../assets/cases/chai-spot/mug.webp';
+import csSleeve from '../assets/cases/chai-spot/sleeve.webp';
+import csSign from '../assets/cases/chai-spot/sign.webp';
+import ccLogo from '../assets/cases/cane-and-crush/logo.svg?url';
+import ccMark from '../assets/cases/cane-and-crush/mark.svg?url';
+import ccGlasses from '../assets/cases/cane-and-crush/glasses.webp';
+import ccSign from '../assets/cases/cane-and-crush/sign.webp';
+import ccCup from '../assets/cases/cane-and-crush/cup.webp';
+
 export const cases = {
   healsprout: {
     tint: '#FAF5EE',
@@ -54,4 +71,71 @@ export const cases = {
       shot: hsChat, // names blurred in the screenshot
     },
   },
+  // logos = the full logo + the mark on their own (chapter "The logo");
+  // applications.tiles = local mockups, the first one is the large tile; family = the Grace Zone brands
+  'grace-zone-food-court': {
+    name: 'Grace Zone',
+    tint: '#F2F2F2',
+    ink: '#0F110F',
+    head: { logo: gzMark, bg: '#EFEFEF' },
+    card: { logo: gzLogo, bg: '#EFEFEF' },
+    logos: { full: gzLogo, mark: gzMark, bg: '#EFEFEF' },
+    colour: [
+      { name: 'Charcoal', hex: '#0F110F' },
+      { name: 'Grey', hex: '#BDBDBD' },
+      { name: 'Off-white', hex: '#F7F7F7' },
+    ],
+    applications: {
+      tiles: [
+        { img: gzKiosk, cap: 'Kiosk', alt: 'A Grace Zone food kiosk on a street corner, the logo on the white roof panel' },
+        { img: gzApron, cap: 'Apron', alt: 'A smiling staff member in a grey apron with the Grace Zone logo, behind a counter' },
+        { img: gzSign, cap: 'Hanging sign', alt: 'A round grey hanging sign with the Grace Zone logo on a wall bracket' },
+      ],
+    },
+    family: true,
+  },
+  'chai-spot-branding': {
+    name: 'Chai Spot',
+    tint: '#FEF8E0',
+    ink: '#62221A',
+    head: { logo: csMark, bg: '#FEF8E0' },
+    card: { logo: csLogo, bg: '#FEF8E0' },
+    logos: { full: csLogo, mark: csMark, bg: '#FEF8E0' },
+    colour: [
+      { name: 'Chai brown', hex: '#62221A' },
+      { name: 'Caramel', hex: '#EBB567' },
+      { name: 'Milk cream', hex: '#FEF8E0' },
+    ],
+    applications: {
+      tiles: [
+        { img: csMug, cap: 'Mug', alt: 'A cup of chai in a ceramic mug with the Chai Spot logo, cinnamon sticks and a small menu card beside it' },
+        { img: csSleeve, cap: 'Cup sleeve', alt: 'A takeaway cup with a kraft sleeve printed with the Chai Spot logo' },
+        { img: csSign, cap: 'Hanging sign', alt: 'A round cream hanging sign with the Chai Spot logo on an iron bracket' },
+      ],
+    },
+    family: true,
+  },
+  'Cane-and-crush-branding': {
+    name: 'Cane & Crush',
+    tint: '#EEF6E4',
+    ink: '#0B6F29',
+    head: { logo: ccMark, bg: '#E6F2DA' },
+    card: { logo: ccLogo, bg: '#E6F2DA' },
+    logos: { full: ccLogo, mark: ccMark, bg: '#E6F2DA' },
+    colour: [
+      { name: 'Cane green', hex: '#0B6F29' },
+      { name: 'Sun yellow', hex: '#FEDE00' },
+    ],
+    applications: {
+      tiles: [
+        { img: ccGlasses, cap: 'Glasses', alt: 'Two glasses of iced sugarcane juice printed with the Cane & Crush logo, on a wooden table with cut cane' },
+        { img: ccSign, cap: 'Wall sign', alt: 'A round green wall sign with the Cane & Crush sugarcane character and name' },
+        { img: ccCup, cap: 'Cup', alt: 'A takeaway cup with a green lid and the Cane & Crush logo, sugarcane and limes behind it' },
+      ],
+    },
+    family: true,
+  },
 };
+
+// the Grace Zone food court and the shops inside it, in this order
+export const family = ['grace-zone-food-court', 'chai-spot-branding', 'Cane-and-crush-branding'];
