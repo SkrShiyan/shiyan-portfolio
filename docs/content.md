@@ -12,6 +12,10 @@ Copy that lives in the code (not in Sanity). Project content lives in Sanity (`d
 
 ## Services (public)
 
+- Label: Services
+- Title: **What I can do for you.**
+- Lead line: From the first logo to the live website, one designer keeps it all looking like one brand.
+
 | Service | One line | Typical deliverables |
 | --- | --- | --- |
 | Logo & brand identity | A brand that looks the same everywhere it shows up. | Logo or rebrand, colours and type, brand guidelines, Canva brand kit |
@@ -23,16 +27,19 @@ No print services listed (2026-12-17).
 
 ## How a project runs
 
-1. **Talk:** a short chat about the business, the goal and the deadline.
-2. **Direction:** one clear design direction to agree on before details.
-3. **Design:** the full set of pieces, with rounds of changes along the way.
-4. **Hand-over:** final files, a simple guide, and help after launch.
+Section removed from the site (2026-12-17). Its promises now sit in Contact as three ticked lines.
 
 ## About (live)
 
-I'm a brand and visual designer. I taught myself design, made it my focus in 2019 and started freelancing in 2020. Today I'm Lead Graphic Designer at araCreate Lanka, and I run HATTTRIK Studio, a custom jersey design studio.
+I'm Shiyan, a Brand & Visual Designer from Sri Lanka, currently working as a Lead Graphic Designer at araCreate Lanka.
 
-I like projects where the logo, the social posts, the printed pieces and the website all need to feel like one brand, and I can build the website too.
+My work spans branding, visual identity, digital design and creative communication. Over the years, I've collaborated with businesses and creative teams on projects across different industries.
+
+Outside design, I'm interested in photography, cinematography and exploring new creative technologies.
+
+Tools shown: Photoshop, Illustrator, Canva, VS Code, HTML5, CSS, JavaScript, WordPress, n8n, Claude, Meta Ads.
+
+Brands bar ("Brands I've designed for"): client projects from Sanity plus ShutterGlow and HATTTRIK Studio. Chai Spot and Cane & Crush sit on soft brand tints so their white outlines show.
 
 ## Contact
 
@@ -40,7 +47,18 @@ I like projects where the logo, the social posts, the printed pieces and the web
 - WhatsApp: +94 75 606 9258 (wa.me/94756069258)
 - Instagram / Facebook: shiyan.etc
 - LinkedIn: linkedin.com/in/shiyan-sriskantharasa-82ba77278
-- Reply line: I usually reply within a day.
+- Badge: Open for freelance projects
+- Line: Tell me about the business, what you need and when. Based in Sri Lanka, working with clients anywhere.
+- Ticks: Reply within a day · One clear direction first · Final files and a simple guide
+- Cards: Email (with Copy button) · WhatsApp
+- Chat button: Start the conversation
+
+## Footer
+
+- Sign-off (every page except Work, which ends with Contact): **Let's build your brand.** + Start a project
+- Line: Brand & visual designer. Logos, social, decks and websites that feel like one brand.
+- Columns: Pages · Find me (Instagram, LinkedIn, WhatsApp, Email) · Based in Sri Lanka, with live local time (GMT+5:30)
+- Back to top, then the credits line.
 
 ## Experience (correct version)
 
@@ -65,5 +83,7 @@ Sanity's freelance entry still says Jan 2021 to Jan 2025: fix only with Shiyan's
 | AANIVER | aaniver-brand-identity-refinement | branding | |
 | Batikfly | batikfly-sri-lankan-airline-concept | concept | fictional; some visuals AI-assisted, say so |
 
-Not yet in Sanity: HATTTRIK Studio, "Make a Brand" concepts.
+| Panaiyamuthu | panaiyamuthu-brand-concept | branding | self-initiated "Make a Brand" concept; images AI-assisted, say so; third on the Work page; kept out of the brands bar |
+
+Not yet in Sanity: HATTTRIK Studio (logo is in the brands bar only), other "Make a Brand" concepts.
 Never public: The Culture Cafe (araCreate, internal only). Company projects (Aarini/Prodsphere, The Regen Room, Ocean Stars Trust, AsiaBerlin) only after company approval.
