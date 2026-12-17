@@ -9,6 +9,8 @@ This is my portfolio repo, SkrShiyan/shiyan-portfolio. Read CLAUDE.md, HANDOFF.m
 
 Then tell me in 3 or 4 lines where things stand and what the next build session is. For design work, show me the plan in chat and wait for my OK before building. Work in short steps, push to main when a step works, and at the end update HANDOFF.md, docs/session-log.md and docs/decisions.md and push.
 
+Rules: the portfolio is personal, so don't write anything into the araCreate shared brain. Never name the Heal Sprout client on the site.
+
 Today I want to: [write what you want, or "continue with the next session"]
 ```
 

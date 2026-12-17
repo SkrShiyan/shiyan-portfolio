@@ -2,6 +2,14 @@
 
 Newest first. At the end of every session add: date, account/device if known, what was done, what is next. Keep each entry to a few lines.
 
+## 2026-12-17 · account 2 (shiyan-aracreate)
+- New case-study template: two-column top with a 1:1 square visual, chapter bar with Share, fit-to-window visuals, light pop-up, "More projects" pinned row at the end.
+- LittleFlies reorganised (drag rail with momentum, carousels together, website screenshots + Visit button).
+- Heal Sprout case study built from Shiyan's SVG export and photos; Sanity text and title updated; client not named.
+- `/work/`: cards 3 per row with one-line hooks, filter counts, h1, safer jump back to the hero; Heal Sprout card shows its logo on cream; Services regrouped into four (no print); brands bar on white with logo or placeholder boxes. A short-lived "work first" intro was tried and reverted to the original About.
+- Core logo SVGs kept in `brand-files/healsprout/`.
+- Next: logos for the other projects; next case study.
+
 ## 2026-12-15 (build day) · account 2 (shiyan-aracreate)
 - Build session 1 + hero work, all live: new tokens (Montserrat), GSAP/Lenis removed, nav/footer, project cards + filters, case-study and 404 restyle.
 - Cinematic hero with the arms-crossed photo: type walls, floating tools and drawn bits, logo-construction grid, dolly-in on load. Location removed everywhere.
