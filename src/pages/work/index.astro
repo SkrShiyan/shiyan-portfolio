@@ -2,7 +2,7 @@
 import Base from '../../layouts/Base.astro';
 import ProjectCard from '../../components/ProjectCard.astro';
 import ClientBar from '../../components/ClientBar.astro';
-import { getContent, tagsOf } from '../../lib/sanity.js';
+import { getContent, tagsOf, img, srcset, splitTitle } from '../../lib/sanity.js';
 import photoshop from '../../assets/tools/photoshop.svg';
 import illustrator from '../../assets/tools/illustrator.svg';
 import canva from '../../assets/tools/canva.svg';
@@ -12,9 +12,10 @@ import html from '../../assets/tools/html.svg';
 
 const { settings, work, experiments } = await getContent();
 const projects = [...work, ...experiments];
-// The first project is wide; the rest share equal halves.
-const spanAt = (i: number) => (i === 0 ? 12 : 6);
+// The first project is wide; the rest sit three to a row.
+const spanAt = (i: number) => (i === 0 ? 12 : 4);
 const filters = ['All', ...['Branding', 'Web', 'Concept'].filter((f) => projects.some((p) => tagsOf(p).includes(f)))];
+const countOf = (f: string) => (f === 'All' ? projects.length : projects.filter((p) => tagsOf(p).includes(f)).length);
 
 // Copy from docs/content.md (edit there first).
 const services = [
@@ -46,18 +47,60 @@ const waText = digits ? '+' + digits.replace(/^(\d{2})(\d{2})(\d{3})(\d+)$/, '$1
 ---
 <Base title="Work, Shiyan SKR" description="Brand identities, websites and social work by Shiyan SKR, brand and visual designer.">
 
-  <section class="band first about" id="about" aria-labelledby="about-h">
-    <div class="wrap ab">
+  <section class="band first about intro" aria-labelledby="intro-h">
+    <div class="wrap ib">
       <div data-reveal>
-        <p class="label">About</p>
-        <h2 class="h2" id="about-h">Hi, I'm Shiyan<span class="dot">.</span></h2>
+        <a class="back" href="/">&uarr; Intro</a>
+        <h1 class="h2" id="intro-h">Hi, I'm Shiyan<span class="dot">.</span></h1>
         <p class="big">I'm a brand and visual designer. I taught myself design, made it my focus in 2019 and started freelancing in 2020. Today I'm Lead Graphic Designer at araCreate Lanka, and I run HATTTRIK Studio, a custom jersey design studio.</p>
-        <p class="muted">I like projects where the logo, the social posts, the printed pieces and the website all need to feel like one brand, and I can build the website too.</p>
         <dl class="stats">
           <div><dt data-count="2019" data-from="2009">2019</dt><dd>Design became my focus</dd></div>
           <div><dt data-count="2020" data-from="2010">2020</dt><dd>Started freelancing</dd></div>
           <div><dt data-count={projects.length} data-from="0">{projects.length}</dt><dd>Projects on this site</dd></div>
         </dl>
+        <div class="go">
+          <a class="btn main" href="#work">See my work <span class="arr" aria-hidden="true">&darr;</span></a>
+          <a class="btn" href="#contact">Start a project</a>
+        </div>
+      </div>
+      <ul class="peek" data-reveal aria-label="Latest projects">
+        {projects.slice(0, 3).map((q, i) => (
+          <li style={`--i:${i}`}>
+            <a href={`/work/${q.slug}/`}>
+              <img src={img(q.thumb, 700, { h: 525, crop: true })} srcset={srcset(q.thumb, [400, 700, 1000], { aspect: 4 / 3 })} sizes="(max-width:860px) 40vw, 260px" alt="" width="700" height="525" loading="eager" decoding="async" />
+              <span>{splitTitle(q.title).name}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <ClientBar projects={work} />
+
+  <section class="band paper" id="work" aria-labelledby="work-h">
+    <div class="wrap">
+      <div class="head" data-reveal>
+        <div>
+          <p class="label">Selected work</p>
+          <h2 class="h2" id="work-h">Brands, start to finish<span class="dot">.</span></h2>
+        </div>
+        <div class="chips" role="group" aria-label="Filter projects" data-filters hidden>
+          {filters.map((f, i) => <button type="button" class="chip" aria-pressed={i === 0 ? 'true' : 'false'} data-f={f}>{f === 'Concept' ? 'Concepts' : f} <span class="cnt">{countOf(f)}</span></button>)}
+        </div>
+      </div>
+      <div class="grid" data-grid>
+        {projects.map((p, i) => <ProjectCard p={p} n={i + 1} span={spanAt(i)} eager={i < 4} hook />)}
+      </div>
+    </div>
+  </section>
+
+  <section class="band about" id="about" aria-labelledby="about-h">
+    <div class="wrap ab">
+      <div data-reveal>
+        <p class="label">About</p>
+        <h2 class="h2" id="about-h">More about me<span class="dot">.</span></h2>
+        <p class="big">I like projects where the logo, the social posts, the printed pieces and the website all need to feel like one brand, and I can build the website too.</p>
         <ul class="tools" aria-label="Tools I use">
           {tools.map((t, i) => <li style={`--i:${i}`}><img src={t.src} alt={t.name} width="28" height="28" loading="lazy" /><span>{t.name}</span></li>)}
         </ul>
@@ -76,25 +119,6 @@ const waText = digits ? '+' + digits.replace(/^(\d{2})(\d{2})(\d{3})(\d+)$/, '$1
             </li>
           ))}
         </ol>
-      </div>
-    </div>
-  </section>
-
-  <ClientBar projects={work} />
-
-  <section class="band paper" id="work" aria-labelledby="work-h">
-    <div class="wrap">
-      <div class="head" data-reveal>
-        <div>
-          <p class="label">Selected work</p>
-          <h2 class="h2" id="work-h">Brands, start to finish<span class="dot">.</span></h2>
-        </div>
-        <div class="chips" role="group" aria-label="Filter projects" data-filters hidden>
-          {filters.map((f, i) => <button type="button" class="chip" aria-pressed={i === 0 ? 'true' : 'false'} data-f={f}>{f === 'Concept' ? 'Concepts' : f}</button>)}
-        </div>
-      </div>
-      <div class="grid" data-grid>
-        {projects.map((p, i) => <ProjectCard p={p} n={i + 1} span={spanAt(i)} eager={i < 2} />)}
       </div>
     </div>
   </section>
@@ -159,6 +183,7 @@ const waText = digits ? '+' + digits.replace(/^(\d{2})(\d{2})(\d{3})(\d+)$/, '$1
 </Base>
 
 <style>
+  .chip .cnt { margin-left: 4px; font-size: 12px; font-weight: 600; opacity: .55; font-variant-numeric: tabular-nums; }
   .first { padding-top: calc(var(--nav-h) + clamp(40px, 6vw, 88px)); }
   .head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 20px 40px; margin-bottom: clamp(32px, 4vw, 56px); }
   .head .label { margin-bottom: 12px; }
@@ -170,7 +195,7 @@ const waText = digits ? '+' + digits.replace(/^(\d{2})(\d{2})(\d{3})(\d+)$/, '$1
   .paper .chip { border-color: var(--g200); color: var(--g600); }
   .paper .chip:hover { color: var(--black); border-color: #999; }
   .paper .chip[aria-pressed='true'] { background: var(--black); color: var(--white); border-color: var(--black); }
-  .grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: clamp(48px, 5vw, 72px) clamp(16px, 2vw, 28px); }
+  .grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: clamp(36px, 3.5vw, 52px) clamp(16px, 2vw, 28px); }
 
   .services { background: linear-gradient(180deg, var(--ink), #0f0f0f); border-top: 1px solid var(--line); }
   .sv { list-style: none; margin: 0; padding: 0; }
@@ -191,6 +216,30 @@ const waText = digits ? '+' + digits.replace(/^(\d{2})(\d{2})(\d{3})(\d+)$/, '$1
   @media (max-width: 520px) { .steps { grid-template-columns: 1fr; } }
 
   .about { position: relative; isolation: isolate; }
+  .intro { padding-bottom: clamp(36px, 4vw, 56px); }
+  .ib { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: clamp(32px, 5vw, 80px); align-items: center; }
+  .back { display: inline-block; margin-bottom: 14px; font-size: 13px; font-weight: 600; color: var(--g400); text-decoration: none; }
+  .back:hover { color: var(--white); }
+  .intro .big { margin: 22px 0 0; }
+  .intro .stats { margin-top: 28px; }
+  .go { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
+  .peek { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .peek li:first-child { grid-column: 1 / -1; }
+  .peek a { position: relative; display: block; border-radius: 18px 18px 4px 18px; overflow: hidden; background: var(--surface); text-decoration: none; }
+  .peek img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; transition: scale .8s var(--ease); }
+  .peek li:first-child img { aspect-ratio: 16 / 9; }
+  .peek a:hover img { scale: 1.05; }
+  .peek span { position: absolute; left: 10px; bottom: 10px; padding: 5px 11px; border-radius: var(--bubble); background: rgba(0, 0, 0, .7); color: var(--white); font-size: 13px; font-weight: 600; backdrop-filter: blur(6px); }
+  :global(.js) .peek:not(.in) li { opacity: 0; translate: 0 16px; }
+  .peek li { transition: translate .7s var(--ease) calc(.15s + var(--i) * .1s), opacity .7s ease calc(.15s + var(--i) * .1s); }
+  @media (max-width: 860px) {
+    .ib { grid-template-columns: 1fr; }
+    .peek { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+    .peek li:first-child { grid-column: auto; }
+    .peek li:first-child img { aspect-ratio: 1; } .peek img { aspect-ratio: 1; }
+    .peek span { left: 6px; bottom: 6px; padding: 3px 8px; font-size: 11px; }
+  }
+  @media (max-width: 480px) { .intro .big { font-size: 17px; } .intro .stats { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; } .intro .stats div:last-child { grid-column: auto; } .intro .stats div { padding: 12px; } .intro .stats dd { font-size: 12px; } }
   .about::before { content: ''; position: absolute; inset: 0; z-index: -1; background: radial-gradient(45% 60% at 85% 20%, rgba(109, 0, 26, .35), transparent 70%); }
   .ab { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: clamp(40px, 6vw, 96px); align-items: start; }
   .about .label { margin-bottom: 12px; }
@@ -268,7 +317,7 @@ const waText = digits ? '+' + digits.replace(/^(\d{2})(\d{2})(\d{3})(\d+)$/, '$1
       const run = () => {
         cards.forEach((c) => { c.hidden = key !== 'All' && !c.dataset.tags.split(',').includes(key); });
         const shown = cards.filter((c) => !c.hidden);
-        shown.forEach((c, i) => { c.dataset.span = i === 0 ? '12' : '6'; });
+        shown.forEach((c, i) => { c.dataset.span = i === 0 ? '12' : '4'; });
       };
       if (push && document.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches) document.startViewTransition(run).ready.catch(() => {}); else run();
       if (push) {
@@ -282,18 +331,18 @@ const waText = digits ? '+' + digits.replace(/^(\d{2})(\d{2})(\d{3})(\d+)$/, '$1
     if (start) apply(start, false);
   }
 
-  // At the very top, pushing up goes back to the hero page (it zooms back out there).
-  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    const ready = performance.now() + 700;
-    let gone = false;
-    const home = () => { if (gone || performance.now() < ready) return; gone = true; location.href = '/'; };
-    const atTop = () => scrollY <= 2;
-    addEventListener('wheel', (e) => { if (e.deltaY < -2 && atTop()) { e.preventDefault(); home(); } }, { passive: false });
-    let y0 = 0, top0 = false;
-    addEventListener('touchstart', (e) => { y0 = e.touches[0].clientY; top0 = atTop(); }, { passive: true });
-    addEventListener('touchmove', (e) => { if (top0 && e.touches[0].clientY - y0 > 40) { e.preventDefault(); home(); } }, { passive: false });
-    addEventListener('keydown', (e) => { if (['ArrowUp', 'PageUp', 'Home'].includes(e.key) && atTop()) { e.preventDefault(); home(); } });
-    addEventListener('pageshow', (e) => { if ((e as PageTransitionEvent).persisted) gone = false; });
+  // At the very top, a long, firm scroll up goes back to the hero page; a small nudge does nothing.
+  // Phones and keys never jump (the "Intro" link is there for that).
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches && matchMedia('(pointer: fine)').matches) {
+    const ready = performance.now() + 900;
+    let gone = false, pull = 0, idle = 0;
+    addEventListener('wheel', (e) => {
+      if (gone || performance.now() < ready || scrollY > 2 || e.deltaY >= 0) { pull = 0; return; }
+      e.preventDefault();
+      pull += -e.deltaY; clearTimeout(idle); idle = window.setTimeout(() => (pull = 0), 350);
+      if (pull > 650) { gone = true; location.href = '/'; }
+    }, { passive: false });
+    addEventListener('pageshow', (e) => { if ((e as PageTransitionEvent).persisted) { gone = false; pull = 0; } });
   }
 
   // Stats count up once, when About comes into view.
