@@ -282,7 +282,7 @@ const shots = site(p.slug);
   .share:hover { border-color: var(--black); }
   .share svg { width: 16px; height: 16px; }
 
-  .cs-body { padding-bottom: clamp(72px, 9vw, 128px); }
+  .cs-body { padding-bottom: clamp(40px, 5vw, 72px); }
   .chapters { padding: 0 var(--gutter); }
   .ch { padding-top: clamp(56px, 8vw, 112px); scroll-margin-top: calc(var(--nav-h) + 64px); }
   .ch-head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.8fr); gap: 8px 48px; align-items: start; }
@@ -338,13 +338,13 @@ const shots = site(p.slug);
   .strips .sx + .sx { border-left: 1px solid #d6d6d6; padding-left: clamp(16px, 2.4vw, 36px); }
   .rail[data-drag] { cursor: grab; }
   .rail.gliding, .rail[data-drag] { scroll-snap-type: none; }
-  .more.pinned { margin-top: 0; padding-top: 0; border-top: 0; }
-  .more.pinned .pin { position: sticky; display: flex; flex-direction: column; justify-content: center; padding-top: 24px; }
-  .more.pinned .pin::before { content: ''; display: block; border-top: 1px solid var(--g200); margin-bottom: clamp(28px, 3vw, 40px); }
+  .more.pinned { margin-top: clamp(36px, 4vw, 56px); padding-top: 0; border-top: 0; }
+  .more.pinned .pin { position: sticky; display: flex; flex-direction: column; padding: 0 0 8px; }
+  .more.pinned .pin::before { content: ''; display: block; border-top: 1px solid var(--g200); margin-bottom: clamp(24px, 2.6vw, 36px); }
   .more.pinned .rail { overflow-x: hidden; scroll-snap-type: none; cursor: grab; }
   .more.pinned .rail.dragging { cursor: grabbing; }
   /* more projects: a draggable row of cards at the end of every case study */
-  .more { max-width: calc(var(--max) + 2 * var(--gutter)); padding-inline: var(--gutter); margin: clamp(72px, 10vw, 140px) auto 0; padding-top: clamp(28px, 3vw, 40px); border-top: 1px solid var(--g200); }
+  .more { max-width: calc(var(--max) + 2 * var(--gutter)); padding-inline: var(--gutter); margin: clamp(40px, 5vw, 72px) auto 0; padding-top: clamp(24px, 2.6vw, 36px); border-top: 1px solid var(--g200); }
   .more-h { display: flex; align-items: end; justify-content: space-between; gap: 16px; margin-bottom: clamp(20px, 3vw, 32px); }
   .more-h .ctrl { margin: 0; }
   .more .rail { gap: clamp(16px, 2vw, 28px); padding-bottom: 8px; scroll-snap-type: x mandatory; }
@@ -377,7 +377,7 @@ const shots = site(p.slug);
   .ratio iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
   video { width: 100%; border-radius: 16px; max-height: calc(100svh - var(--nav-h) - 150px); }
 
-  .outcome { margin-top: clamp(64px, 9vw, 128px); padding-top: 32px; border-top: 1px solid var(--g200); }
+  .outcome { margin-top: clamp(40px, 5vw, 72px); padding-top: 32px; border-top: 1px solid var(--g200); }
   .out-t { margin-top: 12px; max-width: 26em; font-family: var(--font-head); font-weight: 700; font-size: clamp(24px, 2.8vw, 38px); letter-spacing: -.025em; line-height: 1.2; }
 
   /* lightbox */
@@ -527,10 +527,11 @@ const shots = site(p.slug);
     };
     const measure = () => {
       top = (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--nav-h')) || 72) + (bar?.offsetHeight || 0);
-      box.style.top = `${top}px`;
-      box.style.height = `${innerHeight - top}px`;
+      const h = box.offsetHeight;
+      box.style.top = `${top + Math.max(0, (innerHeight - top - h) / 2)}px`;
       dist = Math.max(0, rail.scrollWidth - rail.clientWidth);
-      pin.style.height = `${innerHeight - top + dist}px`;
+      pin.style.height = `${h + dist}px`;
+      top = parseFloat(box.style.top);
       sync();
     };
     measure();
