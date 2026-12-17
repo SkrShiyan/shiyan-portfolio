@@ -42,7 +42,7 @@ export const cases = {
       { name: 'Gold', hex: '#D2AD57' },
       { name: 'Cream', hex: '#FAF5EE' },
     ],
-    applications: { lead: hsStorefront, alt: 'Heal Sprout storefront: the logo above a teal-framed glass front, with potted plants by the door' },
+    applications: { lead: hsStorefront, alt: 'Heal Sprout storefront: the logo above a teal-framed glass front, with potted plants by the door', main: /merch|tote|bag/i }, // main = the large tile
     client: {
       quotes: [
         { t: 'This is very impressive!', o: 'very impress' },

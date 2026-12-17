@@ -159,26 +159,29 @@ const shots = site(p.slug);
           )}
 
           {c.id === 'applications' && x.applications && (() => {
-            const more = c.groups.flatMap((g: any) => g.images || []);
+            // all applications as tiles: the storefront plus Sanity's mockups; one is the main (large) tile
+            const lead = x.applications.lead;
+            const tiles = [
+              { cap: 'Storefront', alt: x.applications.alt, src: lead.src, full: lead.src, w: lead.width, h: lead.height },
+              ...c.groups.flatMap((g: any) => g.images || []).map((im: any) => ({ cap: im.caption, alt: im.alt || im.caption || '', url: im.url, full: img(im.url, 2400) })),
+            ];
+            const mi = Math.max(0, tiles.findIndex((t: any) => x.applications.main?.test(t.cap || '')));
+            const order = [tiles[mi], ...tiles.filter((_: any, i: number) => i !== mi)];
+            const tile = (t: any, i: number, big = false) => (
+              <figure class={`ap${big ? ' big' : ''}`}>
+                <button type="button" class="pic" data-lb="x-apps" data-i={i} data-full={t.full} aria-label={`Open ${t.cap || 'mockup'} full view`}>
+                  {t.url
+                    ? <img src={img(t.url, big ? 1200 : 700, big ? {} : { h: 700, crop: true })} srcset={big ? srcset(t.url, [600, 900, 1200, 1600]) : srcset(t.url, [400, 700, 1000], { aspect: 1 })} sizes={big ? '(max-width:820px) 90vw, 480px' : '(max-width:820px) 45vw, 300px'} alt={t.alt} loading="lazy" decoding="async" />
+                    : <img src={t.src} alt={t.alt} width={t.w} height={t.h} loading="lazy" decoding="async" />}
+                </button>
+                {t.cap && <figcaption>{t.cap}</figcaption>}
+              </figure>
+            );
             return (
               <div class="grp" data-reveal>
                 <div class="stage apps">
-                  <figure class="ap big">
-                    <button type="button" class="pic" data-lb="x-apps" data-i="0" data-full={x.applications.lead.src} aria-label="Open the storefront full view">
-                      <img src={x.applications.lead.src} alt={x.applications.alt} width={x.applications.lead.width} height={x.applications.lead.height} loading="lazy" decoding="async" />
-                    </button>
-                    <figcaption>Storefront</figcaption>
-                  </figure>
-                  <div class="ap-grid">
-                    {more.map((im: any, i: number) => (
-                      <figure class="ap">
-                        <button type="button" class="pic" data-lb="x-apps" data-i={i + 1} data-full={img(im.url, 2400)} aria-label={`Open ${im.caption || im.alt || 'mockup'} full view`}>
-                          <img src={img(im.url, 700, { h: 700, crop: true })} srcset={srcset(im.url, [400, 700, 1000], { aspect: 1 })} sizes="(max-width:820px) 45vw, 300px" alt={im.alt || im.caption || ''} width="700" height="700" loading="lazy" decoding="async" />
-                        </button>
-                        {im.caption && <figcaption>{im.caption}</figcaption>}
-                      </figure>
-                    ))}
-                  </div>
+                  {tile(order[0], 0, true)}
+                  <div class="ap-grid">{order.slice(1).map((t: any, i: number) => tile(t, i + 1))}</div>
                 </div>
               </div>
             );
@@ -517,8 +520,8 @@ const shots = site(p.slug);
   .ap-grid { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(10px, 1.4vw, 18px); }
   .ap { position: relative; margin: 0; }
   .ap .pic { aspect-ratio: 1; height: auto; }
-  .ap.big .pic { aspect-ratio: auto; height: 100%; }
-  .ap.big { display: grid; }
+  .ap.big { position: relative; min-height: 100%; }
+  .ap.big .pic { position: absolute; inset: 0; aspect-ratio: auto; height: 100%; }
   .ap .pic img { width: 100%; height: 100%; object-fit: cover; }
   .ap figcaption { position: absolute; left: 10px; bottom: 10px; padding: 4px 10px; border-radius: var(--bubble); background: rgba(255, 255, 255, .9); font-size: 12px; font-weight: 600; color: var(--g600); pointer-events: none; }
   /* client: what they said beside the chat itself */
@@ -583,7 +586,7 @@ const shots = site(p.slug);
     .sk-arrow { rotate: 90deg; justify-self: center; }
     .sw { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .apps, .client { grid-template-columns: 1fr; }
-    .ap.big .pic { aspect-ratio: 4 / 5; }
+    .ap.big .pic { position: relative; aspect-ratio: 4 / 5; }
     .ap figcaption { left: 6px; bottom: 6px; padding: 3px 8px; font-size: 10.5px; }
     .more .rail li { width: 78vw; }
     .phone { width: 24vw; right: 10px; bottom: 10px; border-width: 4px; border-radius: 14px; }
