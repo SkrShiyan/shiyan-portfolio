@@ -3,10 +3,11 @@
 // top screen (name, line, facts, cover) → chapter bar (jump, share) → chapters, each with its own visuals → outcome.
 // Every visual fits inside the window: posters side by side, slides in a slider, carousels as a swipe strip,
 // tall pieces fitted to the window height. Any image opens full view (lightbox).
+import ProjectCard from './ProjectCard.astro';
 import { img, srcset, splitTitle, chapters, tagsOf, vtName } from '../lib/sanity.js';
 import { richText, videoEmbed } from '../lib/text.js';
-interface Props { p: any; }
-const { p } = Astro.props;
+interface Props { p: any; others?: { q: any; n: number }[]; }
+const { p, others = [] } = Astro.props;
 const t = splitTitle(p.title);
 const tags = tagsOf(p);
 const chs = chapters(p);
@@ -215,6 +216,21 @@ const shots = site(p.slug);
       </section>
     )}
   </div>
+  {others.length > 0 && (
+    <section class="more" aria-label="More projects" data-rail>
+      <div class="more-h">
+        <h2 class="h2">More projects<span class="dot">.</span></h2>
+        <div class="ctrl">
+          <button type="button" data-prev aria-label="Previous projects">&larr;</button>
+          <span class="count"><span data-at>1</span> / {others.length}</span>
+          <button type="button" data-next aria-label="Next projects">&rarr;</button>
+        </div>
+      </div>
+      <ul class="rail" data-drag>
+        {others.map(({ q, n }) => <li><ProjectCard p={q} n={n} /></li>)}
+      </ul>
+    </section>
+  )}
 </div>
 
 <dialog class="lb" data-lb-box aria-label="Image full view">
@@ -319,6 +335,15 @@ const shots = site(p.slug);
   .strips .gh { margin-bottom: 10px; }
   .strips .sx + .sx { border-left: 1px solid #d6d6d6; padding-left: clamp(16px, 2.4vw, 36px); }
   .rail[data-drag] { cursor: grab; }
+  .rail.gliding { scroll-snap-type: none; }
+  /* more projects: a draggable row of cards at the end of every case study */
+  .more { max-width: var(--max); margin: clamp(72px, 10vw, 140px) auto 0; padding-top: clamp(28px, 3vw, 40px); border-top: 1px solid var(--g200); }
+  .more-h { display: flex; align-items: end; justify-content: space-between; gap: 16px; margin-bottom: clamp(20px, 3vw, 32px); }
+  .more-h .ctrl { margin: 0; }
+  .more .rail { gap: clamp(16px, 2vw, 28px); padding-bottom: 8px; scroll-snap-type: x mandatory; }
+  .more .rail li { width: clamp(270px, 32vw, 400px); scroll-snap-align: start; }
+  .more .rail li > :global(.card) { height: 100%; }
+  .more .rail.dragging :global(.card) { pointer-events: none; }
   .rail.dragging { cursor: grabbing; scroll-snap-type: none; }
   .rail.dragging .pic { pointer-events: none; }
   .strips .rail li { width: calc((100% - clamp(10px, 1.4vw, 18px)) / 2); max-width: calc(var(--fit, 70svh) * .5 * var(--a)); aspect-ratio: var(--a); scroll-snap-align: start; }
@@ -353,12 +378,8 @@ const shots = site(p.slug);
   .lb { width: 100vw; height: 100svh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: transparent; color: var(--black); }
   .lb[open] { display: grid; grid-template-columns: 72px 1fr 72px; grid-template-rows: 1fr auto; align-items: center; }
   .lb::backdrop { background: rgba(248, 248, 248, .72); -webkit-backdrop-filter: blur(14px) saturate(1.1); backdrop-filter: blur(14px) saturate(1.1); }
-  .lb[open]::backdrop { animation: lbfade .35s var(--ease); }
-  @keyframes lbfade { from { opacity: 0; } }
   .lb-stage { grid-column: 2; height: calc(100svh - 64px); display: grid; place-items: center; overflow: auto; overscroll-behavior: contain; padding: 24px 0 0; }
-  .lb-stage img { max-width: 100%; max-height: calc(100svh - 104px); object-fit: contain; border-radius: var(--bubble); box-shadow: 0 40px 90px -30px rgba(0, 0, 0, .45), 0 0 0 1px rgba(0, 0, 0, .06); background: var(--white); cursor: zoom-in; }
-  .lb-stage.zoom { place-items: start center; }
-  .lb-stage.zoom img { max-height: none; width: min(100%, 1400px); cursor: zoom-out; }
+  .lb-stage img { max-width: 100%; max-height: calc(100svh - 104px); object-fit: contain; border-radius: var(--bubble); box-shadow: 0 40px 90px -30px rgba(0, 0, 0, .45), 0 0 0 1px rgba(0, 0, 0, .06); background: var(--white); cursor: zoom-out; will-change: transform; }
   .lb-x { position: fixed; top: 16px; right: 18px; z-index: 2; width: 44px; height: 44px; border-radius: 50%; border: 1px solid #ddd; background: var(--white); color: var(--black); font-size: 24px; cursor: pointer; box-shadow: 0 6px 20px -8px rgba(0, 0, 0, .25); }
   .lb-nav { justify-self: center; width: 46px; height: 46px; border-radius: 50%; border: 1px solid #ddd; background: var(--white); color: var(--black); font-size: 18px; cursor: pointer; box-shadow: 0 6px 20px -8px rgba(0, 0, 0, .25); transition: background .2s, color .2s, border-color .2s; }
   .lb-nav:hover, .lb-x:hover { background: var(--burgundy); border-color: var(--burgundy); color: var(--white); }
@@ -381,6 +402,8 @@ const shots = site(p.slug);
     .jr figure, .even figure { flex: none; width: auto; max-width: 82vw; scroll-snap-align: center; }
     .jr .pic, .even .pic { height: min(62svh, calc(82vw / var(--a))); width: auto; aspect-ratio: var(--a); }
     .rows:has(figure:only-child) { justify-content: center; }
+    .more-h .h2 { font-size: 30px; white-space: nowrap; }
+    .more .rail li { width: 78vw; }
     .phone { width: 24vw; right: 10px; bottom: 10px; border-width: 4px; border-radius: 14px; }
     .site { padding-bottom: 48px; }
     .strips .sx + .sx { border-left: 0; padding-left: 0; border-top: 1px solid #d6d6d6; padding-top: 16px; }
@@ -391,6 +414,23 @@ const shots = site(p.slug);
 
 <script>
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // Smooth glide of a rail to a position (snap is paused while it moves, so nothing jumps).
+  const glide = (rail: HTMLElement, to: number) => {
+    const from = rail.scrollLeft, d = to - from;
+    if (reduce || Math.abs(d) < 2) { rail.scrollLeft = to; return; }
+    const t0 = performance.now(), dur = Math.min(700, 360 + Math.abs(d) * .25);
+    rail.classList.add('gliding');
+    const id = ((rail as any)._g = Symbol());
+    const step = (now: number) => {
+      if ((rail as any)._g !== id) return;
+      const t = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - t, 4);
+      rail.scrollLeft = from + d * e;
+      if (t < 1) requestAnimationFrame(step); else rail.classList.remove('gliding');
+    };
+    requestAnimationFrame(step);
+    // if frames are throttled (background tab), still land on the slide
+    setTimeout(() => { if ((rail as any)._g === id) { (rail as any)._g = null; rail.scrollLeft = to; rail.classList.remove('gliding'); } }, dur + 150);
+  };
 
   // Rails: arrows, counter, keyboard.
   document.querySelectorAll<HTMLElement>('[data-rail]').forEach((w) => {
@@ -402,12 +442,12 @@ const shots = site(p.slug);
     const slider = w.classList.contains('slider');
     const current = () => {
       const x = rail.scrollLeft + (slider ? rail.clientWidth / 2 : 8);
-      let k = 0; items.forEach((it, i) => { if (it.offsetLeft - rail.offsetLeft <= x) k = i; });
+      let k = 0; items.forEach((it, i) => { if (it.offsetLeft - items[0].offsetLeft <= x) k = i; });
       return k;
     };
     const go = (i: number) => {
       const it = items[Math.max(0, Math.min(items.length - 1, i))];
-      rail.scrollTo({ left: it.offsetLeft - rail.offsetLeft, behavior: reduce ? 'auto' : 'smooth' });
+      glide(rail, Math.min(it.offsetLeft - items[0].offsetLeft, rail.scrollWidth - rail.clientWidth));
     };
     const sync = () => {
       at.textContent = String(current() + 1);
@@ -429,7 +469,8 @@ const shots = site(p.slug);
     let down = false, moved = false, x0 = 0, s0 = 0;
     rail.addEventListener('pointerdown', (e) => {
       if (e.pointerType !== 'mouse' || e.button !== 0) return;
-      down = true; moved = false; x0 = e.clientX; s0 = rail.scrollLeft;
+      e.preventDefault(); // no native link/image drag or text selection
+      down = true; moved = false; x0 = e.clientX; s0 = rail.scrollLeft; (rail as any)._g = null; rail.classList.remove('gliding');
     });
     addEventListener('pointermove', (e) => {
       if (!down) return;
@@ -448,9 +489,8 @@ const shots = site(p.slug);
       const dx = e.clientX - x0, step = items[0].offsetWidth || 1;
       const n = Math.abs(dx) < 40 ? 0 : Math.max(1, Math.round(Math.abs(dx) / step));
       const to = Math.min(items.length - 1, Math.max(0, from + (dx < 0 ? n : -n)));
-      rail.scrollLeft = s0;
       rail.classList.remove('dragging');
-      rail.scrollTo({ left: lefts[to], behavior: reduce ? 'auto' : 'smooth' });
+      glide(rail, Math.min(lefts[to], rail.scrollWidth - rail.clientWidth));
     });
     rail.addEventListener('click', (e) => { if (moved) { e.preventDefault(); e.stopPropagation(); moved = false; } }, true);
     rail.addEventListener('dragstart', (e) => e.preventDefault());
@@ -483,7 +523,7 @@ const shots = site(p.slug);
     try { await navigator.clipboard.writeText(url); say('Link copied'); } catch { prompt('Copy this link', url); }
   });
 
-  // Lightbox: open any picture full view; arrows, swipe, Esc; click a tall picture to zoom.
+  // Pop-up view: opens from the picture, arrows, swipe, Esc; click the picture or outside it to close.
   const box = document.querySelector<HTMLDialogElement>('[data-lb-box]');
   if (box) {
     const im = box.querySelector<HTMLImageElement>('[data-lb-img]')!;
@@ -496,8 +536,8 @@ const shots = site(p.slug);
     const show = (i: number) => {
       k = (i + list.length) % list.length;
       const b = list[k], small = b.querySelector('img')!;
-      stage.classList.remove('zoom'); stage.scrollTop = 0;
-      im.src = b.dataset.full!; im.alt = small.alt;
+      im.src = small.currentSrc || small.src; im.alt = small.alt;
+      const hi = new Image(); hi.src = b.dataset.full!; hi.decode().then(() => { if (list[k] === b) im.src = hi.src; }).catch(() => {});
       cap.textContent = small.alt; count.textContent = list.length > 1 ? `${k + 1} / ${list.length}` : '';
       pv.hidden = nx.hidden = list.length < 2;
     };
@@ -515,25 +555,33 @@ const shots = site(p.slug);
         const a = from.getBoundingClientRect(), z = im.getBoundingClientRect();
         if (!z.width || !a.width) { if (back) box.close(); return; }
         const t = `translate(${a.left + a.width / 2 - (z.left + z.width / 2)}px, ${a.top + a.height / 2 - (z.top + z.height / 2)}px) scale(${a.width / z.width})`;
-        const anim = im.animate([{ transform: t, opacity: .6 }, { transform: 'none', opacity: 1 }], { duration: back ? 300 : 460, easing: 'cubic-bezier(.2,.8,.2,1)', direction: back ? 'reverse' : 'normal', fill: back ? 'forwards' : 'none' });
-        if (back) anim.finished.then(() => { box.close(); anim.cancel(); closing = false; }).catch(() => box.close());
+        const opt = { duration: back ? 420 : 560, easing: 'cubic-bezier(.22,1,.36,1)', direction: (back ? 'reverse' : 'normal') as PlaybackDirection, fill: (back ? 'forwards' : 'none') as FillMode };
+        const anim = im.animate([{ transform: t, borderRadius: '10px' }, { transform: 'none' }], opt);
+        try { box.animate([{ opacity: 0 }, { opacity: 1 }], { ...opt, pseudoElement: '::backdrop' }); } catch {}
+        box.querySelectorAll('.lb-x, .lb-nav, .lb-cap').forEach((el) => el.animate([{ opacity: 0 }, { opacity: 1 }], { ...opt, duration: opt.duration * .7 }));
+        if (back) {
+          const done = () => { if (!closing) return; closing = false; box.close(); anim.cancel(); };
+          anim.finished.then(done).catch(done);
+          setTimeout(done, opt.duration + 200);
+        }
       };
-      if (!back && !im.complete) { im.style.opacity = '0'; im.addEventListener('load', () => { im.style.opacity = ''; run(); }, { once: true }); } else run();
+      run();
     };
     const shut = () => {
       if (closing) return;
       const b = list[k]?.querySelector('img');
-      if (b && !stage.classList.contains('zoom') && b.getBoundingClientRect().bottom > 0 && b.getBoundingClientRect().top < innerHeight) { closing = true; grow(b, true); } else box.close();
+      if (b && b.getBoundingClientRect().bottom > 0 && b.getBoundingClientRect().top < innerHeight) { closing = true; grow(b, true); } else box.close();
     };
     box.addEventListener('cancel', (e) => { e.preventDefault(); shut(); });
+    box.addEventListener('close', () => { closing = false; });
     box.querySelector('[data-lb-close]')!.addEventListener('click', shut);
     pv.addEventListener('click', () => show(k - 1));
     nx.addEventListener('click', () => show(k + 1));
     box.addEventListener('keydown', (e) => { if (e.key === 'ArrowRight') show(k + 1); if (e.key === 'ArrowLeft') show(k - 1); });
     box.addEventListener('click', (e) => { if (e.target === box || e.target === stage) shut(); });
-    im.addEventListener('click', () => { if (im.naturalHeight > im.naturalWidth * 1.15 || stage.classList.contains('zoom')) stage.classList.toggle('zoom'); });
+    im.addEventListener('click', shut);
     let x0 = 0;
     box.addEventListener('touchstart', (e) => { x0 = e.touches[0].clientX; }, { passive: true });
-    box.addEventListener('touchend', (e) => { const dx = e.changedTouches[0].clientX - x0; if (Math.abs(dx) > 50 && !stage.classList.contains('zoom')) show(k + (dx < 0 ? 1 : -1)); });
+    box.addEventListener('touchend', (e) => { const dx = e.changedTouches[0].clientX - x0; if (Math.abs(dx) > 50) show(k + (dx < 0 ? 1 : -1)); });
   }
 </script>

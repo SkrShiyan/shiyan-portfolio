@@ -6,19 +6,15 @@ import { getContent, img, splitTitle } from '../../lib/sanity.js';
 export async function getStaticPaths() {
   const { work, experiments } = await getContent();
   const projects = [...work, ...experiments];
-  return projects.map((p, i) => ({ params: { slug: p.slug }, props: { p, next: projects[(i + 1) % projects.length] } }));
+  return projects.map((p, i) => ({ params: { slug: p.slug }, props: { p, others: projects.map((q, j) => ({ q, n: j + 1 })).slice(i + 1).concat(projects.map((q, j) => ({ q, n: j + 1 })).slice(0, i)) } }));
 }
-const { p, next } = Astro.props;
+const { p, others } = Astro.props;
 const t = splitTitle(p.title);
 ---
 <Base title={`${t.name}, ${p.type || 'Project'} | Shiyan SKR`} description={p.description} image={p.thumb ? img(p.thumb, 1200, { h: 630, crop: true, fm: 'jpg' }) : undefined}>
   <article>
-    <CaseStudy p={p} />
+    <CaseStudy p={p} others={others} />
   </article>
-  <a class="next" href={`/work/${next.slug}/`}>
-    <span class="nl">Next project</span>
-    <span class="nt">{splitTitle(next.title).name} <span class="arr" aria-hidden="true">&rarr;</span></span>
-  </a>
   <section class="band end">
     <div class="wrap">
       <h2 class="h2">Have a project in mind<span class="dot">?</span></h2>
@@ -28,10 +24,5 @@ const t = splitTitle(p.title);
 </Base>
 
 <style>
-  .next { display: block; text-decoration: none; padding: clamp(56px, 8vw, 120px) var(--gutter); border-bottom: 1px solid var(--line); }
-  .nl { display: block; max-width: var(--max); margin: 0 auto 12px; font-size: 15px; font-weight: 500; color: var(--g400); }
-  .nt { display: block; max-width: var(--max); margin: 0 auto; font-family: var(--font-head); font-weight: 800; font-size: clamp(44px, 8vw, 112px); letter-spacing: -.04em; line-height: .95; transition: color .2s; }
-  .nt .arr { display: inline-block; color: var(--burgundy); transition: transform .3s var(--ease); }
-  .next:hover .nt .arr { transform: translateX(12px); }
   .end .wrap { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 24px; }
 </style>
