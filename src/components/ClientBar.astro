@@ -13,10 +13,8 @@ const logoFor = (slug: string) => {
   return hit ? hit[1].default : null;
 };
 const extra = [{ name: 'ShutterGlow', slug: 'shutterglow' }, { name: 'HATTTRIK Studio', slug: 'hatttrik-studio' }];
-// logos with white sticker outlines need a soft brand tint behind them to show
-const tints: Record<string, string> = { 'chai-spot-branding': '#FBEFC9', 'cane-and-crush-branding': '#E4F0D8' };
 const brands = [
-  ...projects.filter((p) => !/self-initiated/i.test(p.type || '')).map((p) => ({ name: splitTitle(p.title).name.replace(/\s+(re)?brand(ing)?$/i, ''), logo: logoFor(p.slug), bg: tints[p.slug.toLowerCase()] })),
+  ...projects.filter((p) => !/self-initiated/i.test(p.type || '')).map((p) => ({ name: splitTitle(p.title).name.replace(/\s+(re)?brand(ing)?$/i, ''), logo: logoFor(p.slug)})),
   ...extra.map((b) => ({ name: b.name, logo: logoFor(b.slug) })),
 ];
 const row = [...brands, ...brands];
@@ -28,7 +26,7 @@ const row = [...brands, ...brands];
       <ul class="track">
         {row.map((b, i) => (
           <li aria-hidden={i >= brands.length ? 'true' : undefined}>
-            {b.logo ? <span class="box" style={b.bg ? `background:${b.bg};border-color:${b.bg}` : undefined}><img src={b.logo.src} alt={b.name} width={b.logo.width} height={b.logo.height} loading="lazy" /></span> : <span class="box ph">{b.name}</span>}
+            {b.logo ? <span class="box"><img src={b.logo.src} alt={b.name} width={b.logo.width} height={b.logo.height} loading="lazy" /></span> : <span class="box ph">{b.name}</span>}
           </li>
         ))}
       </ul>
