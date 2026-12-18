@@ -10,7 +10,7 @@ const { p, n, span = 6, eager = false, hook = false } = Astro.props;
 const line = hook && p.description ? (p.description.match(/^.*?[.?!](\s|$)/)?.[0] || p.description).trim() : '';
 const t = splitTitle(p.title);
 const tags = tagsOf(p);
-// a logo on its brand colour, when the project has one (cases.js); otherwise the cover photo
+// a logo on one calm neutral surface; its brand colour (cases.js) fades in on hover. Otherwise the cover photo
 const logo = (cases as any)[p.slug]?.card;
 ---
 <a class="card" href={`/work/${p.slug}/`} data-tags={tags.join(',')} data-span={span} data-reveal>
@@ -51,7 +51,10 @@ const logo = (cases as any)[p.slug]?.card;
     box-shadow: 0 1px 0 rgba(0, 0, 0, .04); transition: box-shadow .5s var(--ease), translate .5s var(--ease), border-radius .5s var(--ease); }
   .card[data-span='12'] .art { aspect-ratio: 21 / 9; }
   .art img { width: 100%; height: 100%; object-fit: cover; transition: scale .9s var(--ease); }
-  .logo { position: absolute; inset: 0; display: grid; place-items: center; background: var(--lb); }
+  .logo { position: absolute; inset: 0; z-index: 0; isolation: isolate; display: grid; place-items: center; background: #F4F2EF; }
+  .logo::before { content: ''; position: absolute; inset: 0; z-index: -1; background: var(--lb); opacity: 0; transition: opacity .6s var(--ease); }
+  .card:hover .logo::before, .card:focus-visible .logo::before { opacity: 1; }
+  @media (hover: none) { .logo::before { display: none; } }
   .art .logo img { width: 62%; height: 62%; object-fit: contain; }
   .card[data-span='12'] .logo img { width: 40%; }
   .card:hover .art, .card:focus-visible .art { translate: 0 -6px; border-radius: 22px 22px 22px 4px; box-shadow: 0 30px 60px -28px rgba(0, 0, 0, .45); }
